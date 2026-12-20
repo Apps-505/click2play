@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class SavedPositionTest {
-
     private val saved = SavedPosition(clipIds = listOf(1, 2, 3), index = 1, positionMs = 4_200)
 
     @Test

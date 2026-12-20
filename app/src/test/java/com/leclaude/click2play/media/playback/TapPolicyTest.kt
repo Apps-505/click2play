@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class TapPolicyTest {
-
     private val policy = TapPolicy(doubleTapWindowMs = 400)
 
     @Test

@@ -88,16 +88,21 @@ fun Click2PlayNavHost(navController: NavHostController = rememberNavController()
                     snackbarHost = { SnackbarHost(snackbarHostState) },
                 ) { padding ->
                     when (tab) {
-                        TopLevel.LIBRARY -> LibraryRoute(
-                            snackbarHostState = snackbarHostState,
-                            onTrim = { navController.navigate(Destinations.trim(it)) },
-                            contentPadding = padding,
-                        )
+                        TopLevel.LIBRARY ->
+                            LibraryRoute(
+                                snackbarHostState = snackbarHostState,
+                                onTrim = { navController.navigate(Destinations.trim(it)) },
+                                contentPadding = padding,
+                            )
 
-                        TopLevel.WIDGETS -> WidgetsRoute(
-                            contentPadding = padding,
-                            onEditWidget = { id -> context.startActivity(WidgetConfigActivity.intent(context, id)) },
-                        )
+                        TopLevel.WIDGETS ->
+                            WidgetsRoute(
+                                contentPadding = padding,
+                                onEditWidget = {
+                                        id ->
+                                    context.startActivity(WidgetConfigActivity.intent(context, id))
+                                },
+                            )
                     }
                 }
             }

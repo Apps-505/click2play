@@ -11,7 +11,6 @@ import javax.inject.Singleton
  * @property positionMs position dans ce fichier.
  */
 data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs: Int) {
-
     /** Position applicable à [currentClipIds], ou `null` si la playlist a changé. */
     fun applicableTo(currentClipIds: List<Long>): SavedPosition? =
         takeIf { clipIds == currentClipIds && index in currentClipIds.indices }
@@ -24,19 +23,23 @@ data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs
  * Chaque widget garde sa propre position, y compris quand un autre widget joue.
  */
 @Singleton
-class PlaybackMemory @Inject constructor() {
+class PlaybackMemory
+    @Inject
+    constructor() {
+        val tapPolicy = TapPolicy()
 
-    val tapPolicy = TapPolicy()
+        private val positions = mutableMapOf<Int, SavedPosition>()
 
-    private val positions = mutableMapOf<Int, SavedPosition>()
+        fun save(
+            widgetId: Int,
+            position: SavedPosition,
+        ) {
+            positions[widgetId] = position
+        }
 
-    fun save(widgetId: Int, position: SavedPosition) {
-        positions[widgetId] = position
+        fun get(widgetId: Int): SavedPosition? = positions[widgetId]
+
+        fun clear(widgetId: Int) {
+            positions.remove(widgetId)
+        }
     }
-
-    fun get(widgetId: Int): SavedPosition? = positions[widgetId]
-
-    fun clear(widgetId: Int) {
-        positions.remove(widgetId)
-    }
-}

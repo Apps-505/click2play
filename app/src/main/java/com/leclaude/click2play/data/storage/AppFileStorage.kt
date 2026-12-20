@@ -23,93 +23,100 @@ data class SourceDocument(val displayName: String?, val mimeType: String?, val s
  * Toutes les méthodes sont bloquantes : à appeler hors du thread principal.
  */
 @Singleton
-class AppFileStorage @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
-    private val resolver: ContentResolver get() = context.contentResolver
+class AppFileStorage
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        private val resolver: ContentResolver get() = context.contentResolver
 
-    val audioDir: File get() = File(context.filesDir, AUDIO_DIR).apply { mkdirs() }
-    val iconDir: File get() = File(context.filesDir, ICON_DIR).apply { mkdirs() }
+        val audioDir: File get() = File(context.filesDir, AUDIO_DIR).apply { mkdirs() }
+        val iconDir: File get() = File(context.filesDir, ICON_DIR).apply { mkdirs() }
 
-    fun audioFile(fileName: String) = File(audioDir, fileName)
-    fun iconFile(fileName: String) = File(iconDir, fileName)
+        fun audioFile(fileName: String) = File(audioDir, fileName)
 
-    /** Lit le nom, le type et la taille d'un document. */
-    fun describe(uri: Uri): SourceDocument {
-        var name: String? = null
-        var size: Long? = null
-        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
-            ?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    if (nameIndex >= 0 && !cursor.isNull(nameIndex)) name = cursor.getString(nameIndex)
-                    if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex)
+        fun iconFile(fileName: String) = File(iconDir, fileName)
+
+        /** Lit le nom, le type et la taille d'un document. */
+        fun describe(uri: Uri): SourceDocument {
+            var name: String? = null
+            var size: Long? = null
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (nameIndex >= 0 && !cursor.isNull(nameIndex)) name = cursor.getString(nameIndex)
+                        if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex)
+                    }
                 }
+            return SourceDocument(name, resolver.getType(uri), size)
+        }
+
+        /**
+         * Copie un document dans `files/audio` sous un nom unique.
+         *
+         * @param extension extension à conserver (sans point), si connue.
+         */
+        @Throws(IOException::class)
+        fun copyAudio(
+            uri: Uri,
+            extension: String?,
+        ): File {
+            val target = newAudioFile(extension)
+            try {
+                val input = resolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
+                input.use { src -> target.outputStream().use { dst -> src.copyTo(dst) } }
+            } catch (e: Exception) {
+                target.delete()
+                throw e
             }
-        return SourceDocument(name, resolver.getType(uri), size)
-    }
-
-    /**
-     * Copie un document dans `files/audio` sous un nom unique.
-     *
-     * @param extension extension à conserver (sans point), si connue.
-     */
-    @Throws(IOException::class)
-    fun copyAudio(uri: Uri, extension: String?): File {
-        val target = newAudioFile(extension)
-        try {
-            val input = resolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
-            input.use { src -> target.outputStream().use { dst -> src.copyTo(dst) } }
-        } catch (e: Exception) {
-            target.delete()
-            throw e
+            return target
         }
-        return target
-    }
 
-    /** Fichier audio vide au nom unique, pour une écriture (ex. découpage). */
-    fun newAudioFile(extension: String?): File {
-        val suffix = extension?.takeIf { it.isNotBlank() }?.let { ".$it" }.orEmpty()
-        return File(audioDir, UUID.randomUUID().toString() + suffix)
-    }
-
-    /**
-     * Importe une image comme icône : décodée, réduite à [ICON_MAX_PX] px de côté
-     * au maximum, puis enregistrée en PNG.
-     */
-    @Throws(IOException::class)
-    fun importIcon(uri: Uri): File {
-        val source = ImageDecoder.createSource(resolver, uri)
-        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            val w = info.size.width
-            val h = info.size.height
-            val scale = minOf(1f, ICON_MAX_PX.toFloat() / maxOf(w, h))
-            decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        /** Fichier audio vide au nom unique, pour une écriture (ex. découpage). */
+        fun newAudioFile(extension: String?): File {
+            val suffix = extension?.takeIf { it.isNotBlank() }?.let { ".$it" }.orEmpty()
+            return File(audioDir, UUID.randomUUID().toString() + suffix)
         }
-        val target = File(iconDir, UUID.randomUUID().toString() + ".png")
-        target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
-        return target
-    }
 
-    fun deleteAudio(fileName: String) {
-        audioFile(fileName).delete()
-    }
+        /**
+         * Importe une image comme icône : décodée, réduite à [ICON_MAX_PX] px de côté
+         * au maximum, puis enregistrée en PNG.
+         */
+        @Throws(IOException::class)
+        fun importIcon(uri: Uri): File {
+            val source = ImageDecoder.createSource(resolver, uri)
+            val bitmap =
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    val w = info.size.width
+                    val h = info.size.height
+                    val scale = minOf(1f, ICON_MAX_PX.toFloat() / maxOf(w, h))
+                    decoder.setTargetSize((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1))
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+            val target = File(iconDir, UUID.randomUUID().toString() + ".png")
+            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            return target
+        }
 
-    fun deleteIcon(fileName: String) {
-        iconFile(fileName).delete()
-    }
+        fun deleteAudio(fileName: String) {
+            audioFile(fileName).delete()
+        }
 
-    /** Extension à partir du nom ou, à défaut, du type MIME. */
-    fun extensionOf(document: SourceDocument): String? =
-        document.displayName?.substringAfterLast('.', "")?.takeIf { it.isNotEmpty() && it.length <= 5 }
-            ?: document.mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+        fun deleteIcon(fileName: String) {
+            iconFile(fileName).delete()
+        }
 
-    companion object {
-        const val AUDIO_DIR = "audio"
-        const val ICON_DIR = "icons"
-        const val ICON_MAX_PX = 256
+        /** Extension à partir du nom ou, à défaut, du type MIME. */
+        fun extensionOf(document: SourceDocument): String? =
+            document.displayName?.substringAfterLast('.', "")?.takeIf { it.isNotEmpty() && it.length <= 5 }
+                ?: document.mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+
+        companion object {
+            const val AUDIO_DIR = "audio"
+            const val ICON_DIR = "icons"
+            const val ICON_MAX_PX = 256
+        }
     }
-}

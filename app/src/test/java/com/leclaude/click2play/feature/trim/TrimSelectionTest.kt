@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class TrimSelectionTest {
-
     @Test
     fun `start cannot pass the end minus the minimum length`() {
         assertThat(TrimSelection.clampStart(950, endMs = 1_000)).isEqualTo(900)

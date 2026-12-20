@@ -6,12 +6,12 @@ import org.junit.Test
 import java.util.Locale
 
 class LibraryQueryTest {
-
-    private val clips = listOf(
-        clip(1, "Éclat de rire", importedAt = 300),
-        clip(2, "applaudissements", importedAt = 100),
-        clip(3, "Buzzer", importedAt = 200),
-    )
+    private val clips =
+        listOf(
+            clip(1, "Éclat de rire", importedAt = 300),
+            clip(2, "applaudissements", importedAt = 100),
+            clip(3, "Buzzer", importedAt = 200),
+        )
 
     private fun names(query: LibraryQuery) = query.apply(clips, Locale.FRENCH).map { it.displayName }
 

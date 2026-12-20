@@ -18,7 +18,6 @@ import kotlinx.coroutines.launch
  * Supprime la configuration d'un widget quand il est retiré de l'écran d'accueil.
  */
 class Click2PlayWidgetReceiver : GlanceAppWidgetReceiver() {
-
     override val glanceAppWidget: GlanceAppWidget = Click2PlayWidget()
 
     @EntryPoint
@@ -30,12 +29,16 @@ class Click2PlayWidgetReceiver : GlanceAppWidgetReceiver() {
         fun applicationScope(): CoroutineScope
     }
 
-    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) {
         super.onDeleted(context, appWidgetIds)
-        val entryPoint = EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            ReceiverEntryPoint::class.java,
-        )
+        val entryPoint =
+            EntryPointAccessors.fromApplication(
+                context.applicationContext,
+                ReceiverEntryPoint::class.java,
+            )
         entryPoint.applicationScope().launch {
             entryPoint.widgetRepository().delete(appWidgetIds.toList())
         }

@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class WidgetDao {
-
     @Query(
         """
         SELECT w.app_widget_id, w.name, w.icon_file_name, w.background_color, w.shape,
@@ -67,7 +66,10 @@ abstract class WidgetDao {
 
     /** Remplace atomiquement la configuration et la playlist d'un widget. */
     @Transaction
-    open suspend fun replace(widget: WidgetEntity, clipIds: List<Long>) {
+    open suspend fun replace(
+        widget: WidgetEntity,
+        clipIds: List<Long>,
+    ) {
         upsert(widget)
         deleteItems(widget.appWidgetId)
         insertItems(

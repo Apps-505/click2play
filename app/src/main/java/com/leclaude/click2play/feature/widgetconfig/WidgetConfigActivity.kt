@@ -24,7 +24,6 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class WidgetConfigActivity : ComponentActivity() {
-
     private val viewModel: WidgetConfigViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,12 +51,14 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
-    private fun resultIntent(appWidgetId: Int) =
-        Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+    private fun resultIntent(appWidgetId: Int) = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 
     companion object {
         /** Intention pour modifier un widget existant depuis l'application. */
-        fun intent(context: Context, appWidgetId: Int): Intent =
+        fun intent(
+            context: Context,
+            appWidgetId: Int,
+        ): Intent =
             Intent(context, WidgetConfigActivity::class.java)
                 .setData(Uri.parse("click2play://configure/$appWidgetId"))
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

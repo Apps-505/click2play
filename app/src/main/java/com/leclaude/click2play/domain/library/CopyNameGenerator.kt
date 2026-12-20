@@ -7,7 +7,6 @@ package com.leclaude.click2play.domain.library
  * donne le premier numéro libre de la famille « Nom », par exemple « Nom (3) ».
  */
 object CopyNameGenerator {
-
     private val SUFFIX = Regex("""^(.*?) \((\d+)\)$""")
 
     /**
@@ -15,19 +14,22 @@ object CopyNameGenerator {
      * @param existingNames noms déjà présents dans la bibliothèque.
      * @return le premier nom « base (n) » libre, avec n ≥ 2.
      */
-    fun nextName(sourceName: String, existingNames: Collection<String>): String {
+    fun nextName(
+        sourceName: String,
+        existingNames: Collection<String>,
+    ): String {
         val base = baseName(sourceName)
-        val taken = existingNames.mapNotNullTo(HashSet()) { name ->
-            SUFFIX.matchEntire(name)
-                ?.takeIf { it.groupValues[1] == base }
-                ?.groupValues?.get(2)?.toIntOrNull()
-        }
+        val taken =
+            existingNames.mapNotNullTo(HashSet()) { name ->
+                SUFFIX.matchEntire(name)
+                    ?.takeIf { it.groupValues[1] == base }
+                    ?.groupValues?.get(2)?.toIntOrNull()
+            }
         var n = 2
         while (n in taken) n++
         return "$base ($n)"
     }
 
     /** Nom sans suffixe « (n) ». */
-    fun baseName(name: String): String =
-        SUFFIX.matchEntire(name.trim())?.groupValues?.get(1) ?: name.trim()
+    fun baseName(name: String): String = SUFFIX.matchEntire(name.trim())?.groupValues?.get(1) ?: name.trim()
 }

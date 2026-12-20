@@ -23,6 +23,7 @@ import com.leclaude.click2play.data.local.entity.WidgetItemEntity
 )
 abstract class Click2PlayDatabase : RoomDatabase() {
     abstract fun audioClipDao(): AudioClipDao
+
     abstract fun widgetDao(): WidgetDao
 
     companion object {
@@ -31,11 +32,12 @@ abstract class Click2PlayDatabase : RoomDatabase() {
 }
 
 /** Version 1 → 2 : forme du widget (carré arrondi par défaut pour les widgets existants). */
-val MIGRATION_1_2: Migration = object : Migration(1, 2) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL("ALTER TABLE widgets ADD COLUMN shape TEXT NOT NULL DEFAULT 'ROUNDED_SQUARE'")
+val MIGRATION_1_2: Migration =
+    object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE widgets ADD COLUMN shape TEXT NOT NULL DEFAULT 'ROUNDED_SQUARE'")
+        }
     }
-}
 
 /** Toutes les migrations, dans l'ordre. */
 val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)

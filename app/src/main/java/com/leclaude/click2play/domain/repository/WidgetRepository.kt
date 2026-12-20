@@ -12,7 +12,6 @@ import java.io.File
  * Accès aux configurations des widgets.
  */
 interface WidgetRepository {
-
     fun observeSummaries(): Flow<List<WidgetSummary>>
 
     /** Observe un widget ; émet `null` tant qu'il n'est pas configuré. */

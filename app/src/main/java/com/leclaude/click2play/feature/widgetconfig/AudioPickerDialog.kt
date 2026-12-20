@@ -49,9 +49,10 @@ fun AudioPickerDialog(
 ) {
     val selection = remember { mutableStateListOf<AudioClip>() }
     var search by remember { mutableStateOf("") }
-    val visible = remember(library, search) {
-        LibraryQuery(search = search, sortField = SortField.NAME, ascending = true).apply(library)
-    }
+    val visible =
+        remember(library, search) {
+            LibraryQuery(search = search, sortField = SortField.NAME, ascending = true).apply(library)
+        }
 
     AlertDialog(
         onDismissRequest = onDismiss,

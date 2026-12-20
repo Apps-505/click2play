@@ -7,7 +7,6 @@ package com.leclaude.click2play.media.waveform
  * @param totalFrames nombre total de trames attendu (estimé à partir de la durée).
  */
 class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
-
     init {
         require(bucketCount > 0) { "bucketCount must be > 0" }
     }
@@ -17,7 +16,11 @@ class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
     private var frameIndex = 0L
 
     /** Ajoute des trames PCM 16 bits petit-boutistes entrelacées. */
-    fun add(data: ByteArray, length: Int, channelCount: Int) {
+    fun add(
+        data: ByteArray,
+        length: Int,
+        channelCount: Int,
+    ) {
         val bytesPerFrame = channelCount * 2
         var offset = 0
         while (offset + bytesPerFrame <= length) {

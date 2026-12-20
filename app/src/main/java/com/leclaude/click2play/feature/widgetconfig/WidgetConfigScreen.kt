@@ -83,28 +83,37 @@ fun WidgetConfigRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    val iconPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
-        viewModel.onIconPicked(it)
-    }
-    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
-        viewModel.onImportAudio(it)
-    }
+    val iconPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+            viewModel.onIconPicked(it)
+        }
+    val audioPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) {
+            viewModel.onImportAudio(it)
+        }
 
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
             val res = context.resources
             when (event) {
                 WidgetConfigEvent.Saved -> onSaved()
-                WidgetConfigEvent.SaveFailed -> snackbarHostState.showSnackbar(res.getString(R.string.config_save_failed))
-                WidgetConfigEvent.IconImportFailed -> snackbarHostState.showSnackbar(res.getString(R.string.config_icon_failed))
+                WidgetConfigEvent.SaveFailed ->
+                    snackbarHostState.showSnackbar(
+                        res.getString(R.string.config_save_failed),
+                    )
+                WidgetConfigEvent.IconImportFailed ->
+                    snackbarHostState.showSnackbar(
+                        res.getString(R.string.config_icon_failed),
+                    )
                 is WidgetConfigEvent.AudioImported -> {
-                    val text = buildString {
-                        append(res.getQuantityString(R.plurals.import_success, event.imported, event.imported))
-                        if (event.failed > 0) {
-                            append(" — ")
-                            append(res.getQuantityString(R.plurals.import_failed, event.failed, event.failed))
+                    val text =
+                        buildString {
+                            append(res.getQuantityString(R.plurals.import_success, event.imported, event.imported))
+                            if (event.failed > 0) {
+                                append(" — ")
+                                append(res.getQuantityString(R.plurals.import_failed, event.failed, event.failed))
+                            }
                         }
-                    }
                     snackbarHostState.showSnackbar(text)
                 }
             }
@@ -152,11 +161,12 @@ fun WidgetConfigScreen(
     var showAudioPicker by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
-        val fromKey = from.key as? Long
-        val toKey = to.key as? Long
-        if (fromKey != null && toKey != null) onMoveEntry(fromKey, toKey)
-    }
+    val reorderState =
+        rememberReorderableLazyListState(listState) { from, to ->
+            val fromKey = from.key as? Long
+            val toKey = to.key as? Long
+            if (fromKey != null && toKey != null) onMoveEntry(fromKey, toKey)
+        }
 
     Scaffold(
         topBar = {
@@ -249,7 +259,10 @@ fun WidgetConfigScreen(
         AudioPickerDialog(
             library = library,
             onDismiss = { showAudioPicker = false },
-            onConfirm = { onAddClips(it); showAudioPicker = false },
+            onConfirm = {
+                onAddClips(it)
+                showAudioPicker = false
+            },
             onImport = onImportAudio,
         )
     }
@@ -257,7 +270,10 @@ fun WidgetConfigScreen(
         ColorPickerDialog(
             initialArgb = state.backgroundColorArgb,
             onDismiss = { showColorPicker = false },
-            onConfirm = { onColorChange(it); showColorPicker = false },
+            onConfirm = {
+                onColorChange(it)
+                showColorPicker = false
+            },
         )
     }
 }
@@ -338,22 +354,38 @@ private fun AppearanceSection(
                 }
                 val isCustom = state.backgroundColorArgb !in ColorUtils.PALETTE
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(if (isCustom) Color(state.backgroundColorArgb) else MaterialTheme.colorScheme.surfaceVariant)
-                        .border(
-                            width = if (isCustom) 3.dp else 1.dp,
-                            color = MaterialTheme.colorScheme.outline,
-                            shape = CircleShape,
-                        )
-                        .clickable(onClick = onCustomColor),
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isCustom) {
+                                    Color(
+                                        state.backgroundColorArgb,
+                                    )
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                            )
+                            .border(
+                                width = if (isCustom) 3.dp else 1.dp,
+                                color = MaterialTheme.colorScheme.outline,
+                                shape = CircleShape,
+                            )
+                            .clickable(onClick = onCustomColor),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.Default.Palette,
                         contentDescription = stringResource(R.string.config_custom_color),
-                        tint = if (isCustom) Color(ColorUtils.contentColorFor(state.backgroundColorArgb)) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint =
+                            if (isCustom) {
+                                Color(
+                                    ColorUtils.contentColorFor(state.backgroundColorArgb),
+                                )
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                     )
                 }
             }
@@ -363,14 +395,19 @@ private fun AppearanceSection(
 }
 
 @Composable
-private fun ColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
+private fun ColorSwatch(
+    argb: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(Color(argb))
-            .border(if (selected) 3.dp else 1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            .clickable(onClick = onClick),
+        modifier =
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color(argb))
+                .border(if (selected) 3.dp else 1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
@@ -378,4 +415,3 @@ private fun ColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
         }
     }
 }
-

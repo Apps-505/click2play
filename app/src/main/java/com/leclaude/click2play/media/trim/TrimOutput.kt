@@ -28,12 +28,13 @@ enum class TrimOutput(val extension: String, val mimeType: String) {
 
     companion object {
         /** @param codecMime type MIME de la piste audio (ex. `audio/mpeg`), pas du conteneur. */
-        fun forCodec(codecMime: String?): TrimOutput = when (codecMime) {
-            "audio/mp4a-latm" -> COPY_MP4
-            "audio/opus" -> COPY_OGG
-            "audio/vorbis" -> COPY_WEBM
-            "audio/raw" -> WAV
-            else -> TRANSCODE_M4A
-        }
+        fun forCodec(codecMime: String?): TrimOutput =
+            when (codecMime) {
+                "audio/mp4a-latm" -> COPY_MP4
+                "audio/opus" -> COPY_OGG
+                "audio/vorbis" -> COPY_WEBM
+                "audio/raw" -> WAV
+                else -> TRANSCODE_M4A
+            }
     }
 }

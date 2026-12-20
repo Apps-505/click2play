@@ -19,23 +19,25 @@ import javax.inject.Inject
 data class WidgetsUiState(val widgets: List<WidgetSummary>? = null)
 
 @HiltViewModel
-class WidgetsViewModel @Inject constructor(
-    private val repository: WidgetRepository,
-    private val refresher: WidgetRefresher,
-) : ViewModel() {
+class WidgetsViewModel
+    @Inject
+    constructor(
+        private val repository: WidgetRepository,
+        private val refresher: WidgetRefresher,
+    ) : ViewModel() {
+        val uiState: StateFlow<WidgetsUiState> =
+            repository.observeSummaries()
+                .map { list ->
+                    // Ne montrer que les widgets réellement posés sur l'écran d'accueil.
+                    val active = refresher.activeWidgetIds().toSet()
+                    WidgetsUiState(list.filter { it.appWidgetId in active })
+                }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WidgetsUiState())
 
-    val uiState: StateFlow<WidgetsUiState> = repository.observeSummaries()
-        .map { list ->
-            // Ne montrer que les widgets réellement posés sur l'écran d'accueil.
-            val active = refresher.activeWidgetIds().toSet()
-            WidgetsUiState(list.filter { it.appWidgetId in active })
+        init {
+            // Nettoie les configurations de widgets supprimés pendant que l'application était arrêtée.
+            viewModelScope.launch { repository.deleteAllExcept(refresher.activeWidgetIds()) }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WidgetsUiState())
 
-    init {
-        // Nettoie les configurations de widgets supprimés pendant que l'application était arrêtée.
-        viewModelScope.launch { repository.deleteAllExcept(refresher.activeWidgetIds()) }
+        fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(repository::fileOf)
     }
-
-    fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(repository::fileOf)
-}

@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class PcmMathTest {
-
     private val rate = 1_000 // 1 trame = 1 ms, pour des calculs lisibles
 
     @Test

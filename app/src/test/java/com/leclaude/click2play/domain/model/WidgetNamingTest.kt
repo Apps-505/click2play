@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class WidgetNamingTest {
-
     @Test
     fun `uses the name when there is one`() {
         assertThat(WidgetNaming.displayName("Jingles", "Buzzer")).isEqualTo("Jingles")

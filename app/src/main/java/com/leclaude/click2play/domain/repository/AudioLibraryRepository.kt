@@ -20,7 +20,6 @@ sealed interface DeleteResult {
  * Accès à la bibliothèque de fichiers audio importés.
  */
 interface AudioLibraryRepository {
-
     /** Observe tous les fichiers de la bibliothèque. */
     fun observeClips(): Flow<List<AudioClip>>
 
@@ -32,7 +31,10 @@ interface AudioLibraryRepository {
     /** Copie les fichiers désignés dans le stockage privé et les ajoute à la bibliothèque. */
     suspend fun import(uris: List<Uri>): ImportResult
 
-    suspend fun rename(id: Long, newName: String)
+    suspend fun rename(
+        id: Long,
+        newName: String,
+    )
 
     /** Supprime un fichier, sauf s'il est utilisé par au moins un widget. */
     suspend fun delete(id: Long): DeleteResult
@@ -43,5 +45,9 @@ interface AudioLibraryRepository {
      *
      * @return le clip créé.
      */
-    suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip
+    suspend fun createTrimmedCopy(
+        sourceId: Long,
+        startMs: Long,
+        endMs: Long,
+    ): AudioClip
 }

@@ -97,7 +97,10 @@ fun TrimScreen(
                 title = { Text(state.clip?.displayName ?: stringResource(R.string.action_trim), maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
                     }
                 },
             )
@@ -112,14 +115,15 @@ fun TrimScreen(
 
             Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
                 when {
-                    state.peaks != null -> WaveformSelector(
-                        peaks = state.peaks,
-                        start = TrimSelection.msToFraction(state.startMs, duration),
-                        end = TrimSelection.msToFraction(state.endMs, duration),
-                        playhead = state.playheadMs?.let { TrimSelection.msToFraction(it, duration) },
-                        onHandleMove = onHandleMove,
-                        contentDescription = stringResource(R.string.trim_waveform_description),
-                    )
+                    state.peaks != null ->
+                        WaveformSelector(
+                            peaks = state.peaks,
+                            start = TrimSelection.msToFraction(state.startMs, duration),
+                            end = TrimSelection.msToFraction(state.endMs, duration),
+                            playhead = state.playheadMs?.let { TrimSelection.msToFraction(it, duration) },
+                            onHandleMove = onHandleMove,
+                            contentDescription = stringResource(R.string.trim_waveform_description),
+                        )
                     state.waveformFailed -> Text(stringResource(R.string.trim_waveform_failed))
                     else -> CircularProgressIndicator()
                 }
@@ -161,7 +165,12 @@ fun TrimScreen(
 
 /** Temps affiché avec deux boutons −0,1 s / +0,1 s pour l'ajuster finement. */
 @Composable
-private fun AdjustableTime(label: String, ms: Long, enabled: Boolean, onNudge: (Long) -> Unit) {
+private fun AdjustableTime(
+    label: String,
+    ms: Long,
+    enabled: Boolean,
+    onNudge: (Long) -> Unit,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         LabeledTime(label, ms)
         Row {
@@ -176,7 +185,10 @@ private fun AdjustableTime(label: String, ms: Long, enabled: Boolean, onNudge: (
 }
 
 @Composable
-private fun LabeledTime(label: String, ms: Long) {
+private fun LabeledTime(
+    label: String,
+    ms: Long,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(DurationFormat.precise(ms), style = MaterialTheme.typography.titleMedium)

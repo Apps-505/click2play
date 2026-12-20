@@ -1,6 +1,5 @@
 package com.leclaude.click2play.feature.widgetconfig
 
-import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.leclaude.click2play.R
+import android.graphics.Color as AndroidColor
 
 /**
  * Choix d'une couleur personnalisée par teinte, saturation et luminosité (TSL/HSV).

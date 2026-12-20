@@ -45,39 +45,47 @@ fun WidgetsRoute(
     Box(Modifier.fillMaxSize().padding(contentPadding)) {
         when {
             widgets == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            widgets.isEmpty() -> Text(
-                text = stringResource(R.string.widgets_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.Center).padding(32.dp),
-            )
+            widgets.isEmpty() ->
+                Text(
+                    text = stringResource(R.string.widgets_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Center).padding(32.dp),
+                )
 
-            else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(widgets, key = { it.appWidgetId }) { widget ->
-                    ListItem(
-                        modifier = Modifier.clickable { onEditWidget(widget.appWidgetId) },
-                        leadingContent = {
-                            WidgetPreview(
-                                name = widget.name,
-                                backgroundArgb = widget.backgroundColorArgb,
-                                iconFile = viewModel.iconFile(widget.icon),
-                                shape = widget.shape,
-                                size = 56.dp,
-                                showName = false,
-                            )
-                        },
-                        headlineContent = { Text(widget.displayName) },
-                        supportingContent = {
-                            Text(pluralStringResource(R.plurals.widget_clip_count, widget.clipCount, widget.clipCount))
-                        },
-                        trailingContent = {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
-                        },
-                    )
-                    HorizontalDivider()
+            else ->
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(widgets, key = { it.appWidgetId }) { widget ->
+                        ListItem(
+                            modifier = Modifier.clickable { onEditWidget(widget.appWidgetId) },
+                            leadingContent = {
+                                WidgetPreview(
+                                    name = widget.name,
+                                    backgroundArgb = widget.backgroundColorArgb,
+                                    iconFile = viewModel.iconFile(widget.icon),
+                                    shape = widget.shape,
+                                    size = 56.dp,
+                                    showName = false,
+                                )
+                            },
+                            headlineContent = { Text(widget.displayName) },
+                            supportingContent = {
+                                Text(
+                                    pluralStringResource(
+                                        R.plurals.widget_clip_count,
+                                        widget.clipCount,
+                                        widget.clipCount,
+                                    ),
+                                )
+                            },
+                            trailingContent = {
+                                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
+                            },
+                        )
+                        HorizontalDivider()
+                    }
                 }
-            }
         }
     }
 }

@@ -12,7 +12,6 @@ import java.io.File
 
 /** Bibliothèque en mémoire pour les tests de ViewModel. */
 class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : AudioLibraryRepository {
-
     val clips = MutableStateFlow(initial)
 
     /** clipId → noms des widgets qui l'utilisent. */
@@ -26,7 +25,10 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
 
     override suspend fun import(uris: List<Uri>) = ImportResult(imported = uris.size, failed = 0)
 
-    override suspend fun rename(id: Long, newName: String) = clips.update { list ->
+    override suspend fun rename(
+        id: Long,
+        newName: String,
+    ) = clips.update { list ->
         list.map { if (it.id == id) it.copy(displayName = newName) else it }
     }
 
@@ -36,6 +38,9 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
         return DeleteResult.Deleted
     }
 
-    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip =
-        error("Not used in these tests")
+    override suspend fun createTrimmedCopy(
+        sourceId: Long,
+        startMs: Long,
+        endMs: Long,
+    ): AudioClip = error("Not used in these tests")
 }

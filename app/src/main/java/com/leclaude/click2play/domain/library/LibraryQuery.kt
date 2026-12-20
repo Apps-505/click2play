@@ -20,16 +20,25 @@ data class LibraryQuery(
     val ascending: Boolean = false,
 ) {
     /** Applique la recherche puis le tri à [clips]. */
-    fun apply(clips: List<AudioClip>, locale: Locale = Locale.getDefault()): List<AudioClip> {
+    fun apply(
+        clips: List<AudioClip>,
+        locale: Locale = Locale.getDefault(),
+    ): List<AudioClip> {
         val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
         val needle = search.trim().normalized()
-        val filtered = if (needle.isEmpty()) clips else clips.filter {
-            it.displayName.normalized().contains(needle)
-        }
-        val comparator: Comparator<AudioClip> = when (sortField) {
-            SortField.NAME -> Comparator { a, b -> collator.compare(a.displayName, b.displayName) }
-            SortField.IMPORT_DATE -> compareBy { it.importedAtEpochMs }
-        }
+        val filtered =
+            if (needle.isEmpty()) {
+                clips
+            } else {
+                clips.filter {
+                    it.displayName.normalized().contains(needle)
+                }
+            }
+        val comparator: Comparator<AudioClip> =
+            when (sortField) {
+                SortField.NAME -> Comparator { a, b -> collator.compare(a.displayName, b.displayName) }
+                SortField.IMPORT_DATE -> compareBy { it.importedAtEpochMs }
+            }
         return filtered.sortedWith(if (ascending) comparator else comparator.reversed())
     }
 

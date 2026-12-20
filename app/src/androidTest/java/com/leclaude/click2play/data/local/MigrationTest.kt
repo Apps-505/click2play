@@ -13,12 +13,12 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MigrationTest {
-
     @get:Rule
-    val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        Click2PlayDatabase::class.java,
-    )
+    val helper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            Click2PlayDatabase::class.java,
+        )
 
     @Test
     fun migrate1To2_keepsWidgetsAndDefaultsToRoundedSquare() {

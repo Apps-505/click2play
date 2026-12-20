@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AudioClipDao {
-
     @Query("SELECT * FROM audio_clips")
     fun observeAll(): Flow<List<AudioClipEntity>>
 
@@ -23,7 +22,10 @@ interface AudioClipDao {
     suspend fun insert(clip: AudioClipEntity): Long
 
     @Query("UPDATE audio_clips SET display_name = :name WHERE id = :id")
-    suspend fun rename(id: Long, name: String)
+    suspend fun rename(
+        id: Long,
+        name: String,
+    )
 
     @Delete
     suspend fun delete(clip: AudioClipEntity)

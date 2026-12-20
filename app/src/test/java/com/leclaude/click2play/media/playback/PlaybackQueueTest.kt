@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class PlaybackQueueTest {
-
     private val queue = PlaybackQueue<String>()
 
     @Test

@@ -6,7 +6,6 @@ import java.util.Locale
  * Formatage des durées pour l'affichage.
  */
 object DurationFormat {
-
     /** « m:ss » (ex. 3:07), ou « h:mm:ss » au-delà d'une heure. */
     fun short(durationMs: Long): String {
         val totalSeconds = (durationMs.coerceAtLeast(0) / 1000)

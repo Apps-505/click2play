@@ -6,7 +6,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 class TrimOutputTest {
-
     @Test
     fun `codecs that Android can rewrite keep their format`() {
         assertThat(TrimOutput.forCodec("audio/mp4a-latm")).isEqualTo(TrimOutput.COPY_MP4)
@@ -25,7 +24,6 @@ class TrimOutputTest {
 }
 
 class WavHeaderTest {
-
     @Test
     fun `header describes 16-bit PCM`() {
         val header = WavHeader.build(sampleRate = 44_100, channelCount = 2, dataSizeBytes = 1_000)

@@ -7,7 +7,6 @@ package com.leclaude.click2play.media.playback
  * cette classe ne fait qu'avancer dans la playlist.
  */
 class PlaybackQueue<T> {
-
     var appWidgetId: Int? = null
         private set
 
@@ -23,14 +22,21 @@ class PlaybackQueue<T> {
     val isActive: Boolean get() = current != null
 
     /** Remplace la file par la playlist de [widgetId] et se place sur le premier fichier. */
-    fun start(widgetId: Int, playlist: List<T>): T? = startAt(widgetId, playlist, 0)
+    fun start(
+        widgetId: Int,
+        playlist: List<T>,
+    ): T? = startAt(widgetId, playlist, 0)
 
     /**
      * Remplace la file par la playlist de [widgetId] et se place sur [startIndex].
      *
      * @return le fichier à lire, ou `null` (file vidée) si l'index est hors de la playlist.
      */
-    fun startAt(widgetId: Int, playlist: List<T>, startIndex: Int): T? {
+    fun startAt(
+        widgetId: Int,
+        playlist: List<T>,
+        startIndex: Int,
+    ): T? {
         appWidgetId = widgetId
         items = playlist
         index = startIndex

@@ -22,10 +22,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): Click2PlayDatabase =
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): Click2PlayDatabase =
         Room.databaseBuilder(context, Click2PlayDatabase::class.java, Click2PlayDatabase.NAME)
             .addMigrations(*ALL_MIGRATIONS)
             .build()
@@ -41,7 +42,6 @@ object DatabaseModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
-
     @Binds
     abstract fun bindAudioLibraryRepository(impl: DefaultAudioLibraryRepository): AudioLibraryRepository
 

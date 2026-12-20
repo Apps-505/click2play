@@ -29,103 +29,115 @@ import javax.inject.Singleton
  * stockage privé pour les fichiers.
  */
 @Singleton
-class DefaultAudioLibraryRepository @Inject constructor(
-    private val dao: AudioClipDao,
-    private val storage: AppFileStorage,
-    private val inspector: AudioInspector,
-    private val trimmer: AudioTrimmer,
-    @IoDispatcher private val io: CoroutineDispatcher,
-) : AudioLibraryRepository {
+class DefaultAudioLibraryRepository
+    @Inject
+    constructor(
+        private val dao: AudioClipDao,
+        private val storage: AppFileStorage,
+        private val inspector: AudioInspector,
+        private val trimmer: AudioTrimmer,
+        @IoDispatcher private val io: CoroutineDispatcher,
+    ) : AudioLibraryRepository {
+        override fun observeClips(): Flow<List<AudioClip>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
 
-    override fun observeClips(): Flow<List<AudioClip>> =
-        dao.observeAll().map { list -> list.map { it.toDomain() } }
+        override suspend fun getClip(id: Long): AudioClip? = dao.getById(id)?.toDomain()
 
-    override suspend fun getClip(id: Long): AudioClip? = dao.getById(id)?.toDomain()
+        override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
 
-    override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
-
-    override suspend fun import(uris: List<Uri>): ImportResult = withContext(io) {
-        var imported = 0
-        var failed = 0
-        for (uri in uris) {
-            try {
-                importOne(uri)
-                imported++
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Import failed for $uri", e)
-                failed++
+        override suspend fun import(uris: List<Uri>): ImportResult =
+            withContext(io) {
+                var imported = 0
+                var failed = 0
+                for (uri in uris) {
+                    try {
+                        importOne(uri)
+                        imported++
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Import failed for $uri", e)
+                        failed++
+                    }
+                }
+                ImportResult(imported, failed)
             }
-        }
-        ImportResult(imported, failed)
-    }
 
-    private suspend fun importOne(uri: Uri) {
-        val document = storage.describe(uri)
-        val file = storage.copyAudio(uri, storage.extensionOf(document))
-        val info = inspector.inspect(file)
-        if (info == null) {
-            file.delete()
-            throw IOException("Not a playable audio file: $uri")
-        }
-        val displayName = document.displayName
-            ?.substringBeforeLast('.')
-            ?.takeIf { it.isNotBlank() }
-            ?: file.nameWithoutExtension
-        dao.insert(
-            AudioClipEntity(
-                displayName = displayName,
-                fileName = file.name,
-                mimeType = document.mimeType ?: info.mimeType,
-                durationMs = info.durationMs,
-                sizeBytes = file.length(),
-                importedAtEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    override suspend fun rename(id: Long, newName: String) {
-        val name = newName.trim()
-        require(name.isNotEmpty()) { "Name must not be blank" }
-        dao.rename(id, name)
-    }
-
-    override suspend fun delete(id: Long): DeleteResult = withContext(io) {
-        val entity = dao.getById(id) ?: return@withContext DeleteResult.Deleted
-        val users = dao.getWidgetNamesUsing(id)
-        if (users.isNotEmpty()) return@withContext DeleteResult.InUse(users)
-        dao.delete(entity)
-        storage.deleteAudio(entity.fileName)
-        DeleteResult.Deleted
-    }
-
-    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip =
-        withContext(io) {
-            val source = dao.getById(sourceId) ?: throw IllegalArgumentException("Unknown clip $sourceId")
-            val (file, output) = trimmer.trim(
-                source = storage.audioFile(source.fileName),
-                startMs = startMs,
-                endMs = endMs,
-                newFile = storage::newAudioFile,
-            )
+        private suspend fun importOne(uri: Uri) {
+            val document = storage.describe(uri)
+            val file = storage.copyAudio(uri, storage.extensionOf(document))
             val info = inspector.inspect(file)
             if (info == null) {
                 file.delete()
-                throw IOException("Trimmed file is not playable")
+                throw IOException("Not a playable audio file: $uri")
             }
-            val entity = AudioClipEntity(
-                displayName = CopyNameGenerator.nextName(source.displayName, dao.getAllNames()),
-                fileName = file.name,
-                mimeType = output.mimeType,
-                durationMs = info.durationMs,
-                sizeBytes = file.length(),
-                importedAtEpochMs = System.currentTimeMillis(),
+            val displayName =
+                document.displayName
+                    ?.substringBeforeLast('.')
+                    ?.takeIf { it.isNotBlank() }
+                    ?: file.nameWithoutExtension
+            dao.insert(
+                AudioClipEntity(
+                    displayName = displayName,
+                    fileName = file.name,
+                    mimeType = document.mimeType ?: info.mimeType,
+                    durationMs = info.durationMs,
+                    sizeBytes = file.length(),
+                    importedAtEpochMs = System.currentTimeMillis(),
+                ),
             )
-            entity.copy(id = dao.insert(entity)).toDomain()
         }
 
-    private companion object {
-        const val TAG = "AudioLibraryRepo"
+        override suspend fun rename(
+            id: Long,
+            newName: String,
+        ) {
+            val name = newName.trim()
+            require(name.isNotEmpty()) { "Name must not be blank" }
+            dao.rename(id, name)
+        }
+
+        override suspend fun delete(id: Long): DeleteResult =
+            withContext(io) {
+                val entity = dao.getById(id) ?: return@withContext DeleteResult.Deleted
+                val users = dao.getWidgetNamesUsing(id)
+                if (users.isNotEmpty()) return@withContext DeleteResult.InUse(users)
+                dao.delete(entity)
+                storage.deleteAudio(entity.fileName)
+                DeleteResult.Deleted
+            }
+
+        override suspend fun createTrimmedCopy(
+            sourceId: Long,
+            startMs: Long,
+            endMs: Long,
+        ): AudioClip =
+            withContext(io) {
+                val source = dao.getById(sourceId) ?: throw IllegalArgumentException("Unknown clip $sourceId")
+                val (file, output) =
+                    trimmer.trim(
+                        source = storage.audioFile(source.fileName),
+                        startMs = startMs,
+                        endMs = endMs,
+                        newFile = storage::newAudioFile,
+                    )
+                val info = inspector.inspect(file)
+                if (info == null) {
+                    file.delete()
+                    throw IOException("Trimmed file is not playable")
+                }
+                val entity =
+                    AudioClipEntity(
+                        displayName = CopyNameGenerator.nextName(source.displayName, dao.getAllNames()),
+                        fileName = file.name,
+                        mimeType = output.mimeType,
+                        durationMs = info.durationMs,
+                        sizeBytes = file.length(),
+                        importedAtEpochMs = System.currentTimeMillis(),
+                    )
+                entity.copy(id = dao.insert(entity)).toDomain()
+            }
+
+        private companion object {
+            const val TAG = "AudioLibraryRepo"
+        }
     }
-}

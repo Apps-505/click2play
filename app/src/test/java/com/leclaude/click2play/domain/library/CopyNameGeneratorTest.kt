@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class CopyNameGeneratorTest {
-
     @Test
     fun `first copy is numbered 2`() {
         assertThat(CopyNameGenerator.nextName("Applause", listOf("Applause"))).isEqualTo("Applause (2)")

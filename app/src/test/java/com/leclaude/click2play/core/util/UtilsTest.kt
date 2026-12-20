@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class DurationFormatTest {
-
     @Test
     fun `short format`() {
         assertThat(DurationFormat.short(0)).isEqualTo("0:00")
@@ -20,7 +19,6 @@ class DurationFormatTest {
 }
 
 class ColorUtilsTest {
-
     @Test
     fun `text is white on dark backgrounds and black on light ones`() {
         assertThat(ColorUtils.contentColorFor(0xFF212121.toInt())).isEqualTo(ColorUtils.WHITE)

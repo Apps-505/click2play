@@ -80,22 +80,24 @@ fun LibraryRoute(
     val context = LocalContext.current
     var blocked by remember { mutableStateOf<LibraryMessage.DeleteBlocked?>(null) }
 
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments(),
-    ) { uris -> viewModel.onImport(uris) }
+    val importLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenMultipleDocuments(),
+        ) { uris -> viewModel.onImport(uris) }
 
     LaunchedEffect(viewModel) {
         viewModel.messageFlow.collect { message ->
             when (message) {
                 is LibraryMessage.Imported -> {
                     val res = context.resources
-                    val text = buildString {
-                        append(res.getQuantityString(R.plurals.import_success, message.imported, message.imported))
-                        if (message.failed > 0) {
-                            append(" — ")
-                            append(res.getQuantityString(R.plurals.import_failed, message.failed, message.failed))
+                    val text =
+                        buildString {
+                            append(res.getQuantityString(R.plurals.import_success, message.imported, message.imported))
+                            if (message.failed > 0) {
+                                append(" — ")
+                                append(res.getQuantityString(R.plurals.import_failed, message.failed, message.failed))
+                            }
                         }
-                    }
                     snackbarHostState.showSnackbar(text)
                 }
 
@@ -113,7 +115,10 @@ fun LibraryRoute(
         onSortSelected = viewModel::onSortSelected,
         onTogglePreview = viewModel::onTogglePreview,
         onRename = viewModel::onRename,
-        onTrim = { viewModel.stopPreview(); onTrim(it.id) },
+        onTrim = {
+            viewModel.stopPreview()
+            onTrim(it.id)
+        },
         onDelete = viewModel::onDelete,
     )
 
@@ -158,22 +163,23 @@ fun LibraryScreen(
                 state.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
                 state.isLibraryEmpty -> EmptyMessage(stringResource(R.string.library_empty))
                 state.clips.isEmpty() -> EmptyMessage(stringResource(R.string.library_no_result))
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 88.dp),
-                ) {
-                    items(state.clips, key = { it.id }) { clip ->
-                        ClipRow(
-                            clip = clip,
-                            isPlaying = state.playingClipId == clip.id,
-                            onTogglePreview = { onTogglePreview(clip) },
-                            onRename = { renaming = clip },
-                            onTrim = { onTrim(clip) },
-                            onDelete = { deleting = clip },
-                        )
-                        HorizontalDivider()
+                else ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 88.dp),
+                    ) {
+                        items(state.clips, key = { it.id }) { clip ->
+                            ClipRow(
+                                clip = clip,
+                                isPlaying = state.playingClipId == clip.id,
+                                onTogglePreview = { onTogglePreview(clip) },
+                                onRename = { renaming = clip },
+                                onTrim = { onTrim(clip) },
+                                onDelete = { deleting = clip },
+                            )
+                            HorizontalDivider()
+                        }
                     }
-                }
             }
         }
         ExtendedFloatingActionButton(
@@ -188,7 +194,10 @@ fun LibraryScreen(
         RenameDialog(
             initialName = clip.displayName,
             onDismiss = { renaming = null },
-            onConfirm = { onRename(clip, it); renaming = null },
+            onConfirm = {
+                onRename(clip, it)
+                renaming = null
+            },
         )
     }
     deleting?.let { clip ->
@@ -197,7 +206,10 @@ fun LibraryScreen(
             title = { Text(stringResource(R.string.delete_confirm_title)) },
             text = { Text(stringResource(R.string.delete_confirm_message, clip.displayName)) },
             confirmButton = {
-                TextButton(onClick = { onDelete(clip); deleting = null }) { Text(stringResource(R.string.action_delete)) }
+                TextButton(onClick = {
+                    onDelete(clip)
+                    deleting = null
+                }) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) }
@@ -240,17 +252,21 @@ private fun SearchAndSortBar(
                                 ),
                             )
                         },
-                        trailingIcon = if (selected) {
-                            {
-                                Icon(
-                                    if (state.query.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                                    contentDescription = null,
-                                )
-                            }
-                        } else {
-                            null
+                        trailingIcon =
+                            if (selected) {
+                                {
+                                    Icon(
+                                        if (state.query.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                                        contentDescription = null,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                        onClick = {
+                            onSortSelected(field)
+                            menuOpen = false
                         },
-                        onClick = { onSortSelected(field); menuOpen = false },
                     )
                 }
             }
@@ -268,9 +284,10 @@ private fun ClipRow(
     onDelete: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val date = remember(clip.importedAtEpochMs) {
-        DateFormat.getDateInstance(DateFormat.SHORT).format(Date(clip.importedAtEpochMs))
-    }
+    val date =
+        remember(clip.importedAtEpochMs) {
+            DateFormat.getDateInstance(DateFormat.SHORT).format(Date(clip.importedAtEpochMs))
+        }
     ListItem(
         headlineContent = { Text(clip.displayName, maxLines = 2) },
         supportingContent = { Text("${DurationFormat.short(clip.durationMs)} · $date") },
@@ -278,7 +295,10 @@ private fun ClipRow(
             IconButton(onClick = onTogglePreview) {
                 Icon(
                     if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
-                    contentDescription = stringResource(if (isPlaying) R.string.action_stop else R.string.action_preview),
+                    contentDescription =
+                        stringResource(
+                            if (isPlaying) R.string.action_stop else R.string.action_preview,
+                        ),
                 )
             }
         },
@@ -291,17 +311,26 @@ private fun ClipRow(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_rename)) },
                         leadingIcon = { Icon(Icons.Default.Edit, null) },
-                        onClick = { menuOpen = false; onRename() },
+                        onClick = {
+                            menuOpen = false
+                            onRename()
+                        },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_trim)) },
                         leadingIcon = { Icon(Icons.Default.ContentCut, null) },
-                        onClick = { menuOpen = false; onTrim() },
+                        onClick = {
+                            menuOpen = false
+                            onTrim()
+                        },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_delete)) },
                         leadingIcon = { Icon(Icons.Default.Delete, null) },
-                        onClick = { menuOpen = false; onDelete() },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
+                        },
                     )
                 }
             }
@@ -323,7 +352,11 @@ private fun EmptyMessage(text: String) {
 
 /** Boîte de dialogue de saisie d'un nom (renommage). */
 @Composable
-fun RenameDialog(initialName: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+fun RenameDialog(
+    initialName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -339,4 +372,3 @@ fun RenameDialog(initialName: String, onDismiss: () -> Unit, onConfirm: (String)
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
-

@@ -7,7 +7,6 @@ import kotlin.math.floor
  * Calculs purs sur le PCM, isolés d'Android pour être testés unitairement.
  */
 object PcmMath {
-
     private const val US_PER_SECOND = 1_000_000.0
 
     /**
@@ -24,10 +23,12 @@ object PcmMath {
         startUs: Long,
         endUs: Long,
     ): IntRange {
-        val first = ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
-            .coerceIn(0L, frameCount.toLong()).toInt()
-        val endExclusive = floor((endUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
-            .coerceIn(0L, frameCount.toLong()).toInt()
+        val first =
+            ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
+                .coerceIn(0L, frameCount.toLong()).toInt()
+        val endExclusive =
+            floor((endUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
+                .coerceIn(0L, frameCount.toLong()).toInt()
         return if (endExclusive <= first) IntRange.EMPTY else first until endExclusive
     }
 
@@ -38,6 +39,8 @@ object PcmMath {
     }
 
     /** Horodatage (µs) de la trame [frameIndex] à la fréquence [sampleRate]. */
-    fun frameToUs(frameIndex: Long, sampleRate: Int): Long =
-        (frameIndex * US_PER_SECOND / sampleRate).toLong()
+    fun frameToUs(
+        frameIndex: Long,
+        sampleRate: Int,
+    ): Long = (frameIndex * US_PER_SECOND / sampleRate).toLong()
 }
