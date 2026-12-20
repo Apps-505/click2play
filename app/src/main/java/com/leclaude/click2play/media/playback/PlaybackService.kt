@@ -48,6 +48,8 @@ class PlaybackService : Service() {
 
     @Inject lateinit var memory: PlaybackMemory
 
+    @Inject lateinit var focus: AudioFocusController
+
     private val scope: CoroutineScope = MainScope()
     private val queue = PlaybackQueue<AudioClip>()
     private var loadJob: Job? = null
@@ -62,24 +64,31 @@ class PlaybackService : Service() {
     /** Incrémenté à chaque changement de lecture, pour ignorer les rappels périmés. */
     private var generation = 0
 
-    private lateinit var focus: AudioFocusController
+    /** Vrai après une pause : le focus audio est gardé quand le service s'arrête. */
+    private var keepFocusOnDestroy = false
+
+    private val focusListener = object : AudioFocusController.Listener {
+        override fun onFocusLost() {
+            // Une autre application joue : on se met en pause (le focus est déjà perdu).
+            if (activeWidgetId != null) pauseCurrent()
+        }
+
+        override fun onFocusPaused() {
+            player?.takeIf { it.isPlaying }?.let {
+                it.pause()
+                pausedByFocusLoss = true
+            }
+        }
+
+        override fun onFocusResumed() {
+            if (pausedByFocusLoss) player?.start()
+            pausedByFocusLoss = false
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
-        focus = AudioFocusController(
-            context = this,
-            onLoss = ::pauseCurrent,
-            onPause = {
-                player?.takeIf { it.isPlaying }?.let {
-                    it.pause()
-                    pausedByFocusLoss = true
-                }
-            },
-            onResume = {
-                if (pausedByFocusLoss) player?.start()
-                pausedByFocusLoss = false
-            },
-        )
+        focus.listener = focusListener
         ensureChannel(this)
     }
 
@@ -133,6 +142,7 @@ class PlaybackService : Service() {
         queue.clear()
         if (activeWidgetId != widgetId) currentName = null
         activeWidgetId = widgetId
+        keepFocusOnDestroy = false
         loadJob = scope.launch {
             val settings = widgetRepository.getSettings(widgetId)
             if (gen != generation) return@launch
@@ -215,7 +225,8 @@ class PlaybackService : Service() {
         releasePlayer()
         queue.clear()
         activeWidgetId = null
-        focus.abandon()
+        // Le focus est gardé : la musique des autres applications reste en pause.
+        keepFocusOnDestroy = true
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification(currentName, widgetId, paused = true))
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
@@ -224,6 +235,7 @@ class PlaybackService : Service() {
 
     /** Arrête tout : lecture, focus audio, notification et service. */
     private fun stopPlayback() {
+        keepFocusOnDestroy = false
         generation++
         loadJob?.cancel()
         releasePlayer()
@@ -296,7 +308,8 @@ class PlaybackService : Service() {
     override fun onDestroy() {
         generation++
         releasePlayer()
-        focus.abandon()
+        if (focus.listener === focusListener) focus.listener = null
+        if (!keepFocusOnDestroy) focus.abandon()
         scope.cancel()
         super.onDestroy()
     }

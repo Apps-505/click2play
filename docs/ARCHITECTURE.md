@@ -64,8 +64,8 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
   - appui à l'arrêt → reprise à la position mémorisée, ou départ au début ;
   - deux appuis à moins de 400 ms → relance depuis le début. Le premier appui agit tout de suite (pas de délai d'attente) : en double-cliquant pendant la lecture, le son se coupe brièvement avant de repartir.
 - **Positions** (`PlaybackMemory`, singleton en mémoire) : une par widget, conservée quand un autre widget joue, perdue si Android ferme l'application. Une position n'est réutilisée que si la playlist n'a pas changé (`SavedPosition.applicableTo`). Elle est effacée en fin de liste et par le bouton Arrêter.
-- **Pause** : la position est enregistrée, le focus audio rendu (les autres applications reprennent), la notification passe en « En pause » avec *Reprendre* et *Arrêter*, puis le service s'arrête (`STOP_FOREGROUND_DETACH`). Les instances successives du service partagent `PlaybackMemory`.
-- **Focus audio** (`AudioFocusController`) : `AUDIOFOCUS_GAIN_TRANSIENT`. Une perte définitive du focus met le widget en pause ; une perte passagère suspend le son et le reprend.
+- **Pause** : la position est enregistrée, le focus audio est **gardé** (la musique des autres applications reste en pause), la notification passe en « En pause » avec *Reprendre* et *Arrêter*, puis le service s'arrête (`STOP_FOREGROUND_DETACH`). Les instances successives du service partagent `PlaybackMemory`.
+- **Focus audio** (`AudioFocusController`, singleton pour survivre à l'arrêt du service en pause) : `AUDIOFOCUS_GAIN_TRANSIENT`. Il est rendu en fin de liste et par *Arrêter* (les autres applications reprennent alors). Une perte définitive du focus (une autre application joue) met le widget en pause ; une perte passagère suspend le son et le reprend.
 - **Notification** obligatoire pendant la lecture : nom du widget (ou du premier fichier) et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
 - Un compteur de *génération* invalide les rappels `MediaPlayer` d'une lecture remplacée.
 
