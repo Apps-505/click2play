@@ -40,7 +40,7 @@ jobs:
 
       # APK de test téléchargeable depuis la page de l'exécution (onglet Actions).
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: click2play-debug-apk
           path: app/build/outputs/apk/debug/*.apk
@@ -56,7 +56,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports
           path: |
