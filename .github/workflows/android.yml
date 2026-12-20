@@ -22,6 +22,12 @@ jobs:
       - name: Build
         run: ./gradlew assembleDebug
 
+      - name: Upload Room schemas
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-schemas
+          path: app/schemas/
+
       # APK de debug téléchargeable depuis la page du workflow (onglet Actions).
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
