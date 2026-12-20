@@ -83,6 +83,30 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Démarrer un émulateur est la partie fragile : l'AVD et son instantané de démarrage
+      # sont mis en cache (recette recommandée par android-emulator-runner).
+      - name: Cache de l'AVD
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-31-default-x86_64
+
+      - name: Créer l'AVD et son instantané
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          arch: x86_64
+          target: default
+          force-avd-creation: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "Instantané de l'AVD créé."
+
       # Image Android 12 (minSdk) sans services Google : la plus rapide à démarrer sur les machines GitHub.
       - name: Tests sur émulateur Android 12
         uses: reactivecircus/android-emulator-runner@v2
@@ -90,7 +114,8 @@ jobs:
           api-level: 31
           arch: x86_64
           target: default
-          disable-animations: true
+          force-avd-creation: false
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
           script: ./gradlew connectedDebugAndroidTest
