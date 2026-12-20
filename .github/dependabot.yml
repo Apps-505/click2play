@@ -1,20 +1,24 @@
 # Propose chaque semaine les mises à jour des bibliothèques et des actions GitHub.
+#
+# Toutes les dépendances Gradle sont regroupées dans UNE seule pull request :
+# Kotlin, KSP, AGP, Gradle et les bibliothèques dépendent les unes des autres,
+# et les mettre à jour séparément fait échouer la compilation.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     groups:
-      androidx-compose:
-        patterns: ["androidx.compose*", "androidx.glance*", "androidx.activity*", "androidx.navigation*"]
-      kotlin-ksp:
-        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
-      test:
-        patterns: ["junit*", "org.robolectric*", "io.github.takahirom.roborazzi*", "app.cash.turbine*", "com.google.truth*", "androidx.test*"]
+      gradle-dependencies:
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns: ["*"]
