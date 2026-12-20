@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,12 +89,12 @@ fun WidgetPreview(
 }
 
 @Composable
-private fun rememberBitmap(file: File?): ImageBitmap? =
-    produceState<ImageBitmap?>(initialValue = null, file) {
-        val bitmap = if (file == null) {
-            null
-        } else {
-            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }
+private fun rememberBitmap(file: File?): ImageBitmap? {
+    var bitmap by remember(file) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(file) {
+        bitmap = file?.let {
+            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
         }
-        value = bitmap
-    }.value
+    }
+    return bitmap
+}
