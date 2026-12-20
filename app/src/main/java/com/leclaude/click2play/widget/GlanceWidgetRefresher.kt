@@ -29,7 +29,8 @@ class GlanceWidgetRefresher
         }
 
         override fun activeWidgetIds(): List<Int> =
-            AppWidgetManager.getInstance(context)
+            AppWidgetManager
+                .getInstance(context)
                 .getAppWidgetIds(ComponentName(context, Click2PlayWidgetReceiver::class.java))
                 .toList()
     }

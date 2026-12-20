@@ -12,7 +12,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Format du PCM produit : toujours 16 bits signé, entrelacé, petit-boutiste. */
-data class PcmFormat(val sampleRate: Int, val channelCount: Int) {
+data class PcmFormat(
+    val sampleRate: Int,
+    val channelCount: Int,
+) {
     val bytesPerFrame: Int get() = channelCount * PcmMath.BYTES_PER_PCM16_SAMPLE
 }
 

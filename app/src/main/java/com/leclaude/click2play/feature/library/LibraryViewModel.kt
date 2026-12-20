@@ -34,9 +34,15 @@ data class LibraryUiState(
 
 /** Messages ponctuels affichés par l'écran. */
 sealed interface LibraryMessage {
-    data class Imported(val imported: Int, val failed: Int) : LibraryMessage
+    data class Imported(
+        val imported: Int,
+        val failed: Int,
+    ) : LibraryMessage
 
-    data class DeleteBlocked(val clipName: String, val widgetNames: List<String>) : LibraryMessage
+    data class DeleteBlocked(
+        val clipName: String,
+        val widgetNames: List<String>,
+    ) : LibraryMessage
 }
 
 @HiltViewModel

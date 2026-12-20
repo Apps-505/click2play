@@ -105,8 +105,14 @@ kover {
             excludes {
                 // Code généré (Hilt, Room) et points d'entrée Android sans logique.
                 classes(
-                    "*_Factory*", "*_HiltModules*", "*Hilt_*", "hilt_aggregated_deps.*", "*_MembersInjector",
-                    "dagger.hilt.internal.aggregatedroot.codegen.*", "*_Impl*", "*.BuildConfig",
+                    "*_Factory*",
+                    "*_HiltModules*",
+                    "*Hilt_*",
+                    "hilt_aggregated_deps.*",
+                    "*_MembersInjector",
+                    "dagger.hilt.internal.aggregatedroot.codegen.*",
+                    "*_Impl*",
+                    "*.BuildConfig",
                     "*ComposableSingletons*",
                 )
                 annotatedBy("androidx.compose.ui.tooling.preview.Preview", "dagger.Module")

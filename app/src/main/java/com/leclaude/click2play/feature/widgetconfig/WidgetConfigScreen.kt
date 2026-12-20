@@ -363,13 +363,11 @@ private fun AppearanceSection(
                                 } else {
                                     MaterialTheme.colorScheme.surfaceVariant
                                 },
-                            )
-                            .border(
+                            ).border(
                                 width = if (isCustom) 3.dp else 1.dp,
                                 color = MaterialTheme.colorScheme.outline,
                                 shape = CircleShape,
-                            )
-                            .clickable(onClick = onCustomColor),
+                            ).clickable(onClick = onCustomColor),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

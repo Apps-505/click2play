@@ -21,9 +21,12 @@ object CopyNameGenerator {
         val base = baseName(sourceName)
         val taken =
             existingNames.mapNotNullTo(HashSet()) { name ->
-                SUFFIX.matchEntire(name)
+                SUFFIX
+                    .matchEntire(name)
                     ?.takeIf { it.groupValues[1] == base }
-                    ?.groupValues?.get(2)?.toIntOrNull()
+                    ?.groupValues
+                    ?.get(2)
+                    ?.toIntOrNull()
             }
         var n = 2
         while (n in taken) n++

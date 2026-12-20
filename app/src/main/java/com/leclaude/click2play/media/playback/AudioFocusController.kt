@@ -42,13 +42,15 @@ class AudioFocusController
         var listener: Listener? = null
 
         val attributes: AudioAttributes =
-            AudioAttributes.Builder()
+            AudioAttributes
+                .Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
 
         private val request =
-            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            AudioFocusRequest
+                .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                 .setAudioAttributes(attributes)
                 .setWillPauseWhenDucked(false)
                 .setOnAudioFocusChangeListener { change ->
@@ -60,8 +62,7 @@ class AudioFocusController
                         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> listener?.onFocusPaused()
                         AudioManager.AUDIOFOCUS_GAIN -> listener?.onFocusResumed()
                     }
-                }
-                .build()
+                }.build()
 
         /** Vrai tant que Click2Play détient le focus (en lecture ou en pause). */
         var held = false

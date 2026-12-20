@@ -45,8 +45,12 @@ data class TrimUiState(
     // FloatArray n'implémente pas equals structurel : comparaison par référence suffisante ici.
     override fun equals(other: Any?): Boolean =
         other is TrimUiState &&
-            clip == other.clip && peaks === other.peaks && waveformFailed == other.waveformFailed &&
-            startMs == other.startMs && endMs == other.endMs && playheadMs == other.playheadMs &&
+            clip == other.clip &&
+            peaks === other.peaks &&
+            waveformFailed == other.waveformFailed &&
+            startMs == other.startMs &&
+            endMs == other.endMs &&
+            playheadMs == other.playheadMs &&
             isSaving == other.isSaving
 
     override fun hashCode(): Int =
@@ -55,7 +59,9 @@ data class TrimUiState(
 
 /** Événements ponctuels. */
 sealed interface TrimEvent {
-    data class Saved(val newName: String) : TrimEvent
+    data class Saved(
+        val newName: String,
+    ) : TrimEvent
 
     data object SaveFailed : TrimEvent
 }

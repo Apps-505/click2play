@@ -15,7 +15,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Métadonnées d'un document choisi dans l'explorateur de fichiers. */
-data class SourceDocument(val displayName: String?, val mimeType: String?, val sizeBytes: Long?)
+data class SourceDocument(
+    val displayName: String?,
+    val mimeType: String?,
+    val sizeBytes: Long?,
+)
 
 /**
  * Stockage privé de l'application (`files/audio` et `files/icons`).
@@ -41,7 +45,8 @@ class AppFileStorage
         fun describe(uri: Uri): SourceDocument {
             var name: String? = null
             var size: Long? = null
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
+            resolver
+                .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)
                 ?.use { cursor ->
                     if (cursor.moveToFirst()) {
                         val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)

@@ -79,7 +79,8 @@ class Click2PlayWidget : GlanceAppWidget() {
                 .widgetRepository()
 
         val states =
-            repository.observeSettings(appWidgetId)
+            repository
+                .observeSettings(appWidgetId)
                 .map { settings ->
                     settings?.let {
                         WidgetUiState(
@@ -92,8 +93,7 @@ class Click2PlayWidget : GlanceAppWidget() {
                                 },
                         )
                     }
-                }
-                .flowOn(Dispatchers.IO)
+                }.flowOn(Dispatchers.IO)
         val initial = states.first()
 
         provideContent {

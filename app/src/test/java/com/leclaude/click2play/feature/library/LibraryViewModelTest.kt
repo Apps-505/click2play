@@ -51,12 +51,14 @@ class LibraryViewModelTest {
             collectState()
             viewModel.onSortSelected(SortField.NAME)
             assertThat(
-                viewModel.uiState.value.clips.map { it.displayName },
+                viewModel.uiState.value.clips
+                    .map { it.displayName },
             ).containsExactly("Applause", "Buzzer").inOrder()
 
             viewModel.onSortSelected(SortField.NAME)
             assertThat(
-                viewModel.uiState.value.clips.map { it.displayName },
+                viewModel.uiState.value.clips
+                    .map { it.displayName },
             ).containsExactly("Buzzer", "Applause").inOrder()
         }
 
@@ -65,7 +67,10 @@ class LibraryViewModelTest {
         runTest {
             collectState()
             viewModel.onSearchChange("buz")
-            assertThat(viewModel.uiState.value.clips.map { it.id }).containsExactly(1L)
+            assertThat(
+                viewModel.uiState.value.clips
+                    .map { it.id },
+            ).containsExactly(1L)
         }
 
     @Test
@@ -84,6 +89,9 @@ class LibraryViewModelTest {
         runTest {
             collectState()
             viewModel.onDelete(repository.clips.value.first { it.id == 2L })
-            assertThat(viewModel.uiState.value.clips.map { it.id }).containsExactly(1L)
+            assertThat(
+                viewModel.uiState.value.clips
+                    .map { it.id },
+            ).containsExactly(1L)
         }
 }

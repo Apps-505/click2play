@@ -10,7 +10,9 @@ sealed interface WidgetIcon {
      *
      * @property fileName nom du fichier image dans le stockage privé.
      */
-    data class Custom(val fileName: String) : WidgetIcon
+    data class Custom(
+        val fileName: String,
+    ) : WidgetIcon
 }
 
 /** Forme du fond d'un widget. */

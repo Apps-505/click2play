@@ -296,7 +296,8 @@ class PlaybackService : Service() {
                 PendingIntent.FLAG_IMMUTABLE,
             )
         val builder =
-            NotificationCompat.Builder(this, CHANNEL_ID)
+            NotificationCompat
+                .Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(widgetName?.takeIf { it.isNotBlank() } ?: getString(R.string.app_name))
                 .setContentText(getString(if (paused) R.string.notification_paused else R.string.notification_playing))

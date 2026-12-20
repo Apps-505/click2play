@@ -6,14 +6,19 @@ import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 /** Résultat d'un import de plusieurs fichiers. */
-data class ImportResult(val imported: Int, val failed: Int)
+data class ImportResult(
+    val imported: Int,
+    val failed: Int,
+)
 
 /** Résultat d'une demande de suppression. */
 sealed interface DeleteResult {
     data object Deleted : DeleteResult
 
     /** Suppression refusée : le fichier est utilisé par ces widgets. */
-    data class InUse(val widgetNames: List<String>) : DeleteResult
+    data class InUse(
+        val widgetNames: List<String>,
+    ) : DeleteResult
 }
 
 /**

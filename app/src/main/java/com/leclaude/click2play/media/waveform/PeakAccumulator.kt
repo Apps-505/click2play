@@ -8,7 +8,10 @@ import com.leclaude.click2play.media.decoder.PcmMath
  *
  * @param totalFrames nombre total de trames attendu (estimé à partir de la durée).
  */
-class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
+class PeakAccumulator(
+    private val bucketCount: Int,
+    totalFrames: Long,
+) {
     init {
         require(bucketCount > 0) { "bucketCount must be > 0" }
     }

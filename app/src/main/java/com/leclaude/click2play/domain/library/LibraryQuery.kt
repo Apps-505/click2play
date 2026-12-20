@@ -43,7 +43,8 @@ data class LibraryQuery(
     }
 
     private fun String.normalized(): String =
-        java.text.Normalizer.normalize(lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
+        java.text.Normalizer
+            .normalize(lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
             .replace(DIACRITICS, "")
 
     private companion object {

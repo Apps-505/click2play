@@ -10,7 +10,11 @@ import javax.inject.Singleton
  * @property index fichier en cours dans la playlist.
  * @property positionMs position dans ce fichier.
  */
-data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs: Int) {
+data class SavedPosition(
+    val clipIds: List<Long>,
+    val index: Int,
+    val positionMs: Int,
+) {
     /** Position applicable à [currentClipIds], ou `null` si la playlist a changé. */
     fun applicableTo(currentClipIds: List<Long>): SavedPosition? =
         takeIf { clipIds == currentClipIds && index in currentClipIds.indices }

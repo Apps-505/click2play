@@ -34,10 +34,22 @@ object ColorUtils {
     /** Couleurs de fond proposées par défaut. */
     val PALETTE: List<Int> =
         listOf(
-            0xFF1E88E5, 0xFF3949AB, 0xFF8E24AA, 0xFFD81B60,
-            0xFFE53935, 0xFFF4511E, 0xFFFB8C00, 0xFFFDD835,
-            0xFF7CB342, 0xFF43A047, 0xFF00897B, 0xFF00ACC1,
-            0xFF6D4C41, 0xFF546E7A, 0xFF212121, 0xFFFFFFFF,
+            0xFF1E88E5,
+            0xFF3949AB,
+            0xFF8E24AA,
+            0xFFD81B60,
+            0xFFE53935,
+            0xFFF4511E,
+            0xFFFB8C00,
+            0xFFFDD835,
+            0xFF7CB342,
+            0xFF43A047,
+            0xFF00897B,
+            0xFF00ACC1,
+            0xFF6D4C41,
+            0xFF546E7A,
+            0xFF212121,
+            0xFFFFFFFF,
         ).map { it.toInt() }
 
     val DEFAULT_BACKGROUND: Int = PALETTE.first()

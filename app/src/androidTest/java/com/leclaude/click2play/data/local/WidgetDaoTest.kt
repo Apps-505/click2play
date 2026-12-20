@@ -27,10 +27,11 @@ class WidgetDaoTest {
     @Before
     fun setUp() {
         db =
-            Room.inMemoryDatabaseBuilder(
-                ApplicationProvider.getApplicationContext(),
-                Click2PlayDatabase::class.java,
-            ).build()
+            Room
+                .inMemoryDatabaseBuilder(
+                    ApplicationProvider.getApplicationContext(),
+                    Click2PlayDatabase::class.java,
+                ).build()
         clipDao = db.audioClipDao()
         widgetDao = db.widgetDao()
     }
@@ -63,7 +64,13 @@ class WidgetDaoTest {
             widgetDao.replace(widget(7), listOf(b, a, b))
 
             assertThat(widgetDao.getPlaylist(7).map { it.displayName }).containsExactly("b", "a", "b").inOrder()
-            assertThat(widgetDao.observeAllWithCount().first().single().clipCount).isEqualTo(3)
+            assertThat(
+                widgetDao
+                    .observeAllWithCount()
+                    .first()
+                    .single()
+                    .clipCount,
+            ).isEqualTo(3)
         }
 
     @Test

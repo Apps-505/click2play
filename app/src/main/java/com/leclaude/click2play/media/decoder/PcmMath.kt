@@ -42,11 +42,15 @@ object PcmMath {
         endUs: Long,
     ): IntRange {
         val first =
-            ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
-                .coerceIn(0L, frameCount.toLong()).toInt()
+            ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND)
+                .toLong()
+                .coerceIn(0L, frameCount.toLong())
+                .toInt()
         val endExclusive =
-            floor((endUs - bufferPtsUs) * sampleRate / US_PER_SECOND).toLong()
-                .coerceIn(0L, frameCount.toLong()).toInt()
+            floor((endUs - bufferPtsUs) * sampleRate / US_PER_SECOND)
+                .toLong()
+                .coerceIn(0L, frameCount.toLong())
+                .toInt()
         return if (endExclusive <= first) IntRange.EMPTY else first until endExclusive
     }
 

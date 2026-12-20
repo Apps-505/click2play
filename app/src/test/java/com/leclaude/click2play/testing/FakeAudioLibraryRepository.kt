@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.update
 import java.io.File
 
 /** Bibliothèque en mémoire pour les tests de ViewModel. */
-class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : AudioLibraryRepository {
+class FakeAudioLibraryRepository(
+    initial: List<AudioClip> = emptyList(),
+) : AudioLibraryRepository {
     val clips = MutableStateFlow(initial)
 
     /** clipId → noms des widgets qui l'utilisent. */

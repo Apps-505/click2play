@@ -36,7 +36,10 @@ import javax.inject.Inject
  *
  * @property key clé unique dans la liste (un même clip peut apparaître plusieurs fois).
  */
-data class PlaylistEntry(val key: Long, val clip: AudioClip)
+data class PlaylistEntry(
+    val key: Long,
+    val clip: AudioClip,
+)
 
 /** État de l'écran de configuration d'un widget. */
 data class WidgetConfigUiState(
@@ -60,7 +63,10 @@ sealed interface WidgetConfigEvent {
 
     data object IconImportFailed : WidgetConfigEvent
 
-    data class AudioImported(val imported: Int, val failed: Int) : WidgetConfigEvent
+    data class AudioImported(
+        val imported: Int,
+        val failed: Int,
+    ) : WidgetConfigEvent
 }
 
 /**
@@ -87,7 +93,8 @@ class WidgetConfigViewModel
 
         /** Bibliothèque complète, pour la boîte de sélection de fichiers. */
         val library: StateFlow<List<AudioClip>> =
-            libraryRepository.observeClips()
+            libraryRepository
+                .observeClips()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
         private val events = Channel<WidgetConfigEvent>(Channel.BUFFERED)

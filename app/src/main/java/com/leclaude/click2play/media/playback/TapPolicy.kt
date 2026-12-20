@@ -25,7 +25,9 @@ enum class TapAction {
  * Le premier appui agit tout de suite : un double appui pendant la lecture coupe
  * le son une fraction de seconde avant de repartir du début.
  */
-class TapPolicy(private val doubleTapWindowMs: Long = DEFAULT_DOUBLE_TAP_WINDOW_MS) {
+class TapPolicy(
+    private val doubleTapWindowMs: Long = DEFAULT_DOUBLE_TAP_WINDOW_MS,
+) {
     private val lastTapAt = mutableMapOf<Int, Long>()
 
     /**

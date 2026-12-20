@@ -9,7 +9,10 @@ package com.leclaude.click2play.media.trim
  * @property extension extension du fichier produit.
  * @property mimeType type MIME du fichier produit.
  */
-enum class TrimOutput(val extension: String, val mimeType: String) {
+enum class TrimOutput(
+    val extension: String,
+    val mimeType: String,
+) {
     /** AAC : copie des trames sans réencodage, conteneur MP4. */
     COPY_MP4("m4a", "audio/mp4"),
 
