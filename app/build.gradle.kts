@@ -158,6 +158,9 @@ dependencies {
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.kotlinx.coroutines.android)
+    // Aligne kotlinx.serialization (utilisée par Navigation et par room-testing) sur une seule version :
+    // sans cela, l'APK de test hérite d'une version trop ancienne et MigrationTestHelper plante.
+    implementation(platform(libs.kotlinx.serialization.bom))
     implementation(libs.reorderable)
 
     testImplementation(libs.junit)
