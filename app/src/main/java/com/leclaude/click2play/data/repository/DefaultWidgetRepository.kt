@@ -31,7 +31,9 @@ class DefaultWidgetRepository @Inject constructor(
 ) : WidgetRepository {
 
     override fun observeSummaries(): Flow<List<WidgetSummary>> =
-        dao.observeAllWithCount().map { list -> list.map { it.toDomain() } }
+        dao.observeAllWithCount().map { list ->
+            list.map { it.toDomain() }.sortedBy { it.displayName.lowercase() }
+        }
 
     override fun observeSettings(appWidgetId: Int): Flow<WidgetSettings?> =
         combine(dao.observe(appWidgetId), dao.observePlaylist(appWidgetId)) { widget, playlist ->
@@ -47,7 +49,6 @@ class DefaultWidgetRepository @Inject constructor(
         dao.getPlaylist(appWidgetId).map { it.toDomain() }
 
     override suspend fun save(settings: WidgetSettings) = withContext(io) {
-        require(settings.name.isNotBlank()) { "Name must not be blank" }
         require(settings.playlist.isNotEmpty()) { "Playlist must not be empty" }
         val previousIcon = dao.get(settings.appWidgetId)?.iconFileName
         dao.replace(settings.toEntity(), settings.playlist.map { it.id })

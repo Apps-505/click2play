@@ -16,11 +16,14 @@ abstract class WidgetDao {
 
     @Query(
         """
-        SELECT w.app_widget_id, w.name, w.icon_file_name, w.background_color,
-               COUNT(i.id) AS clip_count
-        FROM widgets w LEFT JOIN widget_items i ON i.app_widget_id = w.app_widget_id
-        GROUP BY w.app_widget_id
-        ORDER BY w.name COLLATE NOCASE
+        SELECT w.app_widget_id, w.name, w.icon_file_name, w.background_color, w.shape,
+               (SELECT COUNT(*) FROM widget_items c WHERE c.app_widget_id = w.app_widget_id) AS clip_count,
+               (SELECT a.display_name FROM widget_items f
+                INNER JOIN audio_clips a ON a.id = f.clip_id
+                WHERE f.app_widget_id = w.app_widget_id
+                ORDER BY f.position LIMIT 1) AS first_clip_name
+        FROM widgets w
+        ORDER BY w.app_widget_id
         """,
     )
     abstract fun observeAllWithCount(): Flow<List<WidgetWithCount>>

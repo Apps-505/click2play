@@ -28,13 +28,22 @@ interface AudioClipDao {
     @Delete
     suspend fun delete(clip: AudioClipEntity)
 
-    /** Noms des widgets (distincts) dont la playlist contient ce clip. */
+    /**
+     * Noms (distincts) des widgets dont la playlist contient ce clip.
+     * Un widget sans nom est désigné par le nom de son premier fichier.
+     */
     @Query(
         """
-        SELECT DISTINCT w.name FROM widgets w
+        SELECT DISTINCT CASE WHEN TRIM(w.name) = '' THEN
+                   (SELECT a.display_name FROM widget_items f
+                    INNER JOIN audio_clips a ON a.id = f.clip_id
+                    WHERE f.app_widget_id = w.app_widget_id
+                    ORDER BY f.position LIMIT 1)
+               ELSE w.name END AS label
+        FROM widgets w
         INNER JOIN widget_items i ON i.app_widget_id = w.app_widget_id
         WHERE i.clip_id = :clipId
-        ORDER BY w.name
+        ORDER BY label
         """,
     )
     suspend fun getWidgetNamesUsing(clipId: Long): List<String>

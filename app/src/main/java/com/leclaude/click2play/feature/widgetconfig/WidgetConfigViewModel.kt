@@ -11,6 +11,7 @@ import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
+import com.leclaude.click2play.domain.model.WidgetShape
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
@@ -44,10 +45,12 @@ data class WidgetConfigUiState(
     val name: String = "",
     val icon: WidgetIcon = WidgetIcon.AppIcon,
     val backgroundColorArgb: Int = ColorUtils.DEFAULT_BACKGROUND,
+    val shape: WidgetShape = WidgetShape.ROUNDED_SQUARE,
     val playlist: List<PlaylistEntry> = emptyList(),
     val isBusy: Boolean = false,
 ) {
-    val canSave: Boolean get() = !isLoading && !isBusy && name.isNotBlank() && playlist.isNotEmpty()
+    /** Le nom est facultatif : seule une playlist non vide est exigée. */
+    val canSave: Boolean get() = !isLoading && !isBusy && playlist.isNotEmpty()
 }
 
 sealed interface WidgetConfigEvent {
@@ -104,6 +107,7 @@ class WidgetConfigViewModel @Inject constructor(
                     name = existing.name,
                     icon = existing.icon,
                     backgroundColorArgb = existing.backgroundColorArgb,
+                    shape = existing.shape,
                     playlist = existing.playlist.map { PlaylistEntry(nextKey++, it) },
                 )
             }
@@ -113,6 +117,8 @@ class WidgetConfigViewModel @Inject constructor(
     fun onNameChange(name: String) = _state.update { it.copy(name = name) }
 
     fun onColorChange(argb: Int) = _state.update { it.copy(backgroundColorArgb = argb) }
+
+    fun onShapeChange(shape: WidgetShape) = _state.update { it.copy(shape = shape) }
 
     fun onUseAppIcon() = _state.update { it.copy(icon = WidgetIcon.AppIcon) }
 
@@ -178,6 +184,7 @@ class WidgetConfigViewModel @Inject constructor(
                         name = s.name.trim(),
                         icon = s.icon,
                         backgroundColorArgb = s.backgroundColorArgb,
+                        shape = s.shape,
                         playlist = s.playlist.map { it.clip },
                     ),
                 )

@@ -11,11 +11,13 @@ import android.content.pm.ServiceInfo
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.R
+import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,15 +26,18 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
 
 /**
  * Service de premier plan qui lit la playlist d'un widget.
  *
- * Démarré par l'appui sur un widget ([playIntent]) ; arrêté par le bouton Stop de
- * la notification ([ACTION_STOP]) ou à la fin de la liste. Les règles de file
- * sont décrites dans [PlaybackQueue].
+ * Intentions reçues :
+ * - [ACTION_TAP] : appui sur un widget, interprété par [TapPolicy] (pause, reprise, relance) ;
+ * - [ACTION_RESUME] : bouton Reprendre de la notification ;
+ * - [ACTION_STOP] : bouton Arrêter de la notification (la position est oubliée).
+ *
+ * En pause, la position est gardée dans [PlaybackMemory], la notification reste
+ * (avec Reprendre et Arrêter) et le service s'arrête.
  */
 @AndroidEntryPoint
 class PlaybackService : Service() {
@@ -41,11 +46,18 @@ class PlaybackService : Service() {
 
     @Inject lateinit var libraryRepository: AudioLibraryRepository
 
+    @Inject lateinit var memory: PlaybackMemory
+
     private val scope: CoroutineScope = MainScope()
-    private val queue = PlaybackQueue<File>()
+    private val queue = PlaybackQueue<AudioClip>()
     private var loadJob: Job? = null
     private var player: MediaPlayer? = null
     private var pausedByFocusLoss = false
+    private var currentName: String? = null
+
+    /** Widget en cours de chargement ou de lecture (`null` à l'arrêt). */
+    private var activeWidgetId: Int? = null
+    private var lastStartId = 0
 
     /** Incrémenté à chaque changement de lecture, pour ignorer les rappels périmés. */
     private var generation = 0
@@ -56,7 +68,7 @@ class PlaybackService : Service() {
         super.onCreate()
         focus = AudioFocusController(
             context = this,
-            onLoss = ::stopPlayback,
+            onLoss = ::pauseCurrent,
             onPause = {
                 player?.takeIf { it.isPlaying }?.let {
                     it.pause()
@@ -74,47 +86,89 @@ class PlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
+        val widgetId = intent?.getIntExtra(EXTRA_APP_WIDGET_ID, NO_WIDGET) ?: NO_WIDGET
         when (intent?.action) {
-            ACTION_PLAY -> {
-                // startForeground doit être appelé rapidement : notification provisoire,
-                // complétée avec le nom du widget une fois la configuration lue.
-                goForeground(widgetName = null)
-                val widgetId = intent.getIntExtra(EXTRA_APP_WIDGET_ID, -1)
-                startWidget(widgetId)
+            ACTION_TAP -> {
+                // Démarré par startForegroundService : startForeground est obligatoire, tout de suite.
+                goForeground(if (activeWidgetId == widgetId) currentName else null)
+                val action = memory.tapPolicy.onTap(
+                    widgetId = widgetId,
+                    nowMs = SystemClock.elapsedRealtime(),
+                    isPlayingThisWidget = activeWidgetId == widgetId,
+                )
+                when (action) {
+                    TapAction.PAUSE -> pauseCurrent()
+                    TapAction.RESUME_OR_START -> play(widgetId, restart = false)
+                    TapAction.RESTART -> play(widgetId, restart = true)
+                }
             }
 
-            ACTION_STOP -> stopPlayback()
+            ACTION_RESUME -> {
+                goForeground(null)
+                play(widgetId, restart = false)
+            }
+
+            ACTION_STOP -> {
+                val target = if (widgetId != NO_WIDGET) widgetId else activeWidgetId
+                target?.let(memory::clear)
+                stopPlayback()
+            }
+
             else -> if (!queue.isActive) stopSelf(startId)
         }
         return START_NOT_STICKY
     }
 
-    private fun startWidget(widgetId: Int) {
+    /**
+     * Lance la playlist de [widgetId] : depuis le début si [restart], sinon à la
+     * position mémorisée (si la playlist n'a pas changé depuis).
+     */
+    private fun play(widgetId: Int, restart: Boolean) {
         val gen = ++generation
         loadJob?.cancel()
+        // Un autre widget jouait : on garde sa position pour une reprise ultérieure.
+        if (queue.appWidgetId != null && queue.appWidgetId != widgetId) saveCurrentPosition()
         releasePlayer()
+        queue.clear()
+        if (activeWidgetId != widgetId) currentName = null
+        activeWidgetId = widgetId
         loadJob = scope.launch {
             val settings = widgetRepository.getSettings(widgetId)
             if (gen != generation) return@launch
-            val files = settings?.playlist?.map { libraryRepository.fileOf(it) }.orEmpty()
-            val first = queue.start(widgetId, files)
-            if (settings == null || first == null || !focus.request()) {
+            val playlist = settings?.playlist.orEmpty()
+            if (settings == null || playlist.isEmpty()) {
+                memory.clear(widgetId)
                 stopPlayback()
                 return@launch
             }
-            goForeground(settings.name)
-            play(first, gen)
+            val saved = if (restart) null else memory.get(widgetId)?.applicableTo(playlist.map { it.id })
+            memory.clear(widgetId)
+            queue.startAt(widgetId, playlist, saved?.index ?: 0)
+            currentName = settings.displayName
+            if (!focus.request()) {
+                stopPlayback()
+                return@launch
+            }
+            goForeground(currentName)
+            playCurrent(gen, startMs = saved?.positionMs ?: 0)
         }
     }
 
-    private fun play(file: File, gen: Int) {
+    private fun playCurrent(gen: Int, startMs: Int) {
+        val clip = queue.current ?: return stopPlayback()
         releasePlayer()
+        val file = libraryRepository.fileOf(clip)
         val mp = MediaPlayer()
         player = mp
         try {
             mp.setAudioAttributes(focus.attributes)
             mp.setDataSource(file.absolutePath)
-            mp.setOnPreparedListener { if (gen == generation) it.start() }
+            mp.setOnPreparedListener {
+                if (gen != generation) return@setOnPreparedListener
+                if (startMs > 0) it.seekTo(startMs.toLong(), MediaPlayer.SEEK_CLOSEST)
+                it.start()
+            }
             mp.setOnCompletionListener { onTrackEnded(gen) }
             mp.setOnErrorListener { _, what, extra ->
                 Log.w(TAG, "Playback error $what/$extra on ${file.name}")
@@ -130,8 +184,42 @@ class PlaybackService : Service() {
 
     private fun onTrackEnded(gen: Int) {
         if (gen != generation) return
-        val next = queue.next()
-        if (next == null) stopPlayback() else play(next, gen)
+        val widgetId = queue.appWidgetId
+        if (queue.next() == null) {
+            // Liste terminée : le prochain appui repartira du début.
+            widgetId?.let(memory::clear)
+            stopPlayback()
+        } else {
+            playCurrent(gen, startMs = 0)
+        }
+    }
+
+    /** Mémorise la position du widget en cours, sans arrêter la lecture. */
+    private fun saveCurrentPosition() {
+        val widgetId = queue.appWidgetId ?: return
+        val position = runCatching { player?.currentPosition }.getOrNull() ?: 0
+        memory.save(widgetId, SavedPosition(queue.items.map { it.id }, queue.index, position))
+    }
+
+    /** Met en pause : position mémorisée, notification « En pause » conservée, service arrêté. */
+    private fun pauseCurrent() {
+        val widgetId = activeWidgetId
+        if (widgetId == null) {
+            stopPlayback()
+            return
+        }
+        // Pendant le chargement, la file est vide : la position mémorisée précédente reste valable.
+        saveCurrentPosition()
+        generation++
+        loadJob?.cancel()
+        releasePlayer()
+        queue.clear()
+        activeWidgetId = null
+        focus.abandon()
+        getSystemService(NotificationManager::class.java)
+            .notify(NOTIFICATION_ID, buildNotification(currentName, widgetId, paused = true))
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+        stopSelf(lastStartId)
     }
 
     /** Arrête tout : lecture, focus audio, notification et service. */
@@ -140,9 +228,12 @@ class PlaybackService : Service() {
         loadJob?.cancel()
         releasePlayer()
         queue.clear()
+        activeWidgetId = null
         focus.abandon()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        // La notification « En pause » d'une instance précédente n'est pas liée à ce service.
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        stopSelf(lastStartId)
     }
 
     private fun releasePlayer() {
@@ -150,6 +241,7 @@ class PlaybackService : Service() {
         player?.run {
             setOnCompletionListener(null)
             setOnErrorListener(null)
+            setOnPreparedListener(null)
             runCatching { stop() }
             release()
         }
@@ -160,36 +252,45 @@ class PlaybackService : Service() {
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
-            buildNotification(widgetName),
+            buildNotification(widgetName, activeWidgetId ?: NO_WIDGET, paused = false),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
     }
 
-    private fun buildNotification(widgetName: String?): Notification {
-        val stopIntent = PendingIntent.getService(
-            this,
-            0,
-            Intent(this, PlaybackService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+    private fun buildNotification(widgetName: String?, widgetId: Int, paused: Boolean): Notification {
         val openApp = PendingIntent.getActivity(
             this,
             0,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(widgetName ?: getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_playing))
+            .setContentTitle(widgetName?.takeIf { it.isNotBlank() } ?: getString(R.string.app_name))
+            .setContentText(getString(if (paused) R.string.notification_paused else R.string.notification_playing))
             .setContentIntent(openApp)
-            .setOngoing(true)
+            .setOngoing(!paused)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(R.drawable.ic_stop, getString(R.string.notification_stop), stopIntent)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
+        if (paused) {
+            val resume = PendingIntent.getForegroundService(
+                this,
+                0,
+                actionIntent(this, ACTION_RESUME, widgetId),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            builder.addAction(R.drawable.ic_play, getString(R.string.notification_resume), resume)
+        }
+        val stop = PendingIntent.getService(
+            this,
+            0,
+            actionIntent(this, ACTION_STOP, widgetId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        builder.addAction(R.drawable.ic_stop, getString(R.string.notification_stop), stop)
+        return builder.build()
     }
 
     override fun onDestroy() {
@@ -204,17 +305,22 @@ class PlaybackService : Service() {
         private const val TAG = "PlaybackService"
         private const val CHANNEL_ID = "playback"
         private const val NOTIFICATION_ID = 1
+        private const val NO_WIDGET = -1
 
-        const val ACTION_PLAY = "com.leclaude.click2play.action.PLAY"
+        const val ACTION_TAP = "com.leclaude.click2play.action.TAP"
+        const val ACTION_RESUME = "com.leclaude.click2play.action.RESUME"
         const val ACTION_STOP = "com.leclaude.click2play.action.STOP"
         const val EXTRA_APP_WIDGET_ID = "appWidgetId"
 
-        /** Intention qui lance (ou relance du début) la playlist d'un widget. */
-        fun playIntent(context: Context, appWidgetId: Int): Intent =
+        /** Intention envoyée par l'appui sur un widget. */
+        fun tapIntent(context: Context, appWidgetId: Int): Intent =
+            actionIntent(context, ACTION_TAP, appWidgetId)
+
+        private fun actionIntent(context: Context, action: String, appWidgetId: Int): Intent =
             Intent(context, PlaybackService::class.java)
-                .setAction(ACTION_PLAY)
-                // Donnée unique par widget : évite que deux widgets partagent le même PendingIntent.
-                .setData(Uri.parse("click2play://widget/$appWidgetId"))
+                .setAction(action)
+                // Donnée unique par widget et par action : chaque PendingIntent reste distinct.
+                .setData(Uri.parse("click2play://widget/$appWidgetId/$action"))
                 .putExtra(EXTRA_APP_WIDGET_ID, appWidgetId)
 
         private fun ensureChannel(context: Context) {

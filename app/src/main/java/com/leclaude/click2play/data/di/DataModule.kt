@@ -2,6 +2,7 @@ package com.leclaude.click2play.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.leclaude.click2play.data.local.ALL_MIGRATIONS
 import com.leclaude.click2play.data.local.Click2PlayDatabase
 import com.leclaude.click2play.data.local.dao.AudioClipDao
 import com.leclaude.click2play.data.local.dao.WidgetDao
@@ -25,7 +26,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): Click2PlayDatabase =
-        Room.databaseBuilder(context, Click2PlayDatabase::class.java, Click2PlayDatabase.NAME).build()
+        Room.databaseBuilder(context, Click2PlayDatabase::class.java, Click2PlayDatabase.NAME)
+            .addMigrations(*ALL_MIGRATIONS)
+            .build()
 
     @Provides
     fun provideAudioClipDao(db: Click2PlayDatabase): AudioClipDao = db.audioClipDao()

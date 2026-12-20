@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +23,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -69,8 +72,8 @@ fun TrimRoute(
         state = state,
         snackbarHostState = snackbarHostState,
         onBack = onBack,
-        onStartChange = viewModel::onStartChange,
-        onEndChange = viewModel::onEndChange,
+        onHandleMove = viewModel::onHandleMove,
+        onNudge = viewModel::onNudge,
         onTogglePlay = viewModel::onTogglePlay,
         onSave = viewModel::onSave,
     )
@@ -82,8 +85,8 @@ fun TrimScreen(
     state: TrimUiState,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
-    onStartChange: (Long) -> Unit,
-    onEndChange: (Long) -> Unit,
+    onHandleMove: (TrimHandle, Float) -> Unit,
+    onNudge: (TrimHandle, Long) -> Unit,
     onTogglePlay: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -114,8 +117,7 @@ fun TrimScreen(
                         start = TrimSelection.msToFraction(state.startMs, duration),
                         end = TrimSelection.msToFraction(state.endMs, duration),
                         playhead = state.playheadMs?.let { TrimSelection.msToFraction(it, duration) },
-                        onStartChange = { onStartChange(TrimSelection.fractionToMs(it, duration)) },
-                        onEndChange = { onEndChange(TrimSelection.fractionToMs(it, duration)) },
+                        onHandleMove = onHandleMove,
                         contentDescription = stringResource(R.string.trim_waveform_description),
                     )
                     state.waveformFailed -> Text(stringResource(R.string.trim_waveform_failed))
@@ -123,10 +125,19 @@ fun TrimScreen(
                 }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                LabeledTime(stringResource(R.string.trim_start), state.startMs)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                val enabled = state.clip != null && !state.isSaving
+                AdjustableTime(stringResource(R.string.trim_start), state.startMs, enabled) { delta ->
+                    onNudge(TrimHandle.START, delta)
+                }
                 LabeledTime(stringResource(R.string.trim_length), state.selectionMs)
-                LabeledTime(stringResource(R.string.trim_end), state.endMs)
+                AdjustableTime(stringResource(R.string.trim_end), state.endMs, enabled) { delta ->
+                    onNudge(TrimHandle.END, delta)
+                }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -143,6 +154,22 @@ fun TrimScreen(
                     }
                     Text(stringResource(R.string.trim_save_copy))
                 }
+            }
+        }
+    }
+}
+
+/** Temps affiché avec deux boutons −0,1 s / +0,1 s pour l'ajuster finement. */
+@Composable
+private fun AdjustableTime(label: String, ms: Long, enabled: Boolean, onNudge: (Long) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        LabeledTime(label, ms)
+        Row {
+            OutlinedIconButton(onClick = { onNudge(-TrimViewModel.NUDGE_STEP_MS) }, enabled = enabled) {
+                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.trim_nudge_earlier))
+            }
+            OutlinedIconButton(onClick = { onNudge(TrimViewModel.NUDGE_STEP_MS) }, enabled = enabled) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trim_nudge_later))
             }
         }
     }

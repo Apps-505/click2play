@@ -44,4 +44,17 @@ class PlaybackQueueTest {
         assertThat(queue.start(1, emptyList())).isNull()
         assertThat(queue.isActive).isFalse()
     }
+
+    @Test
+    fun `can start in the middle of the list`() {
+        assertThat(queue.startAt(1, listOf("a", "b", "c"), startIndex = 2)).isEqualTo("c")
+        assertThat(queue.index).isEqualTo(2)
+        assertThat(queue.next()).isNull()
+    }
+
+    @Test
+    fun `out of range start index does not start`() {
+        assertThat(queue.startAt(1, listOf("a"), startIndex = 3)).isNull()
+        assertThat(queue.isActive).isFalse()
+    }
 }

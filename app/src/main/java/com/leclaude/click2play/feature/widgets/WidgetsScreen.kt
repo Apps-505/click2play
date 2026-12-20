@@ -62,11 +62,12 @@ fun WidgetsRoute(
                                 name = widget.name,
                                 backgroundArgb = widget.backgroundColorArgb,
                                 iconFile = viewModel.iconFile(widget.icon),
+                                shape = widget.shape,
                                 size = 56.dp,
                                 showName = false,
                             )
                         },
-                        headlineContent = { Text(widget.name) },
+                        headlineContent = { Text(widget.displayName) },
                         supportingContent = {
                             Text(pluralStringResource(R.plurals.widget_clip_count, widget.clipCount, widget.clipCount))
                         },

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.ColorUtils
+import com.leclaude.click2play.domain.model.WidgetShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -39,25 +41,28 @@ import java.io.File
  * Aperçu d'un widget dans l'application (même rendu que sur l'écran d'accueil).
  *
  * @param iconFile image personnalisée, ou `null` pour l'icône de l'application.
- * @param showName affiche le nom sous l'icône.
+ * @param shape forme du fond.
+ * @param showName affiche le nom sous l'icône (s'il n'est pas vide).
  */
 @Composable
 fun WidgetPreview(
     name: String,
     backgroundArgb: Int,
     iconFile: File?,
+    shape: WidgetShape,
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
     showName: Boolean = true,
 ) {
     val bitmap = rememberBitmap(iconFile)
     val contentColor = Color(ColorUtils.contentColorFor(backgroundArgb))
+    val isCircle = shape == WidgetShape.CIRCLE
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(if (isCircle) CircleShape else RoundedCornerShape(16.dp))
             .background(Color(backgroundArgb))
-            .padding(6.dp),
+            .padding(if (isCircle) size * 0.17f else 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

@@ -1,36 +1,39 @@
 package com.leclaude.click2play.media.playback
 
 /**
- * File de lecture d'un widget : règles métier, sans dépendance Android.
+ * File de lecture du widget en cours (sans dépendance Android, testée unitairement).
  *
- * - Un appui lance la playlist du widget depuis le premier fichier.
- * - Un nouvel appui sur le même widget pendant la lecture reprend au début de la liste.
- * - Un appui sur un autre widget arrête la lecture en cours et lance la sienne.
- *
- * Ces trois cas se ramènent à : « tout appui remplace la file et repart du début ».
+ * Les décisions liées aux appuis (pause, reprise, double appui) sont dans [TapPolicy] ;
+ * cette classe ne fait qu'avancer dans la playlist.
  */
 class PlaybackQueue<T> {
 
     var appWidgetId: Int? = null
         private set
 
-    private var items: List<T> = emptyList()
-    private var index = -1
+    var items: List<T> = emptyList()
+        private set
+
+    var index: Int = -1
+        private set
 
     /** Fichier en cours, ou `null` si la lecture est terminée ou arrêtée. */
     val current: T? get() = items.getOrNull(index)
 
     val isActive: Boolean get() = current != null
 
+    /** Remplace la file par la playlist de [widgetId] et se place sur le premier fichier. */
+    fun start(widgetId: Int, playlist: List<T>): T? = startAt(widgetId, playlist, 0)
+
     /**
-     * Remplace la file par la playlist de [widgetId] et se place sur le premier fichier.
+     * Remplace la file par la playlist de [widgetId] et se place sur [startIndex].
      *
-     * @return le premier fichier, ou `null` si la playlist est vide.
+     * @return le fichier à lire, ou `null` (file vidée) si l'index est hors de la playlist.
      */
-    fun start(widgetId: Int, playlist: List<T>): T? {
+    fun startAt(widgetId: Int, playlist: List<T>, startIndex: Int): T? {
         appWidgetId = widgetId
         items = playlist
-        index = 0
+        index = startIndex
         return current.also { if (it == null) clear() }
     }
 

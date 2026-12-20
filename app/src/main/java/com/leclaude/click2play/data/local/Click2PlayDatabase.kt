@@ -2,6 +2,8 @@ package com.leclaude.click2play.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.leclaude.click2play.data.local.dao.AudioClipDao
 import com.leclaude.click2play.data.local.dao.WidgetDao
 import com.leclaude.click2play.data.local.entity.AudioClipEntity
@@ -16,7 +18,7 @@ import com.leclaude.click2play.data.local.entity.WidgetItemEntity
  */
 @Database(
     entities = [AudioClipEntity::class, WidgetEntity::class, WidgetItemEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class Click2PlayDatabase : RoomDatabase() {
@@ -27,3 +29,13 @@ abstract class Click2PlayDatabase : RoomDatabase() {
         const val NAME = "click2play.db"
     }
 }
+
+/** Version 1 → 2 : forme du widget (carré arrondi par défaut pour les widgets existants). */
+val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE widgets ADD COLUMN shape TEXT NOT NULL DEFAULT 'ROUNDED_SQUARE'")
+    }
+}
+
+/** Toutes les migrations, dans l'ordre. */
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)

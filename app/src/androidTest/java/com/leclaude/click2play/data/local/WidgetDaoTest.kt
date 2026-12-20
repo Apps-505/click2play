@@ -50,7 +50,7 @@ class WidgetDaoTest {
     )
 
     private fun widget(id: Int, name: String = "W$id") =
-        WidgetEntity(appWidgetId = id, name = name, iconFileName = null, backgroundColorArgb = 0)
+        WidgetEntity(appWidgetId = id, name = name, iconFileName = null, backgroundColorArgb = 0, shape = "CIRCLE")
 
     @Test
     fun playlistKeepsOrderAndDuplicates() = runTest {
@@ -102,5 +102,17 @@ class WidgetDaoTest {
         widgetDao.replace(widget(2), listOf(a))
 
         assertThat(widgetDao.getAllExcept(listOf(1)).map { it.appWidgetId }).containsExactly(2)
+    }
+
+    @Test
+    fun unnamedWidgetIsDesignatedByItsFirstFile() = runTest {
+        val a = insertClip("a")
+        val b = insertClip("b")
+        widgetDao.replace(widget(7, name = ""), listOf(b, a))
+
+        assertThat(clipDao.getWidgetNamesUsing(a)).containsExactly("b")
+        val summary = widgetDao.observeAllWithCount().first().single()
+        assertThat(summary.firstClipName).isEqualTo("b")
+        assertThat(summary.shape).isEqualTo("CIRCLE")
     }
 }

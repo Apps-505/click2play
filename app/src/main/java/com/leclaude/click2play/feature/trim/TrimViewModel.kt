@@ -103,6 +103,19 @@ class TrimViewModel @Inject constructor(
         s.copy(endMs = TrimSelection.clampEnd(ms, s.startMs, duration))
     }
 
+    /** Déplace une poignée à la position [fraction] (0..1) de la durée. */
+    fun onHandleMove(handle: TrimHandle, fraction: Float) {
+        val duration = _state.value.clip?.durationMs ?: return
+        val ms = TrimSelection.fractionToMs(fraction, duration)
+        if (handle == TrimHandle.START) onStartChange(ms) else onEndChange(ms)
+    }
+
+    /** Décale une poignée de [deltaMs] (ajustement fin par les boutons ±0,1 s). */
+    fun onNudge(handle: TrimHandle, deltaMs: Long) {
+        val s = _state.value
+        if (handle == TrimHandle.START) onStartChange(s.startMs + deltaMs) else onEndChange(s.endMs + deltaMs)
+    }
+
     /** Lance ou arrête l'écoute de la sélection. */
     fun onTogglePlay() {
         val s = _state.value
@@ -159,6 +172,9 @@ class TrimViewModel @Inject constructor(
 
     companion object {
         const val ARG_CLIP_ID = "clipId"
+
+        /** Pas des boutons d'ajustement fin. */
+        const val NUDGE_STEP_MS = 100L
         private const val TAG = "TrimViewModel"
         private const val PREVIEW_KEY = "trim"
         private const val PLAYHEAD_TICK_MS = 40L

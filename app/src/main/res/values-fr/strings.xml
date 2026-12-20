@@ -43,7 +43,7 @@
     <string name="delete_blocked_message">« %1$s » ne peut pas être supprimé car il est utilisé par : %2$s. Retirez-le d\'abord de ces widgets.</string>
 
     <!-- Découpage -->
-    <string name="trim_instructions">Faites glisser les poignées pour choisir le début et la fin. La sélection est enregistrée comme nouveau fichier ; l\'original est conservé.</string>
+    <string name="trim_instructions">Faites glisser les poignées pour choisir le début et la fin, puis ajustez avec les boutons − et +. La sélection est enregistrée comme nouveau fichier ; l\'original est conservé.</string>
     <string name="trim_waveform_description">Forme d\'onde avec poignées de début et de fin</string>
     <string name="trim_waveform_failed">Impossible d\'afficher la forme d\'onde de ce fichier.</string>
     <string name="trim_start">Début</string>
@@ -64,7 +64,6 @@
     <!-- Configuration d'un widget -->
     <string name="config_title_new">Nouveau widget</string>
     <string name="config_title_edit">Modifier le widget</string>
-    <string name="config_name">Nom</string>
     <string name="config_icon">Icône</string>
     <string name="config_icon_app">Icône de l\'application</string>
     <string name="config_icon_custom">Mon image…</string>
@@ -94,4 +93,12 @@
     <string name="notification_channel_playback">Lecture</string>
     <string name="notification_playing">Lecture en cours…</string>
     <string name="notification_stop">Arrêter</string>
+    <string name="notification_paused">En pause</string>
+    <string name="notification_resume">Reprendre</string>
+    <string name="config_shape">Forme</string>
+    <string name="config_shape_rounded">Carré arrondi</string>
+    <string name="config_shape_circle">Rond</string>
+    <string name="config_name_optional">Nom (facultatif)</string>
+    <string name="trim_nudge_earlier">0,1 s plus tôt</string>
+    <string name="trim_nudge_later">0,1 s plus tard</string>
 </resources>

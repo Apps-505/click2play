@@ -21,7 +21,9 @@ data class AudioClipEntity(
 /**
  * Configuration d'un widget (table `widgets`).
  *
+ * @property name nom facultatif (chaîne vide si absent).
  * @property iconFileName nom du fichier d'icône personnalisée, ou `null` pour l'icône de l'application.
+ * @property shape nom d'une valeur de [com.leclaude.click2play.domain.model.WidgetShape] (ajouté en version 2).
  */
 @Entity(tableName = "widgets")
 data class WidgetEntity(
@@ -29,6 +31,7 @@ data class WidgetEntity(
     val name: String,
     @ColumnInfo(name = "icon_file_name") val iconFileName: String?,
     @ColumnInfo(name = "background_color") val backgroundColorArgb: Int,
+    val shape: String,
 )
 
 /**
@@ -63,11 +66,13 @@ data class WidgetItemEntity(
     val position: Int,
 )
 
-/** Projection : widget et nombre d'éléments de sa playlist. */
+/** Projection : widget, nombre d'éléments de sa playlist et nom du premier fichier. */
 data class WidgetWithCount(
     @ColumnInfo(name = "app_widget_id") val appWidgetId: Int,
     val name: String,
     @ColumnInfo(name = "icon_file_name") val iconFileName: String?,
     @ColumnInfo(name = "background_color") val backgroundColorArgb: Int,
+    val shape: String,
     @ColumnInfo(name = "clip_count") val clipCount: Int,
+    @ColumnInfo(name = "first_clip_name") val firstClipName: String?,
 )

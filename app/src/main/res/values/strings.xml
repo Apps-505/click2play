@@ -45,7 +45,7 @@
     <string name="delete_blocked_message">\"%1$s\" cannot be deleted because it is used by: %2$s. Remove it from these widgets first.</string>
 
     <!-- Trim -->
-    <string name="trim_instructions">Drag the handles to choose the start and the end. The selection is saved as a new file; the original is kept.</string>
+    <string name="trim_instructions">Drag the handles to choose the start and the end, then fine-tune with the − and + buttons. The selection is saved as a new file; the original is kept.</string>
     <string name="trim_waveform_description">Waveform with start and end handles</string>
     <string name="trim_waveform_failed">The waveform could not be displayed for this file.</string>
     <string name="trim_start">Start</string>
@@ -66,7 +66,6 @@
     <!-- Widget configuration -->
     <string name="config_title_new">New widget</string>
     <string name="config_title_edit">Edit widget</string>
-    <string name="config_name">Name</string>
     <string name="config_icon">Icon</string>
     <string name="config_icon_app">App icon</string>
     <string name="config_icon_custom">My image…</string>
@@ -96,4 +95,12 @@
     <string name="notification_channel_playback">Playback</string>
     <string name="notification_playing">Playing…</string>
     <string name="notification_stop">Stop</string>
+    <string name="notification_paused">Paused</string>
+    <string name="notification_resume">Resume</string>
+    <string name="config_shape">Shape</string>
+    <string name="config_shape_rounded">Rounded square</string>
+    <string name="config_shape_circle">Circle</string>
+    <string name="config_name_optional">Name (optional)</string>
+    <string name="trim_nudge_earlier">0.1 s earlier</string>
+    <string name="trim_nudge_later">0.1 s later</string>
 </resources>

@@ -32,12 +32,19 @@ Règle de dépendance : `feature` → `domain` ← `data`. Les ViewModels ne con
 | Table | Rôle | Clés |
 |---|---|---|
 | `audio_clips` | Fichiers importés | `id` auto |
-| `widgets` | Configuration d'un widget | `app_widget_id` (attribué par Android) |
+| `widgets` | Configuration d'un widget (nom facultatif, icône, couleur, forme) | `app_widget_id` (attribué par Android) |
 | `widget_items` | Playlist d'un widget | `id` auto, `position` pour l'ordre |
 
 - `widget_items.app_widget_id` → `widgets` en **CASCADE** : supprimer un widget supprime sa playlist.
 - `widget_items.clip_id` → `audio_clips` en **RESTRICT** : la base refuse de supprimer un clip utilisé. Le dépôt vérifie aussi en amont pour afficher les noms des widgets concernés.
 - Les doublons sont naturels : chaque élément a sa propre clé.
+
+### Versions du schéma
+
+| Version | Changement | Migration |
+|---|---|---|
+| 1 | Schéma initial | — |
+| 2 | Colonne `widgets.shape` (`ROUNDED_SQUARE` par défaut) | `MIGRATION_1_2`, testée par `MigrationTest` |
 
 ### Fichiers
 
@@ -52,15 +59,20 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 
 `PlaybackService` est un service de premier plan de type `mediaPlayback`, démarré par le `PendingIntent` du widget (autorisé sur Android 12+ car déclenché par une interaction utilisateur).
 
-- **Règles de file** (`PlaybackQueue`, testée unitairement) : tout appui remplace la file et repart du premier fichier — couvre « réappui = recommencer » et « autre widget = arrêter et lancer ».
-- **Focus audio** (`AudioFocusController`) : `AUDIOFOCUS_GAIN_TRANSIENT`, les autres applications se mettent en pause puis reprennent à la fin.
-- **Notification** obligatoire : nom du widget et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
+- **Règles d'appui** (`TapPolicy`, testée unitairement) :
+  - appui pendant la lecture du widget → pause ;
+  - appui à l'arrêt → reprise à la position mémorisée, ou départ au début ;
+  - deux appuis à moins de 400 ms → relance depuis le début. Le premier appui agit tout de suite (pas de délai d'attente) : en double-cliquant pendant la lecture, le son se coupe brièvement avant de repartir.
+- **Positions** (`PlaybackMemory`, singleton en mémoire) : une par widget, conservée quand un autre widget joue, perdue si Android ferme l'application. Une position n'est réutilisée que si la playlist n'a pas changé (`SavedPosition.applicableTo`). Elle est effacée en fin de liste et par le bouton Arrêter.
+- **Pause** : la position est enregistrée, le focus audio rendu (les autres applications reprennent), la notification passe en « En pause » avec *Reprendre* et *Arrêter*, puis le service s'arrête (`STOP_FOREGROUND_DETACH`). Les instances successives du service partagent `PlaybackMemory`.
+- **Focus audio** (`AudioFocusController`) : `AUDIOFOCUS_GAIN_TRANSIENT`. Une perte définitive du focus met le widget en pause ; une perte passagère suspend le son et le reprend.
+- **Notification** obligatoire pendant la lecture : nom du widget (ou du premier fichier) et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
 - Un compteur de *génération* invalide les rappels `MediaPlayer` d'une lecture remplacée.
 
 ## Découpage
 
 1. `WaveformExtractor` décode le fichier en PCM (`PcmDecoder`, `MediaCodec`) et garde le pic de chaque colonne (`PeakAccumulator`).
-2. L'utilisateur place deux poignées sur la forme d'onde (`WaveformSelector`) ; durée minimale 100 ms.
+2. L'utilisateur place deux poignées sur la forme d'onde (`WaveformSelector`) ; durée minimale 100 ms. Une marge de 28 dp éloigne les poignées des bords de l'écran (gestes système), le glissement est relatif (la poignée suit le déplacement du doigt sans sauter), et des boutons −/+ ajustent chaque poignée de 0,1 s.
 3. `AudioTrimmer` choisit la sortie selon le codec (`TrimOutput`) :
 
 | Codec source | Sortie | Méthode |
@@ -77,7 +89,8 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 ## Widget
 
-- **Glance** (`Click2PlayWidget`) avec `SizeMode.Exact` : le nom s'affiche sous l'icône quand la hauteur atteint 100 dp (masqué en 1×1 sur la plupart des lanceurs). Constante : `Click2PlayWidget.LABEL_MIN_HEIGHT`.
+- **Glance** (`Click2PlayWidget`) avec `SizeMode.Exact`. Deux formes (`WidgetShape`) : carré arrondi qui occupe toute la place, ou cercle inscrit (diamètre = plus petit côté, contenu resserré de 17 % pour rester dans le rond).
+- Le nom est facultatif. S'il est renseigné, il s'affiche sous l'icône (dans le cercle pour un widget rond) quand la forme mesure au moins 100 dp de haut. Constante : `Click2PlayWidget.LABEL_MIN_HEIGHT`. Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
 - Le widget observe la configuration en base (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.
 - Un widget sans configuration (ex. restauré sur un nouvel appareil) affiche « Appuyer pour configurer ».
