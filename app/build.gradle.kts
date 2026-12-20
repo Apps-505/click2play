@@ -21,7 +21,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Clé de test fixe, partagée par toutes les compilations (locales et GitHub Actions) :
+        // une nouvelle version s'installe par-dessus l'ancienne sans désinstallation.
+        // Ne sert qu'aux versions de test ; une publication exige une clé secrète distincte.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

@@ -12,3 +12,5 @@
 *.aab
 *.jks
 *.keystore
+# Clé de test fixe, volontairement versionnée (voir app/build.gradle.kts).
+!app/debug.keystore

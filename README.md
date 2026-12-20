@@ -70,6 +70,10 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 - Toute modification du schéma Room incrémente la version de la base et fournit une migration ; les schémas sont exportés dans `app/schemas/`.
 - Chaînes d'interface uniquement dans `res/values` (anglais, par défaut) et `res/values-fr` (français).
 
+## Signature
+
+Les versions de test sont signées avec une clé fixe, `app/debug.keystore`, enregistrée dans le dépôt : chaque nouvel APK s'installe par-dessus le précédent sans perdre les données. Cette clé ne doit pas servir à publier l'application : une publication demande une clé secrète distincte, rangée dans les *Secrets* GitHub et jamais dans le code. Si le dépôt devient public, il faudra aussi remplacer la clé de test.
+
 ## Intégration continue
 
 `.github/workflows/android.yml` compile, lance les tests unitaires et le lint à chaque push et pull request.
