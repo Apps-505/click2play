@@ -1,0 +1,42 @@
+# Journal des modifications
+
+Toutes les évolutions notables de Click2Play sont consignées ici.
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [SemVer](https://semver.org/lang/fr/).
+
+## [Non publié]
+
+## [1.1.0] - 2026-12-20
+
+### Ajouté
+- Forme du widget au choix : carré arrondi ou rond.
+- Appuis sur le widget : pause pendant la lecture, reprise à la position mémorisée, relance depuis le début par double appui.
+- Notification « En pause » avec les boutons Reprendre et Arrêter.
+- Découpage : boutons −/+ pour ajuster le début et la fin de 0,1 s.
+- Signature des versions de test avec une clé fixe : les mises à jour s'installent par-dessus.
+- Analyse du code dans le CI : ktlint (style), detekt (mauvaises pratiques), lint Android bloquant.
+- Tests d'écran (Roborazzi) avec images de référence, mesure de couverture (Kover), tests instrumentés sur émulateur dans le CI.
+- Compilation de la version finale (R8) dans le CI.
+- Publication : une Release GitHub (étiquette `vX.Y.Z`) joint automatiquement l'APK.
+- Numéro de version calculé automatiquement (nombre de commits).
+- Dependabot, modèles d'issues et de pull requests.
+- Documentation : guide d'utilisation, décisions d'architecture (ADR), ce journal.
+
+### Modifié
+- Le nom du widget est facultatif ; un widget sans nom est désigné par son premier fichier.
+- Découpage : marge sur les côtés et glissement relatif des poignées.
+- Pendant une pause, la musique des autres applications reste en pause.
+
+### Corrigé
+- Erreur du lint dans l'aperçu du widget.
+
+## [1.0.0] - 2026-12-20
+
+### Ajouté
+- Bibliothèque audio : import multiple, recherche, tri, écoute, renommage, découpage, suppression protégée.
+- Widgets configurables : nom, icône, couleur, playlist ordonnée avec doublons.
+- Lecture en service de premier plan avec notification et gestion du focus audio.
+- Interface en français et en anglais.
+
+[Non publié]: https://github.com/aurelien-moret/click2play/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aurelien-moret/click2play/releases/tag/v1.1.0
+[1.0.0]: https://github.com/aurelien-moret/click2play/commits/main

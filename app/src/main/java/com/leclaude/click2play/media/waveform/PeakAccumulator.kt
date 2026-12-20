@@ -1,5 +1,7 @@
 package com.leclaude.click2play.media.waveform
 
+import com.leclaude.click2play.media.decoder.PcmMath
+
 /**
  * Répartit des échantillons PCM 16 bits dans [bucketCount] colonnes et garde
  * le pic d'amplitude de chacune (valeur normalisée entre 0 et 1).
@@ -21,15 +23,13 @@ class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
         length: Int,
         channelCount: Int,
     ) {
-        val bytesPerFrame = channelCount * 2
+        val bytesPerSample = PcmMath.BYTES_PER_PCM16_SAMPLE
+        val bytesPerFrame = channelCount * bytesPerSample
         var offset = 0
         while (offset + bytesPerFrame <= length) {
             var framePeak = 0
             for (c in 0 until channelCount) {
-                val lo = data[offset + c * 2].toInt() and 0xFF
-                val hi = data[offset + c * 2 + 1].toInt()
-                val sample = (hi shl 8) or lo
-                val abs = if (sample < 0) -sample else sample
+                val abs = kotlin.math.abs(PcmMath.readPcm16Le(data, offset + c * bytesPerSample))
                 if (abs > framePeak) framePeak = abs
             }
             val bucket = ((frameIndex * bucketCount) / total).toInt().coerceAtMost(bucketCount - 1)
@@ -40,5 +40,5 @@ class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
     }
 
     /** Pics normalisés entre 0 et 1. */
-    fun result(): FloatArray = FloatArray(bucketCount) { i -> (peaks[i] / 32768f).coerceIn(0f, 1f) }
+    fun result(): FloatArray = FloatArray(bucketCount) { i -> (peaks[i] / PcmMath.PCM16_FULL_SCALE).coerceIn(0f, 1f) }
 }

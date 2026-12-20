@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -146,13 +147,14 @@ class Click2PlayWidget : GlanceAppWidget() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val customIcon = state?.icon
                     Image(
-                        provider =
-                            state?.icon?.let { ImageProvider(it) }
-                                ?: ImageProvider(R.drawable.ic_widget_default),
+                        provider = customIcon?.let { ImageProvider(it) } ?: ImageProvider(R.drawable.ic_widget_default),
                         contentDescription = label.ifEmpty { context.getString(R.string.app_name) },
                         contentScale = ContentScale.Fit,
                         modifier = GlanceModifier.defaultWeight().fillMaxWidth(),
+                        // L'icône de l'application est teintée comme le texte, pour rester lisible sur tout fond.
+                        colorFilter = if (customIcon == null) ColorFilter.tint(ColorProvider(contentColor)) else null,
                     )
                     if (showLabel) {
                         Text(

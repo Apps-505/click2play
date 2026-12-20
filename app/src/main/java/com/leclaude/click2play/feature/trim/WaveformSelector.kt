@@ -22,9 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Poignée de sélection. */
-enum class TrimHandle { START, END }
-
 /**
  * Forme d'onde avec deux poignées pour choisir le début et la fin de la sélection.
  *

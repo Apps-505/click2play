@@ -35,6 +35,7 @@ class PreviewPlayer
          *
          * @param key identifie l'élément lu (ex. l'id du clip).
          */
+        @Suppress("TooGenericExceptionCaught")
         fun play(
             key: PreviewKey,
             file: File,
@@ -63,6 +64,7 @@ class PreviewPlayer
                 mp.prepareAsync()
                 _playing.value = key
             } catch (e: Exception) {
+                // Frontière : MediaPlayer peut lever plusieurs types d'exceptions ; toute erreur arrête l'aperçu.
                 Log.w(TAG, "Preview failed for ${file.name}", e)
                 stop()
             }

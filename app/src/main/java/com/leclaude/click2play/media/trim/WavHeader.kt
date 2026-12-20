@@ -1,3 +1,6 @@
+// Disposition binaire de l'en-tête RIFF/WAVE, documentée champ par champ.
+@file:Suppress("MagicNumber")
+
 package com.leclaude.click2play.media.trim
 
 import java.nio.ByteBuffer

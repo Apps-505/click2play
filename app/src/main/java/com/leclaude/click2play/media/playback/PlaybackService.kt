@@ -174,6 +174,7 @@ class PlaybackService : Service() {
             }
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private fun playCurrent(
         gen: Int,
         startMs: Int,
@@ -199,6 +200,7 @@ class PlaybackService : Service() {
             }
             mp.prepareAsync()
         } catch (e: Exception) {
+            // Frontière : MediaPlayer peut lever plusieurs types d'exceptions ; un fichier illisible est sauté.
             Log.w(TAG, "Cannot play ${file.name}", e)
             onTrackEnded(gen)
         }

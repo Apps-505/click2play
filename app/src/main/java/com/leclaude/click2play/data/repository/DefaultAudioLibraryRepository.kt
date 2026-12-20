@@ -44,6 +44,7 @@ class DefaultAudioLibraryRepository
 
         override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
 
+        @Suppress("TooGenericExceptionCaught")
         override suspend fun import(uris: List<Uri>): ImportResult =
             withContext(io) {
                 var imported = 0
@@ -55,6 +56,7 @@ class DefaultAudioLibraryRepository
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
+                        // Frontière : un fichier illisible ne doit pas interrompre l'import des autres.
                         Log.w(TAG, "Import failed for $uri", e)
                         failed++
                     }

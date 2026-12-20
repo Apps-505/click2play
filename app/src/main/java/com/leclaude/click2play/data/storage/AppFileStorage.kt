@@ -64,12 +64,13 @@ class AppFileStorage
             extension: String?,
         ): File {
             val target = newAudioFile(extension)
+            var success = false
             try {
                 val input = resolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
                 input.use { src -> target.outputStream().use { dst -> src.copyTo(dst) } }
-            } catch (e: Exception) {
-                target.delete()
-                throw e
+                success = true
+            } finally {
+                if (!success) target.delete()
             }
             return target
         }
@@ -96,7 +97,7 @@ class AppFileStorage
                     decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 }
             val target = File(iconDir, UUID.randomUUID().toString() + ".png")
-            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
             bitmap.recycle()
             return target
         }
@@ -111,12 +112,20 @@ class AppFileStorage
 
         /** Extension à partir du nom ou, à défaut, du type MIME. */
         fun extensionOf(document: SourceDocument): String? =
-            document.displayName?.substringAfterLast('.', "")?.takeIf { it.isNotEmpty() && it.length <= 5 }
+            document.displayName
+                ?.substringAfterLast('.', "")
+                ?.takeIf { it.isNotEmpty() && it.length <= MAX_EXTENSION_LENGTH }
                 ?: document.mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
 
         companion object {
             const val AUDIO_DIR = "audio"
             const val ICON_DIR = "icons"
             const val ICON_MAX_PX = 256
+
+        /** Qualité PNG (ignorée par le format, sans perte). */
+        private const val PNG_QUALITY = 100
+
+        /** Au-delà, le texte après le dernier point n'est pas une extension (ex. « Mon.enregistrement »). */
+        private const val MAX_EXTENSION_LENGTH = 5
         }
     }

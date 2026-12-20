@@ -5,7 +5,10 @@ enum class TapAction {
     /** Mettre en pause le widget en cours de lecture. */
     PAUSE,
 
-    /** Reprendre à la position mémorisée si elle existe (et que la playlist n'a pas changé), sinon partir du début. */
+    /**
+     * Reprendre à la position mémorisée si elle existe (et que la playlist n'a pas changé),
+     * sinon partir du début.
+     */
     RESUME_OR_START,
 
     /** Repartir du premier fichier (double appui). */

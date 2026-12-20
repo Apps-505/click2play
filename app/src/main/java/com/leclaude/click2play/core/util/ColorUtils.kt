@@ -1,3 +1,7 @@
+// Coefficients de la formule de luminance WCAG 2.x et couleurs de palette :
+// nommer chaque nombre nuirait à la lisibilité.
+@file:Suppress("MagicNumber")
+
 package com.leclaude.click2play.core.util
 
 /**

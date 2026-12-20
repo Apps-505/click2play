@@ -3,6 +3,7 @@ package com.leclaude.click2play.media.waveform
 import com.leclaude.click2play.core.di.DefaultDispatcher
 import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.decoder.PcmFormat
+import com.leclaude.click2play.media.decoder.PcmMath
 import com.leclaude.click2play.media.decoder.PcmSink
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
@@ -42,7 +43,8 @@ class WaveformExtractor
                         object : PcmSink {
                             override fun onFormat(format: PcmFormat) {
                                 channels = format.channelCount
-                                accumulator = PeakAccumulator(bucketCount, durationMs * format.sampleRate / 1000)
+                                val totalFrames = durationMs * format.sampleRate / PcmMath.MS_PER_SECOND
+                                accumulator = PeakAccumulator(bucketCount, totalFrames)
                             }
 
                             override fun onPcm(

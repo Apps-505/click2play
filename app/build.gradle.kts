@@ -86,9 +86,10 @@ android {
         abortOnError = true
         checkDependencies = false
         textReport = true
-        textOutput = file("stdout")
         // Mises à jour de bibliothèques : gérées par Dependabot, pas par le lint.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // Passer à targetSdk 36 demande de mettre à jour AGP et la chaîne d'outils : évolution à part.
+        disable += "OldTargetApi"
     }
 }
 

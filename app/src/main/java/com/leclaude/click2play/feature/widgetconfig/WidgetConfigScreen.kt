@@ -335,11 +335,8 @@ private fun AppearanceSection(
                     selected = state.icon is WidgetIcon.Custom,
                     onClick = onPickIcon,
                     label = {
-                        Text(
-                            stringResource(
-                                if (state.icon is WidgetIcon.Custom) R.string.config_icon_change else R.string.config_icon_custom,
-                            ),
-                        )
+                        val isCustom = state.icon is WidgetIcon.Custom
+                        Text(stringResource(if (isCustom) R.string.config_icon_change else R.string.config_icon_custom))
                     },
                 )
             }

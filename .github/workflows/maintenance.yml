@@ -39,3 +39,12 @@ jobs:
       - name: lint
         continue-on-error: true
         run: ./gradlew lintDebug
+      - name: lint report
+        if: always()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
+      - name: unit tests
+        continue-on-error: true
+        run: ./gradlew testDebugUnitTest koverLogDebug
+      - name: release build
+        continue-on-error: true
+        run: ./gradlew assembleRelease

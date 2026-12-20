@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
@@ -78,6 +79,8 @@ fun WidgetPreview(
                     painter = painterResource(R.drawable.ic_widget_default),
                     contentDescription = null,
                     modifier = iconModifier,
+                    // Icône teintée comme le texte : lisible sur fond clair comme sur fond foncé.
+                    colorFilter = ColorFilter.tint(contentColor),
                 )
             }
             if (showName && name.isNotBlank()) {

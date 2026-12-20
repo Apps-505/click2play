@@ -83,15 +83,21 @@ class TrimViewModel
             viewModelScope.launch {
                 val clip = repository.getClip(clipId) ?: return@launch
                 _state.update { it.copy(clip = clip, startMs = 0, endMs = clip.durationMs) }
-                try {
-                    val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
-                    _state.update { it.copy(peaks = peaks) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w(TAG, "Waveform failed", e)
-                    _state.update { it.copy(waveformFailed = true) }
-                }
+                loadWaveform(clip)
+            }
+        }
+
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun loadWaveform(clip: AudioClip) {
+            try {
+                val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
+                _state.update { it.copy(peaks = peaks) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Frontière : un fichier non décodable affiche un message au lieu de la forme d'onde.
+                Log.w(TAG, "Waveform failed", e)
+                _state.update { it.copy(waveformFailed = true) }
             }
         }
 
@@ -151,6 +157,7 @@ class TrimViewModel
                 }
         }
 
+        @Suppress("TooGenericExceptionCaught")
         fun onSave() {
             val s = _state.value
             if (!s.canSave) return
@@ -163,6 +170,7 @@ class TrimViewModel
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
                     Log.w(TAG, "Trim failed", e)
                     events.send(TrimEvent.SaveFailed)
                 } finally {

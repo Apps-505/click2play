@@ -35,15 +35,6 @@ import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.feature.widgets.WidgetsRoute
 import kotlinx.coroutines.launch
 
-/** Destinations de navigation de l'application. */
-object Destinations {
-    const val LIBRARY = "library"
-    const val WIDGETS = "widgets"
-    const val TRIM = "trim/{${TrimViewModel.ARG_CLIP_ID}}"
-
-    fun trim(clipId: Long) = "trim/$clipId"
-}
-
 /** Onglets de la barre de navigation inférieure. */
 private enum class TopLevel(val route: String, val labelRes: Int, val icon: ImageVector) {
     LIBRARY(Destinations.LIBRARY, R.string.tab_library, Icons.Default.LibraryMusic),

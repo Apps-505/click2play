@@ -255,10 +255,7 @@ private fun SearchAndSortBar(
                         trailingIcon =
                             if (selected) {
                                 {
-                                    Icon(
-                                        if (state.query.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                                        contentDescription = null,
-                                    )
+                                    Icon(sortArrow(state.query.ascending), contentDescription = null)
                                 }
                             } else {
                                 null
@@ -372,3 +369,6 @@ fun RenameDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+private fun sortArrow(ascending: Boolean) =
+    if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward

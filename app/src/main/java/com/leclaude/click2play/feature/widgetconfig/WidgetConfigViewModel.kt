@@ -128,6 +128,7 @@ class WidgetConfigViewModel
 
         fun onUseAppIcon() = _state.update { it.copy(icon = WidgetIcon.AppIcon) }
 
+        @Suppress("TooGenericExceptionCaught")
         fun onIconPicked(uri: Uri?) {
             uri ?: return
             viewModelScope.launch {
@@ -139,6 +140,7 @@ class WidgetConfigViewModel
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
                     Log.w(TAG, "Icon import failed", e)
                     events.send(WidgetConfigEvent.IconImportFailed)
                 } finally {
@@ -183,6 +185,7 @@ class WidgetConfigViewModel
             }
         }
 
+        @Suppress("TooGenericExceptionCaught")
         fun onSave() {
             val s = _state.value
             if (!s.canSave || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
@@ -206,6 +209,7 @@ class WidgetConfigViewModel
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
                     Log.w(TAG, "Save failed", e)
                     events.send(WidgetConfigEvent.SaveFailed)
                 } finally {

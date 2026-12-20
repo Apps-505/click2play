@@ -1,0 +1,80 @@
+# Guide d'utilisation de Click2Play
+
+Click2Play place sur l'écran d'accueil des widgets qui jouent une liste de sons quand on appuie dessus.
+
+## 1. Installer l'application
+
+1. Sur GitHub, ouvrez la dernière *Release* du dépôt et téléchargez le fichier `click2play-X.Y.Z.apk`.
+2. Touchez le fichier téléchargé. Si Android le demande, autorisez l'installation depuis cette source.
+3. Au premier lancement, autorisez les notifications : elles affichent la lecture en cours et ses boutons.
+
+Les versions suivantes s'installent par-dessus, sans perdre vos sons ni vos widgets.
+
+## 2. Importer des sons
+
+1. Onglet **Bibliothèque** → **Importer**.
+2. Choisissez un ou plusieurs fichiers audio (MP3, M4A, OGG, WAV, FLAC…).
+
+Les fichiers sont copiés dans l'application : vous pouvez supprimer ou déplacer les originaux.
+
+Dans la bibliothèque :
+
+| Action | Comment |
+|---|---|
+| Écouter | Bouton ▶ à gauche du fichier (■ pour arrêter) |
+| Rechercher | Champ *Rechercher* en haut ; les accents et majuscules sont ignorés |
+| Trier | Icône de tri : par nom ou par date d'import. Choisir de nouveau le même critère inverse l'ordre |
+| Renommer | Menu ⋮ → *Renommer* |
+| Découper | Menu ⋮ → *Découper* (voir ci-dessous) |
+| Supprimer | Menu ⋮ → *Supprimer*. Impossible si le fichier est utilisé par un widget : retirez-le d'abord de ces widgets |
+
+## 3. Découper un son
+
+1. Menu ⋮ du fichier → **Découper**.
+2. Faites glisser les poignées (pastilles en bas de la forme d'onde) : la poignée la plus proche du doigt suit son mouvement.
+3. Ajustez finement avec les boutons **−** et **+** sous *Début* et *Fin* (pas de 0,1 s).
+4. **Écouter la sélection** pour vérifier.
+5. **Enregistrer en nouveau fichier** : l'extrait est ajouté à la bibliothèque sous le nom « Nom (2) », « Nom (3) »… L'original est conservé.
+
+## 4. Créer un widget
+
+1. Sur l'écran d'accueil, appui long sur un espace vide → **Widgets** → **Click2Play**, puis posez le widget.
+2. L'écran de configuration s'ouvre :
+   - **Nom** (facultatif) : affiché sur le widget s'il est assez grand ;
+   - **Forme** : carré arrondi ou rond ;
+   - **Icône** : celle de l'application ou une de vos images ;
+   - **Couleur de fond** : une des couleurs proposées, ou la palette pour une couleur personnalisée ;
+   - **Fichiers audio** : *Ajouter des fichiers*, puis touchez chaque fichier autant de fois que vous voulez l'entendre. Réordonnez avec la poignée ≡, retirez avec ✕.
+3. **Enregistrer**.
+
+Le widget peut être redimensionné comme les autres (appui long, puis poignées du lanceur).
+
+## 5. Utiliser un widget
+
+| Geste | Effet |
+|---|---|
+| Appui à l'arrêt | Reprend là où la lecture s'était arrêtée, ou commence au premier fichier |
+| Appui pendant la lecture | Met en pause |
+| Double appui (rapide) | Recommence au premier fichier |
+| Appui sur un autre widget | Met le premier en pause et lance le second ; chacun garde sa position |
+
+Pendant la lecture, la notification affiche le nom du widget et le bouton **Arrêter**. En pause, elle propose **Reprendre** et **Arrêter**. *Arrêter* oublie la position : le prochain appui recommence au début.
+
+La musique d'une autre application (Spotify, YouTube…) se met en pause pendant la lecture et pendant les pauses du widget. Elle reprend à la fin de la liste ou à l'appui sur *Arrêter*.
+
+La position de pause est oubliée si Android ferme l'application en arrière-plan.
+
+## 6. Modifier un widget
+
+- Appui long sur le widget → **Reconfigurer** (crayon), sur les lanceurs qui le proposent ;
+- ou onglet **Widgets** de l'application → appui sur le widget.
+
+Si vous modifiez la liste de fichiers, le prochain appui recommence au début.
+
+## 7. Questions fréquentes
+
+**La notification n'apparaît pas.** Autorisez les notifications de Click2Play dans les paramètres d'Android. La lecture fonctionne même sans.
+
+**Le nom ne s'affiche pas sur le widget.** Il apparaît quand le widget est assez grand : agrandissez-le d'une case en hauteur.
+
+**Un widget affiche « Appuyer pour configurer ».** C'est un widget restauré sur un nouveau téléphone : touchez-le pour le configurer de nouveau.

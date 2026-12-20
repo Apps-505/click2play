@@ -1,0 +1,17 @@
+# Décisions d'architecture (ADR)
+
+Chaque fiche explique une décision importante : le contexte, le choix fait et ses conséquences.
+Une décision n'est jamais modifiée après coup : si elle change, une nouvelle fiche la remplace
+et l'ancienne passe au statut « Remplacée par … ».
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-architecture-en-couches-et-hilt.md) | Architecture en couches et injection de dépendances avec Hilt | Acceptée |
+| [0002](0002-copie-des-fichiers-audio.md) | Copier les fichiers audio importés dans l'application | Acceptée |
+| [0003](0003-format-du-decoupage.md) | Conserver le format d'origine au découpage quand c'est possible | Acceptée |
+| [0004](0004-regles-d-appui-sur-le-widget.md) | Règles d'appui : pause, reprise, double appui sans délai | Acceptée |
+| [0005](0005-focus-audio-garde-en-pause.md) | Garder le focus audio pendant une pause | Acceptée |
+| [0006](0006-cle-de-signature-de-test-fixe.md) | Clé de signature de test fixe et versionnée | Acceptée |
+| [0007](0007-migrations-room-explicites.md) | Migrations Room écrites et testées, schémas versionnés | Acceptée |
+
+Modèle d'une nouvelle fiche : [template.md](template.md).

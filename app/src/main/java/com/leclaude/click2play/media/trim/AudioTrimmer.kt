@@ -1,10 +1,10 @@
 package com.leclaude.click2play.media.trim
 
 import android.media.MediaCodec
-import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.util.Log
 import com.leclaude.click2play.core.di.DefaultDispatcher
 import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.decoder.PcmFormat
@@ -15,14 +15,15 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
-import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Extrait une portion d'un fichier audio vers un nouveau fichier.
@@ -40,7 +41,7 @@ class AudioTrimmer
     ) {
         /**
          * @param newFile fabrique du fichier de sortie à partir de son extension.
-         * @return le fichier produit et son type MIME.
+         * @return le fichier produit et la manière dont il a été produit.
          */
         suspend fun trim(
             source: File,
@@ -50,43 +51,64 @@ class AudioTrimmer
         ): Pair<File, TrimOutput> =
             withContext(dispatcher) {
                 require(endMs > startMs) { "endMs must be > startMs" }
-                val startUs = startMs * 1000
-                val endUs = endMs * 1000
+                val range = (startMs * PcmMath.US_PER_MS)..(endMs * PcmMath.US_PER_MS)
                 val output = TrimOutput.forCodec(readCodecMime(source))
 
-                val copyMuxerFormat =
-                    when (output) {
-                        TrimOutput.COPY_MP4 -> MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
-                        TrimOutput.COPY_OGG -> MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG
-                        TrimOutput.COPY_WEBM -> MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM
-                        else -> null
-                    }
-                if (copyMuxerFormat != null) {
-                    val target = newFile(output.extension)
-                    try {
-                        copyWithoutReencoding(source, target, copyMuxerFormat, startUs, endUs)
-                        return@withContext target to output
-                    } catch (e: Exception) {
-                        target.delete()
-                        currentCoroutineContext().ensureActive()
-                        // Repli : conversion en M4A.
-                    }
-                }
+                val copied = muxerFormatFor(output)?.let { tryCopy(source, newFile(output.extension), it, range) }
+                if (copied != null) return@withContext copied to output
 
                 val fallback = if (output == TrimOutput.WAV) TrimOutput.WAV else TrimOutput.TRANSCODE_M4A
                 val target = newFile(fallback.extension)
+                var success = false
                 try {
                     if (fallback == TrimOutput.WAV) {
-                        decodeToWav(source, target, startUs, endUs)
+                        decodeToWav(source, target, range)
                     } else {
-                        transcodeToM4a(source, target, startUs, endUs)
+                        transcodeToM4a(source, target, range)
                     }
-                } catch (e: Exception) {
-                    target.delete()
-                    throw e
+                    success = true
+                } finally {
+                    if (!success) target.delete()
                 }
                 target to fallback
             }
+
+        private fun muxerFormatFor(output: TrimOutput): Int? =
+            when (output) {
+                TrimOutput.COPY_MP4 -> MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+                TrimOutput.COPY_OGG -> MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG
+                TrimOutput.COPY_WEBM -> MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM
+                else -> null
+            }
+
+        /**
+         * Tente la copie sans réencodage.
+         *
+         * @return [target] en cas de succès, `null` (fichier supprimé) si le téléphone refuse.
+         */
+        private suspend fun tryCopy(
+            source: File,
+            target: File,
+            muxerFormat: Int,
+            range: LongRange,
+        ): File? {
+            val failure =
+                try {
+                    copyWithoutReencoding(source, target, muxerFormat, range)
+                    null
+                } catch (e: IOException) {
+                    e
+                } catch (e: IllegalStateException) {
+                    e
+                } catch (e: IllegalArgumentException) {
+                    e
+                }
+            if (failure == null) return target
+            target.delete()
+            currentCoroutineContext().ensureActive()
+            Log.i(TAG, "Copy without re-encoding refused, converting to M4A", failure)
+            return null
+        }
 
         private fun readCodecMime(file: File): String? {
             val extractor = MediaExtractor()
@@ -105,8 +127,7 @@ class AudioTrimmer
             source: File,
             target: File,
             muxerFormat: Int,
-            startUs: Long,
-            endUs: Long,
+            range: LongRange,
         ) {
             val context = currentCoroutineContext()
             val extractor = MediaExtractor()
@@ -119,38 +140,12 @@ class AudioTrimmer
                     }
                 extractor.selectTrack(track)
                 val format = extractor.getTrackFormat(track)
-                val bufferSize =
-                    if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
-                        format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
-                    } else {
-                        DEFAULT_SAMPLE_BUFFER
-                    }
                 muxer = MediaMuxer(target.absolutePath, muxerFormat)
                 val outTrack = muxer.addTrack(format)
                 muxer.start()
 
-                extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-                val buffer = ByteBuffer.allocate(bufferSize)
-                val info = MediaCodec.BufferInfo()
-                var written = 0
-                while (context.isActive) {
-                    val size = extractor.readSampleData(buffer, 0)
-                    if (size < 0) break
-                    val time = extractor.sampleTime
-                    if (time >= endUs) break
-                    if (time >= startUs) {
-                        val flags =
-                            if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
-                                MediaCodec.BUFFER_FLAG_KEY_FRAME
-                            } else {
-                                0
-                            }
-                        info.set(0, size, time - startUs, flags)
-                        muxer.writeSampleData(outTrack, buffer, info)
-                        written++
-                    }
-                    extractor.advance()
-                }
+                extractor.seekTo(range.first, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                val written = copySamples(extractor, muxer, outTrack, bufferSizeOf(format), range, context)
                 context.ensureActive()
                 if (written == 0) throw IOException("Empty selection")
                 muxer.stop()
@@ -160,44 +155,56 @@ class AudioTrimmer
             }
         }
 
+        private fun bufferSizeOf(format: MediaFormat): Int =
+            if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+            } else {
+                DEFAULT_SAMPLE_BUFFER
+            }
+
+        /** @return le nombre d'échantillons écrits. */
+        private fun copySamples(
+            extractor: MediaExtractor,
+            muxer: MediaMuxer,
+            outTrack: Int,
+            bufferSize: Int,
+            range: LongRange,
+            context: CoroutineContext,
+        ): Int {
+            val buffer = ByteBuffer.allocate(bufferSize)
+            val info = MediaCodec.BufferInfo()
+            var written = 0
+            while (context.isActive) {
+                val size = extractor.readSampleData(buffer, 0)
+                val time = extractor.sampleTime
+                if (size < 0 || time >= range.last) return written
+                if (time >= range.first) {
+                    val isSync = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                    info.set(0, size, time - range.first, if (isSync) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
+                    muxer.writeSampleData(outTrack, buffer, info)
+                    written++
+                }
+                extractor.advance()
+            }
+            return written
+        }
+
         /** Décode la plage et l'écrit en WAV (PCM 16 bits). */
         private suspend fun decodeToWav(
             source: File,
             target: File,
-            startUs: Long,
-            endUs: Long,
+            range: LongRange,
         ) {
             val context = currentCoroutineContext()
-            var format: PcmFormat? = null
-            var dataSize = 0L
-            BufferedOutputStream(target.outputStream()).use { out ->
-                out.write(ByteArray(WavHeader.SIZE)) // en-tête complété à la fin
-                decoder.decode(
-                    file = source,
-                    startUs = startUs,
-                    endUs = endUs,
-                    sink =
-                        object : PcmSink {
-                            override fun onFormat(f: PcmFormat) {
-                                format = f
-                            }
-
-                            override fun onPcm(
-                                data: ByteArray,
-                                length: Int,
-                            ) {
-                                out.write(data, 0, length)
-                                dataSize += length
-                            }
-                        },
-                    isActive = { context.isActive },
-                )
-            }
+            val (format, dataSize) =
+                BufferedOutputStream(target.outputStream()).use { out ->
+                    out.write(ByteArray(WavHeader.SIZE)) // en-tête complété à la fin
+                    decodeTo(out, source, range, context)
+                }
             context.ensureActive()
-            val f = format ?: throw IOException("No audio decoded")
             RandomAccessFile(target, "rw").use { raf ->
                 raf.seek(0)
-                raf.write(WavHeader.build(f.sampleRate, f.channelCount, dataSize))
+                raf.write(WavHeader.build(format.sampleRate, format.channelCount, dataSize))
             }
         }
 
@@ -205,143 +212,60 @@ class AudioTrimmer
         private suspend fun transcodeToM4a(
             source: File,
             target: File,
-            startUs: Long,
-            endUs: Long,
+            range: LongRange,
         ) {
             val context = currentCoroutineContext()
             val pcmFile = File.createTempFile("trim", ".pcm", target.parentFile)
             try {
-                var format: PcmFormat? = null
-                BufferedOutputStream(pcmFile.outputStream()).use { out ->
-                    decoder.decode(
-                        file = source,
-                        startUs = startUs,
-                        endUs = endUs,
-                        sink =
-                            object : PcmSink {
-                                override fun onFormat(f: PcmFormat) {
-                                    format = f
-                                }
-
-                                override fun onPcm(
-                                    data: ByteArray,
-                                    length: Int,
-                                ) = out.write(data, 0, length)
-                            },
-                        isActive = { context.isActive },
-                    )
-                }
+                val (format, dataSize) =
+                    BufferedOutputStream(pcmFile.outputStream()).use { out -> decodeTo(out, source, range, context) }
                 context.ensureActive()
-                val f = format ?: throw IOException("No audio decoded")
-                if (pcmFile.length() == 0L) throw IOException("Empty selection")
-                encodeAac(pcmFile, f, target)
+                if (dataSize == 0L) throw IOException("Empty selection")
+                AacEncoder(format) { context.isActive }.encode(pcmFile, target)
+                context.ensureActive()
             } finally {
                 pcmFile.delete()
             }
         }
 
-        private suspend fun encodeAac(
-            pcmFile: File,
-            format: PcmFormat,
-            target: File,
-        ) {
-            val context = currentCoroutineContext()
-            val channels = format.channelCount.coerceIn(1, 2)
-            require(channels == format.channelCount) { "Only mono or stereo sources can be converted" }
-            val mediaFormat =
-                MediaFormat.createAudioFormat(
-                    MediaFormat.MIMETYPE_AUDIO_AAC,
-                    format.sampleRate,
-                    channels,
-                ).apply {
-                    setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-                    setInteger(MediaFormat.KEY_BIT_RATE, AAC_BITRATE_PER_CHANNEL * channels)
-                    setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, ENCODER_INPUT_SIZE)
-                }
-            val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
-            val muxer = MediaMuxer(target.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            var muxerStarted = false
-            try {
-                encoder.configure(mediaFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                encoder.start()
-                val info = MediaCodec.BufferInfo()
-                var track = -1
-                var inputDone = false
-                var outputDone = false
-                var framesQueued = 0L
-                val chunk = ByteArray(ENCODER_INPUT_SIZE)
-
-                BufferedInputStream(pcmFile.inputStream()).use { input ->
-                    while (!outputDone) {
-                        context.ensureActive()
-                        if (!inputDone) {
-                            val inIndex = encoder.dequeueInputBuffer(TIMEOUT_US)
-                            if (inIndex >= 0) {
-                                val buffer = encoder.getInputBuffer(inIndex)!!
-                                buffer.clear()
-                                val maxBytes = minOf(buffer.capacity(), chunk.size) / format.bytesPerFrame * format.bytesPerFrame
-                                val read = readFully(input, chunk, maxBytes)
-                                val pts = PcmMath.frameToUs(framesQueued, format.sampleRate)
-                                if (read <= 0) {
-                                    encoder.queueInputBuffer(inIndex, 0, 0, pts, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                                    inputDone = true
-                                } else {
-                                    buffer.put(chunk, 0, read)
-                                    encoder.queueInputBuffer(inIndex, 0, read, pts, 0)
-                                    framesQueued += read / format.bytesPerFrame
-                                }
-                            }
+        /**
+         * Décode la plage de [source] en PCM 16 bits vers [out].
+         *
+         * @return le format décodé et le nombre d'octets écrits.
+         */
+        private fun decodeTo(
+            out: OutputStream,
+            source: File,
+            range: LongRange,
+            context: CoroutineContext,
+        ): Pair<PcmFormat, Long> {
+            var decoded: PcmFormat? = null
+            var dataSize = 0L
+            decoder.decode(
+                file = source,
+                startUs = range.first,
+                endUs = range.last,
+                sink =
+                    object : PcmSink {
+                        override fun onFormat(format: PcmFormat) {
+                            decoded = format
                         }
 
-                        val outIndex = encoder.dequeueOutputBuffer(info, TIMEOUT_US)
-                        when {
-                            outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                                track = muxer.addTrack(encoder.outputFormat)
-                                muxer.start()
-                                muxerStarted = true
-                            }
-
-                            outIndex >= 0 -> {
-                                val buffer = encoder.getOutputBuffer(outIndex)!!
-                                val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
-                                if (!isConfig && info.size > 0 && muxerStarted) {
-                                    buffer.position(info.offset)
-                                    buffer.limit(info.offset + info.size)
-                                    muxer.writeSampleData(track, buffer, info)
-                                }
-                                encoder.releaseOutputBuffer(outIndex, false)
-                                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
-                            }
+                        override fun onPcm(
+                            data: ByteArray,
+                            length: Int,
+                        ) {
+                            out.write(data, 0, length)
+                            dataSize += length
                         }
-                    }
-                }
-                if (muxerStarted) muxer.stop() else throw IOException("Encoder produced no output")
-            } finally {
-                runCatching { encoder.stop() }
-                runCatching { encoder.release() }
-                runCatching { muxer.release() }
-            }
-        }
-
-        /** Lit jusqu'à [max] octets (moins seulement en fin de fichier). */
-        private fun readFully(
-            input: BufferedInputStream,
-            dst: ByteArray,
-            max: Int,
-        ): Int {
-            var total = 0
-            while (total < max) {
-                val n = input.read(dst, total, max - total)
-                if (n < 0) break
-                total += n
-            }
-            return total
+                    },
+                isActive = { context.isActive },
+            )
+            return (decoded ?: throw IOException("No audio decoded")) to dataSize
         }
 
         private companion object {
-            const val TIMEOUT_US = 10_000L
+            const val TAG = "AudioTrimmer"
             const val DEFAULT_SAMPLE_BUFFER = 1 shl 20
-            const val ENCODER_INPUT_SIZE = 16 * 1024
-            const val AAC_BITRATE_PER_CHANNEL = 96_000
         }
     }
