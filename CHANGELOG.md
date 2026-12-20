@@ -5,6 +5,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+- Mise à jour groupée de la chaîne d'outils : Gradle 9.9, Android Gradle Plugin 9.5 (Kotlin intégré), Kotlin 2.4, KSP 2.3, compilation et cible Android 17 (API 37).
+- Mise à jour des bibliothèques : Compose (BOM 2026.12), Hilt 2.61, Room 2.8, Glance 1.2, Navigation 2.10, coroutines 1.11, Robolectric 4.18, Roborazzi 1.82, Kover 0.9.11, ktlint-gradle 15.
+- Dependabot regroupe désormais toutes les dépendances Gradle dans une seule pull request (et les actions GitHub dans une autre).
+- Corrections demandées par les nouvelles vérifications du lint (ressources lues via `LocalResources`, `toUri`).
+
 ## [1.1.0] - 2026-12-20
 
 ### Ajouté

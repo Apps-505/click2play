@@ -13,5 +13,6 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0005](0005-focus-audio-garde-en-pause.md) | Garder le focus audio pendant une pause | Acceptée |
 | [0006](0006-cle-de-signature-de-test-fixe.md) | Clé de signature de test fixe et versionnée | Acceptée |
 | [0007](0007-migrations-room-explicites.md) | Migrations Room écrites et testées, schémas versionnés | Acceptée |
+| [0008](0008-mises-a-jour-groupees.md) | Mettre à jour les dépendances Gradle ensemble | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

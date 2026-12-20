@@ -15,8 +15,9 @@ Application Android qui crée des **widgets d'écran d'accueil** lisant une list
 
 | Outil | Version |
 |---|---|
-| Android Studio | Ladybug (2024.2) ou plus récent |
+| Android Studio | Version récente compatible avec Android Gradle Plugin 9.5 |
 | JDK | 17 (fourni par Android Studio) |
+| SDK Android | API 37.1 (Android 17), installée automatiquement par Android Studio |
 | Appareil / émulateur | Android 12 (API 31) minimum |
 
 ## Démarrer
