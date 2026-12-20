@@ -17,7 +17,13 @@ val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String:
 
 android {
     namespace = "com.leclaude.click2play"
-    compileSdk = 37
+    compileSdk {
+        // Android 17.1 : exigé par les bibliothèques Compose récentes.
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
+    }
 
     defaultConfig {
         applicationId = "com.leclaude.click2play"
