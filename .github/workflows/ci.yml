@@ -83,11 +83,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Tests sur émulateur Android 14
+      # Image Android 12 (minSdk) sans services Google : la plus rapide à démarrer sur les machines GitHub.
+      - name: Tests sur émulateur Android 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 31
           arch: x86_64
-          target: google_apis
+          target: default
           disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew connectedDebugAndroidTest

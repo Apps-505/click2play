@@ -87,7 +87,7 @@ Les versions de test sont signées avec une clé fixe, `app/debug.keystore`, enr
 
 | Workflow | Déclenchement | Étapes |
 |---|---|---|
-| `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 14 dans un second job |
+| `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 12 dans un second job |
 | `release.yml` | Publication d'une Release GitHub | Build avec la version de l'étiquette, APK joint à la Release |
 
 Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour des bibliothèques et des actions.
