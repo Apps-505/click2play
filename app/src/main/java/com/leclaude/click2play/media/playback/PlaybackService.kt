@@ -1,5 +1,6 @@
 package com.leclaude.click2play.media.playback
 
+import androidx.core.net.toUri
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
@@ -362,7 +362,7 @@ class PlaybackService : Service() {
             Intent(context, PlaybackService::class.java)
                 .setAction(action)
                 // Donnée unique par widget et par action : chaque PendingIntent reste distinct.
-                .setData(Uri.parse("click2play://widget/$appWidgetId/$action"))
+                .setData("click2play://widget/$appWidgetId/$action".toUri())
                 .putExtra(EXTRA_APP_WIDGET_ID, appWidgetId)
 
         private fun ensureChannel(context: Context) {

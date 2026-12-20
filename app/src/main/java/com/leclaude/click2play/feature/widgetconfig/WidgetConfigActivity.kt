@@ -1,9 +1,9 @@
 package com.leclaude.click2play.feature.widgetconfig
 
+import androidx.core.net.toUri
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -60,7 +60,7 @@ class WidgetConfigActivity : ComponentActivity() {
             appWidgetId: Int,
         ): Intent =
             Intent(context, WidgetConfigActivity::class.java)
-                .setData(Uri.parse("click2play://configure/$appWidgetId"))
+                .setData("click2play://configure/$appWidgetId".toUri())
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
 }

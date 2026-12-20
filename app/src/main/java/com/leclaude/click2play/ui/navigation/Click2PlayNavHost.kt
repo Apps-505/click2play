@@ -1,5 +1,6 @@
 package com.leclaude.click2play.ui.navigation
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Widgets
@@ -52,6 +53,7 @@ private enum class TopLevel(
 @Composable
 fun Click2PlayNavHost(navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -110,7 +112,7 @@ fun Click2PlayNavHost(navController: NavHostController = rememberNavController()
                 onSaved = { newName ->
                     navController.popBackStack()
                     scope.launch {
-                        snackbarHostState.showSnackbar(context.getString(R.string.trim_saved, newName))
+                        snackbarHostState.showSnackbar(resources.getString(R.string.trim_saved, newName))
                     }
                 },
             )

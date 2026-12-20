@@ -1,11 +1,11 @@
 package com.leclaude.click2play.widget
 
+import androidx.core.net.toUri
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -178,7 +178,7 @@ class Click2PlayWidget : GlanceAppWidget() {
         context: Context,
         appWidgetId: Int,
     ) = Intent(context, WidgetConfigActivity::class.java)
-        .setData(Uri.parse("click2play://configure/$appWidgetId"))
+        .setData("click2play://configure/$appWidgetId".toUri())
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 

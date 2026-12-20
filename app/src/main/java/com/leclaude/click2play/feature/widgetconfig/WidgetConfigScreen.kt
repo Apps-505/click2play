@@ -1,5 +1,6 @@
 package com.leclaude.click2play.feature.widgetconfig
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -53,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -81,7 +81,7 @@ fun WidgetConfigRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
 
     val iconPicker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
@@ -94,7 +94,7 @@ fun WidgetConfigRoute(
 
     LaunchedEffect(viewModel) {
         viewModel.eventFlow.collect { event ->
-            val res = context.resources
+            val res = resources
             when (event) {
                 WidgetConfigEvent.Saved -> onSaved()
                 WidgetConfigEvent.SaveFailed ->

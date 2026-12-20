@@ -1,5 +1,6 @@
 package com.leclaude.click2play.feature.library
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -77,7 +77,7 @@ fun LibraryRoute(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var blocked by remember { mutableStateOf<LibraryMessage.DeleteBlocked?>(null) }
 
     val importLauncher =
@@ -89,7 +89,7 @@ fun LibraryRoute(
         viewModel.messageFlow.collect { message ->
             when (message) {
                 is LibraryMessage.Imported -> {
-                    val res = context.resources
+                    val res = resources
                     val text =
                         buildString {
                             append(res.getQuantityString(R.plurals.import_success, message.imported, message.imported))
