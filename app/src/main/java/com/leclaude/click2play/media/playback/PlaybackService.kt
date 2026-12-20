@@ -1,6 +1,5 @@
 package com.leclaude.click2play.media.playback
 
-import androidx.core.net.toUri
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.net.toUri
 import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.R
 import com.leclaude.click2play.domain.model.AudioClip

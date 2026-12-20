@@ -1,6 +1,5 @@
 package com.leclaude.click2play.feature.widgetconfig
 
-import androidx.core.net.toUri
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -9,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import com.leclaude.click2play.ui.NotificationPermissionEffect
 import com.leclaude.click2play.ui.theme.Click2PlayTheme
 import dagger.hilt.android.AndroidEntryPoint

@@ -1,6 +1,5 @@
 package com.leclaude.click2play.widget
 
-import androidx.core.net.toUri
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -13,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
