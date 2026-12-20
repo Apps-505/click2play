@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -18,12 +17,12 @@ val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String:
 
 android {
     namespace = "com.leclaude.click2play"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.leclaude.click2play"
         minSdk = 31
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -61,17 +60,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
-    }
-
-    sourceSets {
-        // Les schémas Room exportés servent aux tests de migration.
-        getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
     testOptions {
@@ -88,8 +78,6 @@ android {
         textReport = true
         // Mises à jour de bibliothèques : gérées par Dependabot, pas par le lint.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
-        // Passer à targetSdk 36 demande de mettre à jour AGP et la chaîne d'outils : évolution à part.
-        disable += "OldTargetApi"
     }
 }
 
