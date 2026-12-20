@@ -1,0 +1,51 @@
+name: Latest versions (temporaire)
+on:
+  push:
+    branches: [chore/toolchain]
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query Maven metadata
+        run: |
+          G=https://dl.google.com/dl/android/maven2
+          C=https://repo1.maven.org/maven2
+          P=https://plugins.gradle.org/m2
+          latest() { # repo group artifact
+            url="$1/$(echo $2 | tr . /)/$3/maven-metadata.xml"
+            curl -fsSL "$url" | grep -oE '<version>[^<]+</version>' | sed 's/<[^>]*>//g' \
+              | grep -viE 'alpha|beta|rc|dev|eap|snapshot|-M[0-9]|preview|pre' | sort -V | tail -1
+          }
+          while read repo group artifact; do
+            [ -z "$repo" ] && continue
+            r=$(eval echo \$$repo)
+            echo "VERSION $group:$artifact = $(latest $r $group $artifact)"
+          done <<'LIST'
+          G com.android.tools.build gradle
+          C org.jetbrains.kotlin kotlin-gradle-plugin
+          C com.google.devtools.ksp symbol-processing-gradle-plugin
+          C com.google.dagger hilt-android
+          G androidx.hilt hilt-navigation-compose
+          G androidx.core core-ktx
+          G androidx.lifecycle lifecycle-runtime-compose
+          G androidx.activity activity-compose
+          G androidx.navigation navigation-compose
+          G androidx.compose compose-bom
+          G androidx.glance glance-appwidget
+          G androidx.room room-runtime
+          C org.jetbrains.kotlinx kotlinx-coroutines-android
+          C sh.calvin.reorderable reorderable
+          C junit junit
+          C com.google.truth truth
+          C app.cash.turbine turbine
+          G androidx.test core-ktx
+          G androidx.test runner
+          G androidx.test.ext junit-ktx
+          C org.robolectric robolectric
+          C io.github.takahirom.roborazzi roborazzi
+          C io.gitlab.arturbosch.detekt detekt-gradle-plugin
+          C dev.detekt detekt-gradle-plugin
+          P org.jlleitschuh.gradle ktlint-gradle
+          C org.jetbrains.kotlinx kover-gradle-plugin
+          LIST
+          echo "GRADLE $(curl -fsSL https://services.gradle.org/versions/current | grep -oE '"version" *: *"[^"]+"')"
