@@ -1,7 +1,8 @@
 name: Maintenance (temporaire)
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [chore/quality]
 
 permissions:
   contents: write
