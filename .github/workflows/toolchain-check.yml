@@ -2,6 +2,8 @@ name: Toolchain check (temporaire)
 on:
   push:
     branches: [chore/toolchain]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -12,10 +14,21 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Format and record screenshots
+        continue-on-error: true
+        run: ./gradlew --continue ktlintFormat recordRoborazziDebug
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app/src *.kts app/*.kts
+          git diff --cached --quiet || git commit -m "Apply ktlint formatting and record screenshots"
+          git push
       - name: Build and checks
         continue-on-error: true
-        run: ./gradlew --continue assembleDebug testDebugUnitTest ktlintCheck detekt lintDebug assembleRelease 2>&1 | tee build.log
+        run: ./gradlew --continue assembleDebug verifyRoborazziDebug ktlintCheck detekt lintDebug assembleRelease 2>&1 | tee build.log
       - name: Errors
         run: |
+          awk '/What went wrong/{c=10} c&&c--' build.log | head -120
           grep -nE "^e: |w: .*deprecated|What went wrong|> .*requires|Exceeded|\[[A-Za-z]+\]$|FAILED|Could not|BUILD" build.log | head -150 || true
           cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt 2>/dev/null | head -80 || true

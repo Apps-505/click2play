@@ -17,12 +17,12 @@ val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String:
 
 android {
     namespace = "com.leclaude.click2play"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.leclaude.click2play"
         minSdk = 31
-        targetSdk = 36
+        targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
 
@@ -75,7 +75,6 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkDependencies = false
-        textReport = true
         // Mises à jour de bibliothèques : gérées par Dependabot, pas par le lint.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
@@ -144,7 +143,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.reorderable)
