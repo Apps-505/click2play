@@ -1,0 +1,34 @@
+name: Signaler un bug
+description: Un comportement inattendu de l'application
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Que se passe-t-il ?
+      placeholder: Décrivez le problème.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir…
+        2. Appuyer sur…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportement attendu
+  - type: input
+    id: version
+    attributes:
+      label: Version de Click2Play
+      placeholder: ex. 1.1.0
+  - type: input
+    id: device
+    attributes:
+      label: Téléphone et version d'Android
+      placeholder: ex. Pixel 7, Android 15

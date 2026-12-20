@@ -5,7 +5,16 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.kover)
+    alias(libs.plugins.roborazzi)
 }
+
+// Version : nom dans gradle.properties (remplacé par l'étiquette Git lors d'une Release),
+// code fourni par le CI (nombre de commits, toujours croissant) pour que les mises à jour s'installent.
+val appVersionName: String = providers.gradleProperty("appVersionName").get()
+val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String::toInt).getOrElse(1)
 
 android {
     namespace = "com.leclaude.click2play"
@@ -15,8 +24,8 @@ android {
         applicationId = "com.leclaude.click2play"
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -67,6 +76,54 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric (tests d'écran) a besoin des ressources Android.
+        unitTests.isIncludeAndroidResources = true
+    }
+
+    lint {
+        // Les avertissements bloquent la compilation : ils sont corrigés au fil de l'eau.
+        warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = false
+        textReport = true
+        textOutput = file("stdout")
+        // Mises à jour de bibliothèques : gérées par Dependabot, pas par le lint.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    parallel = true
+}
+
+ktlint {
+    android.set(true)
+    // Le style est décrit dans .editorconfig.
+    filter {
+        exclude("**/build/**")
+    }
+}
+
+roborazzi {
+    // Images de référence versionnées avec le code.
+    outputDir.set(file("src/test/screenshots"))
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                // Code généré (Hilt, Room) et points d'entrée Android sans logique.
+                classes(
+                    "*_Factory*", "*_HiltModules*", "*Hilt_*", "hilt_aggregated_deps.*", "*_MembersInjector",
+                    "dagger.hilt.internal.aggregatedroot.codegen.*", "*_Impl*", "*.BuildConfig",
+                    "*ComposableSingletons*",
+                )
+                annotatedBy("androidx.compose.ui.tooling.preview.Preview", "dagger.Module")
+            }
+        }
     }
 }
 
@@ -107,6 +164,15 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)

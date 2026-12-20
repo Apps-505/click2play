@@ -1,0 +1,151 @@
+package com.leclaude.click2play.screenshot
+
+import android.app.Application
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.leclaude.click2play.domain.model.WidgetIcon
+import com.leclaude.click2play.domain.model.WidgetShape
+import com.leclaude.click2play.feature.library.LibraryScreen
+import com.leclaude.click2play.feature.library.LibraryUiState
+import com.leclaude.click2play.feature.trim.TrimScreen
+import com.leclaude.click2play.feature.trim.TrimUiState
+import com.leclaude.click2play.feature.widgetconfig.PlaylistEntry
+import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
+import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
+import com.leclaude.click2play.testing.clip
+import com.leclaude.click2play.ui.components.WidgetPreview
+import com.leclaude.click2play.ui.theme.Click2PlayTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
+import kotlin.math.sin
+
+/**
+ * Tests d'écran : chaque écran est rendu avec des données fixes et comparé à une image
+ * de référence (`app/src/test/screenshots/`).
+ *
+ * - Vérifier : `./gradlew verifyRoborazziDebug`
+ * - Mettre à jour les références après un changement visuel voulu : `./gradlew recordRoborazziDebug`
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi", application = Application::class)
+class ScreenshotTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val clips = listOf(
+        clip(1, "Applaudissements", importedAt = 1_734_000_000_000, durationMs = 4_200),
+        clip(2, "Buzzer", importedAt = 1_734_100_000_000, durationMs = 1_100),
+        clip(3, "Éclat de rire", importedAt = 1_734_200_000_000, durationMs = 2_700),
+    )
+
+    private fun capture(content: @Composable () -> Unit) {
+        composeRule.setContent {
+            Click2PlayTheme(darkTheme = false, dynamicColor = false) {
+                Surface { content() }
+            }
+        }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun library() = capture {
+        LibraryScreen(
+            state = LibraryUiState(isLoading = false, clips = clips, isLibraryEmpty = false, playingClipId = 2),
+            contentPadding = PaddingValues(0.dp),
+            onImportClick = {},
+            onSearchChange = {},
+            onSortSelected = {},
+            onTogglePreview = {},
+            onRename = { _, _ -> },
+            onTrim = {},
+            onDelete = {},
+        )
+    }
+
+    @Test
+    fun libraryEmpty() = capture {
+        LibraryScreen(
+            state = LibraryUiState(isLoading = false),
+            contentPadding = PaddingValues(0.dp),
+            onImportClick = {},
+            onSearchChange = {},
+            onSortSelected = {},
+            onTogglePreview = {},
+            onRename = { _, _ -> },
+            onTrim = {},
+            onDelete = {},
+        )
+    }
+
+    @Test
+    fun widgetShapes() = capture {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            WidgetPreview("Jingles", 0xFF1E88E5.toInt(), iconFile = null, shape = WidgetShape.ROUNDED_SQUARE, size = 96.dp)
+            WidgetPreview("Jingles", 0xFF8E24AA.toInt(), iconFile = null, shape = WidgetShape.CIRCLE, size = 96.dp)
+            WidgetPreview("", 0xFFFDD835.toInt(), iconFile = null, shape = WidgetShape.CIRCLE, size = 96.dp)
+        }
+    }
+
+    @Test
+    fun trim() = capture {
+        TrimScreen(
+            state = TrimUiState(
+                clip = clips[0],
+                peaks = FloatArray(200) { i -> abs(sin(i / 9f)) * (0.3f + 0.7f * (i % 23) / 23f) },
+                startMs = 600,
+                endMs = 3_100,
+            ),
+            snackbarHostState = SnackbarHostState(),
+            onBack = {},
+            onHandleMove = { _, _ -> },
+            onNudge = { _, _ -> },
+            onTogglePlay = {},
+            onSave = {},
+        )
+    }
+
+    @Test
+    fun widgetConfig() = capture {
+        WidgetConfigScreen(
+            state = WidgetConfigUiState(
+                isLoading = false,
+                isNew = false,
+                name = "Jingles",
+                icon = WidgetIcon.AppIcon,
+                shape = WidgetShape.CIRCLE,
+                playlist = listOf(PlaylistEntry(1, clips[1]), PlaylistEntry(2, clips[0]), PlaylistEntry(3, clips[1])),
+            ),
+            library = clips,
+            snackbarHostState = SnackbarHostState(),
+            iconFile = { null },
+            onClose = {},
+            onSave = {},
+            onNameChange = {},
+            onUseAppIcon = {},
+            onPickIcon = {},
+            onColorChange = {},
+            onShapeChange = {},
+            onAddClips = {},
+            onImportAudio = {},
+            onRemoveEntry = {},
+            onMoveEntry = { _, _ -> },
+        )
+    }
+}

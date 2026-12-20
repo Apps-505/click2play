@@ -1,0 +1,20 @@
+name: Proposer une évolution
+description: Une nouvelle fonctionnalité ou une amélioration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      placeholder: Quel problème cette évolution résout-elle ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      placeholder: Comment l'application devrait-elle se comporter ?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Autres pistes envisagées

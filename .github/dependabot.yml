@@ -1,0 +1,20 @@
+# Propose chaque semaine les mises à jour des bibliothèques et des actions GitHub.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      androidx-compose:
+        patterns: ["androidx.compose*", "androidx.glance*", "androidx.activity*", "androidx.navigation*"]
+      kotlin-ksp:
+        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
+      test:
+        patterns: ["junit*", "org.robolectric*", "io.github.takahirom.roborazzi*", "app.cash.turbine*", "com.google.truth*", "androidx.test*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
