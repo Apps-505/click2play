@@ -32,10 +32,12 @@
     <plurals name="import_success">
         <item quantity="one">%d fichier importé</item>
         <item quantity="other">%d fichiers importés</item>
+        <item quantity="many">%d fichiers importés</item>
     </plurals>
     <plurals name="import_failed">
         <item quantity="one">%d fichier illisible</item>
         <item quantity="other">%d fichiers illisibles</item>
+        <item quantity="many">%d fichiers illisibles</item>
     </plurals>
     <string name="delete_confirm_title">Supprimer ce fichier ?</string>
     <string name="delete_confirm_message">« %1$s » sera définitivement supprimé de l\'application.</string>
@@ -59,6 +61,7 @@
     <plurals name="widget_clip_count">
         <item quantity="one">%d fichier audio</item>
         <item quantity="other">%d fichiers audio</item>
+        <item quantity="many">%d fichiers audio</item>
     </plurals>
 
     <!-- Configuration d'un widget -->
@@ -77,6 +80,7 @@
     <plurals name="config_add_n">
         <item quantity="one">Ajouter %d</item>
         <item quantity="other">Ajouter %d</item>
+        <item quantity="many">Ajouter %d</item>
     </plurals>
     <string name="config_save_failed">Impossible d\'enregistrer le widget.</string>
     <string name="config_icon_failed">Impossible d\'importer cette image.</string>

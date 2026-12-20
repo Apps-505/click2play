@@ -39,19 +39,26 @@ internal class AacEncoder(
         try {
             encoder.configure(mediaFormat(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             encoder.start()
-            BufferedInputStream(pcmFile.inputStream()).use { input ->
-                while (!outputDone) {
-                    if (!isActive()) throw IOException("Encoding cancelled")
-                    if (!inputDone) feedInput(encoder, input)
-                    drainOutput(encoder, muxer)
-                }
-            }
+            BufferedInputStream(pcmFile.inputStream()).use { input -> pump(encoder, muxer, input) }
             if (!muxerStarted) throw IOException("Encoder produced no output")
             muxer.stop()
         } finally {
             runCatching { encoder.stop() }
             runCatching { encoder.release() }
             runCatching { muxer.release() }
+        }
+    }
+
+    /** Alimente l'encodeur et vide sa sortie jusqu'à la fin du flux. */
+    private fun pump(
+        encoder: MediaCodec,
+        muxer: MediaMuxer,
+        input: InputStream,
+    ) {
+        while (!outputDone) {
+            if (!isActive()) throw IOException("Encoding cancelled")
+            if (!inputDone) feedInput(encoder, input)
+            drainOutput(encoder, muxer)
         }
     }
 
@@ -99,8 +106,9 @@ internal class AacEncoder(
             }
             outIndex >= 0 -> {
                 val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                val hasAudioData = !isConfig && info.size > 0
                 val buffer = encoder.getOutputBuffer(outIndex)
-                if (buffer != null && !isConfig && info.size > 0 && muxerStarted) {
+                if (buffer != null && hasAudioData && muxerStarted) {
                     buffer.position(info.offset)
                     buffer.limit(info.offset + info.size)
                     muxer.writeSampleData(track, buffer, info)

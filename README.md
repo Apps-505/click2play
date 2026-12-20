@@ -29,11 +29,17 @@ Application Android qui crée des **widgets d'écran d'accueil** lisant une list
 En ligne de commande :
 
 ```bash
-./gradlew assembleDebug           # APK de debug : app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest       # tests unitaires (JVM)
-./gradlew connectedDebugAndroidTest  # tests instrumentés (appareil connecté)
-./gradlew lintDebug               # analyse statique Android
+./gradlew assembleDebug              # APK de test : app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest          # tests unitaires (JVM)
+./gradlew verifyRoborazziDebug       # tests d'écran : comparaison aux images de référence
+./gradlew recordRoborazziDebug       # tests d'écran : mise à jour des images de référence
+./gradlew koverHtmlReportDebug       # couverture : app/build/reports/kover/htmlDebug/
+./gradlew connectedDebugAndroidTest  # tests instrumentés (appareil ou émulateur)
+./gradlew ktlintCheck detekt         # style et analyse statique (ktlintFormat corrige le style)
+./gradlew lintDebug                  # lint Android (les avertissements sont bloquants)
 ```
+
+Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Modifier un widget
 
@@ -60,7 +66,10 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 | Type | Emplacement | Couvre |
 |---|---|---|
 | Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModel Bibliothèque |
+| Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, formes du widget |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
+
+La couverture est mesurée par Kover (le code généré par Hilt et Room est exclu).
 
 ## Conventions
 
@@ -76,4 +85,25 @@ Les versions de test sont signées avec une clé fixe, `app/debug.keystore`, enr
 
 ## Intégration continue
 
-`.github/workflows/android.yml` compile, lance les tests unitaires et le lint à chaque push et pull request.
+| Workflow | Déclenchement | Étapes |
+|---|---|---|
+| `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 14 dans un second job |
+| `release.yml` | Publication d'une Release GitHub | Build avec la version de l'étiquette, APK joint à la Release |
+
+Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour des bibliothèques et des actions.
+
+## Versions et publication
+
+- Le nom de version (`appVersionName`) est dans `gradle.properties` ; le code de version est le nombre de commits, calculé par le CI, donc toujours croissant.
+- Pour publier : compléter `CHANGELOG.md`, puis sur GitHub *Releases* → *Draft a new release*, créer l'étiquette `vX.Y.Z` et publier. L'APK `click2play-X.Y.Z.apk` est joint automatiquement quelques minutes plus tard.
+
+## Documentation
+
+- [Guide d'utilisation](docs/GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Décisions d'architecture (ADR)](docs/adr/README.md)
+- [Journal des modifications](CHANGELOG.md)
+
+## Contribuer
+
+Les évolutions passent par une pull request (modèle fourni) ; les bugs et idées par une issue (formulaires fournis).
