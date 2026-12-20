@@ -87,7 +87,10 @@ fun WidgetPreview(
 @Composable
 private fun rememberBitmap(file: File?): ImageBitmap? =
     produceState<ImageBitmap?>(initialValue = null, file) {
-        value = file?.let {
-            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
+        val bitmap = if (file == null) {
+            null
+        } else {
+            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }
         }
+        value = bitmap
     }.value
