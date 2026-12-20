@@ -1,0 +1,157 @@
+package com.leclaude.click2play.feature.trim
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.leclaude.click2play.R
+import com.leclaude.click2play.core.util.DurationFormat
+
+/**
+ * Écran de découpage : on choisit début et fin sur la forme d'onde, puis on
+ * enregistre l'extrait comme nouveau fichier de la bibliothèque.
+ */
+@Composable
+fun TrimRoute(
+    onBack: () -> Unit,
+    onSaved: (newName: String) -> Unit,
+    viewModel: TrimViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.eventFlow.collect { event ->
+            when (event) {
+                is TrimEvent.Saved -> onSaved(event.newName)
+                TrimEvent.SaveFailed -> snackbarHostState.showSnackbar(context.getString(R.string.trim_failed))
+            }
+        }
+    }
+    DisposableEffect(Unit) { onDispose { viewModel.stopPlayback() } }
+
+    TrimScreen(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        onBack = onBack,
+        onStartChange = viewModel::onStartChange,
+        onEndChange = viewModel::onEndChange,
+        onTogglePlay = viewModel::onTogglePlay,
+        onSave = viewModel::onSave,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TrimScreen(
+    state: TrimUiState,
+    snackbarHostState: SnackbarHostState,
+    onBack: () -> Unit,
+    onStartChange: (Long) -> Unit,
+    onEndChange: (Long) -> Unit,
+    onTogglePlay: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val duration = state.clip?.durationMs ?: 0L
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(state.clip?.displayName ?: stringResource(R.string.action_trim), maxLines = 1) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(stringResource(R.string.trim_instructions), style = MaterialTheme.typography.bodyMedium)
+
+            Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
+                when {
+                    state.peaks != null -> WaveformSelector(
+                        peaks = state.peaks,
+                        start = TrimSelection.msToFraction(state.startMs, duration),
+                        end = TrimSelection.msToFraction(state.endMs, duration),
+                        playhead = state.playheadMs?.let { TrimSelection.msToFraction(it, duration) },
+                        onStartChange = { onStartChange(TrimSelection.fractionToMs(it, duration)) },
+                        onEndChange = { onEndChange(TrimSelection.fractionToMs(it, duration)) },
+                        contentDescription = stringResource(R.string.trim_waveform_description),
+                    )
+                    state.waveformFailed -> Text(stringResource(R.string.trim_waveform_failed))
+                    else -> CircularProgressIndicator()
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                LabeledTime(stringResource(R.string.trim_start), state.startMs)
+                LabeledTime(stringResource(R.string.trim_length), state.selectionMs)
+                LabeledTime(stringResource(R.string.trim_end), state.endMs)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilledTonalButton(onClick = onTogglePlay, enabled = state.clip != null && !state.isSaving) {
+                    val playing = state.playheadMs != null
+                    Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.size(8.dp))
+                    Text(stringResource(if (playing) R.string.action_stop else R.string.trim_play_selection))
+                }
+                Button(onClick = onSave, enabled = state.canSave) {
+                    if (state.isSaving) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.size(8.dp))
+                    }
+                    Text(stringResource(R.string.trim_save_copy))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LabeledTime(label: String, ms: Long) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(DurationFormat.precise(ms), style = MaterialTheme.typography.titleMedium)
+    }
+}

@@ -1,0 +1,166 @@
+package com.leclaude.click2play.feature.trim
+
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.domain.model.AudioClip
+import com.leclaude.click2play.domain.repository.AudioLibraryRepository
+import com.leclaude.click2play.media.preview.PreviewPlayer
+import com.leclaude.click2play.media.waveform.WaveformExtractor
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * État de l'écran de découpage.
+ *
+ * @property startMs début de la sélection.
+ * @property endMs fin de la sélection.
+ * @property playheadMs position de lecture affichée, ou `null` à l'arrêt.
+ */
+data class TrimUiState(
+    val clip: AudioClip? = null,
+    val peaks: FloatArray? = null,
+    val waveformFailed: Boolean = false,
+    val startMs: Long = 0,
+    val endMs: Long = 0,
+    val playheadMs: Long? = null,
+    val isSaving: Boolean = false,
+) {
+    val selectionMs: Long get() = endMs - startMs
+    val canSave: Boolean get() = clip != null && !isSaving && selectionMs >= TrimSelection.MIN_SELECTION_MS
+
+    // FloatArray n'implémente pas equals structurel : comparaison par référence suffisante ici.
+    override fun equals(other: Any?): Boolean = other is TrimUiState &&
+        clip == other.clip && peaks === other.peaks && waveformFailed == other.waveformFailed &&
+        startMs == other.startMs && endMs == other.endMs && playheadMs == other.playheadMs &&
+        isSaving == other.isSaving
+
+    override fun hashCode(): Int =
+        listOf(clip, System.identityHashCode(peaks), waveformFailed, startMs, endMs, playheadMs, isSaving).hashCode()
+}
+
+/** Événements ponctuels. */
+sealed interface TrimEvent {
+    data class Saved(val newName: String) : TrimEvent
+    data object SaveFailed : TrimEvent
+}
+
+@HiltViewModel
+class TrimViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val repository: AudioLibraryRepository,
+    private val waveformExtractor: WaveformExtractor,
+    private val previewPlayer: PreviewPlayer,
+) : ViewModel() {
+
+    private val clipId: Long = checkNotNull(savedStateHandle[ARG_CLIP_ID])
+
+    private val _state = MutableStateFlow(TrimUiState())
+    val state: StateFlow<TrimUiState> = _state.asStateFlow()
+
+    private val events = Channel<TrimEvent>(Channel.BUFFERED)
+    val eventFlow: Flow<TrimEvent> = events.receiveAsFlow()
+
+    private var playheadJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val clip = repository.getClip(clipId) ?: return@launch
+            _state.update { it.copy(clip = clip, startMs = 0, endMs = clip.durationMs) }
+            try {
+                val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
+                _state.update { it.copy(peaks = peaks) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Waveform failed", e)
+                _state.update { it.copy(waveformFailed = true) }
+            }
+        }
+    }
+
+    /** Déplace le début de la sélection (bornée par la fin moins la durée minimale). */
+    fun onStartChange(ms: Long) = _state.update { s ->
+        s.copy(startMs = TrimSelection.clampStart(ms, s.endMs))
+    }
+
+    /** Déplace la fin de la sélection (bornée par le début plus la durée minimale). */
+    fun onEndChange(ms: Long) = _state.update { s ->
+        val duration = s.clip?.durationMs ?: return@update s
+        s.copy(endMs = TrimSelection.clampEnd(ms, s.startMs, duration))
+    }
+
+    /** Lance ou arrête l'écoute de la sélection. */
+    fun onTogglePlay() {
+        val s = _state.value
+        val clip = s.clip ?: return
+        if (s.playheadMs != null) {
+            stopPlayback()
+            return
+        }
+        previewPlayer.play(PREVIEW_KEY, repository.fileOf(clip), s.startMs)
+        playheadJob?.cancel()
+        playheadJob = viewModelScope.launch {
+            _state.update { it.copy(playheadMs = it.startMs) }
+            while (isActive) {
+                delay(PLAYHEAD_TICK_MS)
+                val current = _state.value
+                val position = previewPlayer.positionMs
+                if (previewPlayer.playing.value == null || position >= current.endMs) break
+                _state.update { it.copy(playheadMs = position.coerceAtLeast(it.startMs)) }
+            }
+            stopPlayback()
+        }
+    }
+
+    fun onSave() {
+        val s = _state.value
+        if (!s.canSave) return
+        stopPlayback()
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true) }
+            try {
+                val created = repository.createTrimmedCopy(clipId, s.startMs, s.endMs)
+                events.send(TrimEvent.Saved(created.displayName))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Trim failed", e)
+                events.send(TrimEvent.SaveFailed)
+            } finally {
+                _state.update { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    fun stopPlayback() {
+        playheadJob?.cancel()
+        playheadJob = null
+        previewPlayer.stop()
+        _state.update { it.copy(playheadMs = null) }
+    }
+
+    override fun onCleared() {
+        previewPlayer.release()
+    }
+
+    companion object {
+        const val ARG_CLIP_ID = "clipId"
+        private const val TAG = "TrimViewModel"
+        private const val PREVIEW_KEY = "trim"
+        private const val PLAYHEAD_TICK_MS = 40L
+    }
+}

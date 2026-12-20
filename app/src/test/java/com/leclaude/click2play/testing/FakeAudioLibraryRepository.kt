@@ -1,0 +1,41 @@
+package com.leclaude.click2play.testing
+
+import android.net.Uri
+import com.leclaude.click2play.domain.model.AudioClip
+import com.leclaude.click2play.domain.repository.AudioLibraryRepository
+import com.leclaude.click2play.domain.repository.DeleteResult
+import com.leclaude.click2play.domain.repository.ImportResult
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import java.io.File
+
+/** Bibliothèque en mémoire pour les tests de ViewModel. */
+class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : AudioLibraryRepository {
+
+    val clips = MutableStateFlow(initial)
+
+    /** clipId → noms des widgets qui l'utilisent. */
+    var usages: Map<Long, List<String>> = emptyMap()
+
+    override fun observeClips(): Flow<List<AudioClip>> = clips
+
+    override suspend fun getClip(id: Long) = clips.value.firstOrNull { it.id == id }
+
+    override fun fileOf(clip: AudioClip) = File(clip.fileName)
+
+    override suspend fun import(uris: List<Uri>) = ImportResult(imported = uris.size, failed = 0)
+
+    override suspend fun rename(id: Long, newName: String) = clips.update { list ->
+        list.map { if (it.id == id) it.copy(displayName = newName) else it }
+    }
+
+    override suspend fun delete(id: Long): DeleteResult {
+        usages[id]?.takeIf { it.isNotEmpty() }?.let { return DeleteResult.InUse(it) }
+        clips.update { list -> list.filterNot { it.id == id } }
+        return DeleteResult.Deleted
+    }
+
+    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip =
+        error("Not used in these tests")
+}

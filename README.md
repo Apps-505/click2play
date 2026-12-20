@@ -1,0 +1,71 @@
+# Click2Play
+
+Application Android qui crée des **widgets d'écran d'accueil** lisant une liste de fichiers audio à l'appui.
+
+- Les fichiers audio sont importés depuis l'explorateur de fichiers du téléphone (sélection multiple) et **copiés** dans l'application.
+- Chaque widget a un nom, une icône (celle de l'application ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
+- Un appui lit toute la playlist à la suite. Un nouvel appui pendant la lecture repart du premier fichier ; un appui sur un autre widget arrête le premier et lance le second.
+- La bibliothèque permet de rechercher, trier (nom, date d'import), écouter, renommer, **découper** (nouveau fichier, original conservé) et supprimer (refusé si le fichier est utilisé par un widget).
+
+## Prérequis
+
+| Outil | Version |
+|---|---|
+| Android Studio | Ladybug (2024.2) ou plus récent |
+| JDK | 17 (fourni par Android Studio) |
+| Appareil / émulateur | Android 12 (API 31) minimum |
+
+## Démarrer
+
+1. Ouvrir le dossier `Click2Play` dans Android Studio et laisser la synchronisation Gradle se terminer.
+2. Lancer la configuration **app** sur un appareil ou un émulateur.
+3. Importer quelques fichiers audio dans l'onglet *Bibliothèque*.
+4. Sur l'écran d'accueil : appui long sur un espace vide → *Widgets* → *Click2Play*. L'écran de configuration s'ouvre à la pose.
+
+En ligne de commande :
+
+```bash
+./gradlew assembleDebug           # APK de debug : app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest       # tests unitaires (JVM)
+./gradlew connectedDebugAndroidTest  # tests instrumentés (appareil connecté)
+./gradlew lintDebug               # analyse statique Android
+```
+
+## Modifier un widget
+
+- **Android 12+** : appui long sur le widget → *Reconfigurer* (crayon). Certains lanceurs ne proposent pas cette option.
+- **Toujours possible** : onglet *Widgets* de l'application → appui sur le widget.
+
+## Organisation du code
+
+```
+app/src/main/java/com/leclaude/click2play/
+├── core/          Utilitaires transverses (DI des coroutines, formatage, couleurs)
+├── domain/        Modèles, interfaces de dépôts, règles métier pures
+├── data/          Room (entités, DAO), stockage de fichiers, implémentations des dépôts
+├── media/         Décodage PCM, forme d'onde, découpage, service de lecture, aperçu
+├── widget/        Widget Glance, récepteur système, rafraîchissement
+├── feature/       Un paquet par écran : library, trim, widgets, widgetconfig
+└── ui/            Thème, navigation, composants partagés
+```
+
+Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Tests
+
+| Type | Emplacement | Couvre |
+|---|---|---|
+| Unitaires (JVM) | `app/src/test` | Nommage des copies, recherche et tri, file de lecture, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModel Bibliothèque |
+| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT |
+
+## Conventions
+
+- Kotlin, style officiel (`kotlin.code.style=official`), règles de formatage dans `.editorconfig`.
+- Identifiants et noms de fichiers en anglais ; documentation (KDoc, docs) en français.
+- Une classe publique principale par fichier, nommée comme le fichier (les petites classes très liées, comme les entités Room, sont regroupées) ; suffixes `ViewModel`, `Screen`/`Route`, `Repository`, `Dao`, `Entity`.
+- Toute modification du schéma Room incrémente la version de la base et fournit une migration ; les schémas sont exportés dans `app/schemas/`.
+- Chaînes d'interface uniquement dans `res/values` (anglais, par défaut) et `res/values-fr` (français).
+
+## Intégration continue
+
+`.github/workflows/android.yml` compile, lance les tests unitaires et le lint à chaque push et pull request.

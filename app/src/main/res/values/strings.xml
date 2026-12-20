@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Click2Play</string>
+
+    <!-- Navigation -->
+    <string name="tab_library">Library</string>
+    <string name="tab_widgets">Widgets</string>
+
+    <!-- Common actions -->
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_import">Import</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_preview">Preview</string>
+    <string name="action_more">More options</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_trim">Trim</string>
+    <string name="action_back">Back</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_reorder">Drag to reorder</string>
+    <string name="action_add">Add</string>
+    <string name="action_clear">Clear</string>
+
+    <!-- Library -->
+    <string name="library_empty">No audio files yet.\nTap Import to add files from your phone.</string>
+    <string name="library_no_result">No file matches your search.</string>
+    <string name="library_search_hint">Search</string>
+    <string name="sort_by_name">Name</string>
+    <string name="sort_by_date">Import date</string>
+    <plurals name="import_success">
+        <item quantity="one">%d file imported</item>
+        <item quantity="other">%d files imported</item>
+    </plurals>
+    <plurals name="import_failed">
+        <item quantity="one">%d file could not be read</item>
+        <item quantity="other">%d files could not be read</item>
+    </plurals>
+    <string name="delete_confirm_title">Delete this file?</string>
+    <string name="delete_confirm_message">\"%1$s\" will be permanently removed from the app.</string>
+    <string name="delete_blocked_title">File in use</string>
+    <string name="delete_blocked_message">\"%1$s\" cannot be deleted because it is used by: %2$s. Remove it from these widgets first.</string>
+
+    <!-- Trim -->
+    <string name="trim_instructions">Drag the handles to choose the start and the end. The selection is saved as a new file; the original is kept.</string>
+    <string name="trim_waveform_description">Waveform with start and end handles</string>
+    <string name="trim_waveform_failed">The waveform could not be displayed for this file.</string>
+    <string name="trim_start">Start</string>
+    <string name="trim_length">Length</string>
+    <string name="trim_end">End</string>
+    <string name="trim_play_selection">Play selection</string>
+    <string name="trim_save_copy">Save as new file</string>
+    <string name="trim_saved">\"%1$s\" created</string>
+    <string name="trim_failed">The file could not be trimmed.</string>
+
+    <!-- Widgets -->
+    <string name="widgets_empty">No widget yet.\nAdd a Click2Play widget from your home screen: long-press an empty area, then Widgets.</string>
+    <plurals name="widget_clip_count">
+        <item quantity="one">%d audio file</item>
+        <item quantity="other">%d audio files</item>
+    </plurals>
+
+    <!-- Widget configuration -->
+    <string name="config_title_new">New widget</string>
+    <string name="config_title_edit">Edit widget</string>
+    <string name="config_name">Name</string>
+    <string name="config_icon">Icon</string>
+    <string name="config_icon_app">App icon</string>
+    <string name="config_icon_custom">My image…</string>
+    <string name="config_icon_change">Change image…</string>
+    <string name="config_background">Background color</string>
+    <string name="config_custom_color">Custom color</string>
+    <string name="config_playlist_title">Audio files (played in order)</string>
+    <string name="config_playlist_empty">Add at least one audio file.</string>
+    <string name="config_add_files">Add files</string>
+    <string name="config_import_from_files">Import from phone</string>
+    <plurals name="config_add_n">
+        <item quantity="one">Add %d</item>
+        <item quantity="other">Add %d</item>
+    </plurals>
+    <string name="config_save_failed">The widget could not be saved.</string>
+    <string name="config_icon_failed">This image could not be imported.</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_label">Click2Play</string>
+    <string name="widget_description">Plays a list of audio files when tapped</string>
+    <string name="widget_not_configured">Tap to set up</string>
+
+    <!-- Playback notification -->
+    <string name="notification_channel_playback">Playback</string>
+    <string name="notification_playing">Playing…</string>
+    <string name="notification_stop">Stop</string>
+</resources>
