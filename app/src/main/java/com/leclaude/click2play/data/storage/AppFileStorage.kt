@@ -122,10 +122,10 @@ class AppFileStorage
             const val ICON_DIR = "icons"
             const val ICON_MAX_PX = 256
 
-        /** Qualité PNG (ignorée par le format, sans perte). */
-        private const val PNG_QUALITY = 100
+            /** Qualité PNG (ignorée par le format, sans perte). */
+            private const val PNG_QUALITY = 100
 
-        /** Au-delà, le texte après le dernier point n'est pas une extension (ex. « Mon.enregistrement »). */
-        private const val MAX_EXTENSION_LENGTH = 5
+            /** Au-delà, le texte après le dernier point n'est pas une extension (ex. « Mon.enregistrement »). */
+            private const val MAX_EXTENSION_LENGTH = 5
         }
     }

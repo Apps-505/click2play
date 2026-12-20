@@ -370,5 +370,4 @@ fun RenameDialog(
     )
 }
 
-private fun sortArrow(ascending: Boolean) =
-    if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward
+private fun sortArrow(ascending: Boolean) = if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward

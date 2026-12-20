@@ -28,9 +28,9 @@ object DatabaseModule {
         @ApplicationContext context: Context,
     ): Click2PlayDatabase =
         Room
-                .databaseBuilder(context, Click2PlayDatabase::class.java, Click2PlayDatabase.NAME)
-                .apply { ALL_MIGRATIONS.forEach { addMigrations(it) } }
-                .build()
+            .databaseBuilder(context, Click2PlayDatabase::class.java, Click2PlayDatabase.NAME)
+            .apply { ALL_MIGRATIONS.forEach { addMigrations(it) } }
+            .build()
 
     @Provides
     fun provideAudioClipDao(db: Click2PlayDatabase): AudioClipDao = db.audioClipDao()
