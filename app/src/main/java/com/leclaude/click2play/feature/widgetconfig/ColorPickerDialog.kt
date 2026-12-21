@@ -12,11 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -35,10 +33,10 @@ fun ColorPickerDialog(
     onConfirm: (Int) -> Unit,
 ) {
     val initialHsv = remember(initialArgb) { FloatArray(3).also { AndroidColor.colorToHSV(initialArgb, it) } }
-    var hue by remember { mutableFloatStateOf(initialHsv[0]) }
-    var saturation by remember { mutableFloatStateOf(initialHsv[1]) }
-    var value by remember { mutableFloatStateOf(initialHsv[2]) }
-    val argb = AndroidColor.HSVToColor(floatArrayOf(hue, saturation, value))
+    val hue = rememberSliderState(value = initialHsv[0], trackRange = 0f..MAX_HUE)
+    val saturation = rememberSliderState(value = initialHsv[1])
+    val brightness = rememberSliderState(value = initialHsv[2])
+    val argb = AndroidColor.HSVToColor(floatArrayOf(hue.value, saturation.value, brightness.value))
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -53,14 +51,17 @@ fun ColorPickerDialog(
                         .background(Color(argb)),
                 )
                 Text(stringResource(R.string.color_hue), style = MaterialTheme.typography.labelMedium)
-                Slider(value = hue, onValueChange = { hue = it }, valueRange = 0f..360f)
+                Slider(state = hue, onValueChange = { hue.value = it })
                 Text(stringResource(R.string.color_saturation), style = MaterialTheme.typography.labelMedium)
-                Slider(value = saturation, onValueChange = { saturation = it })
+                Slider(state = saturation, onValueChange = { saturation.value = it })
                 Text(stringResource(R.string.color_brightness), style = MaterialTheme.typography.labelMedium)
-                Slider(value = value, onValueChange = { value = it })
+                Slider(state = brightness, onValueChange = { brightness.value = it })
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(argb) }) { Text(stringResource(R.string.action_ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+/** Teinte maximale du modèle TSL (degrés). */
+private const val MAX_HUE = 360f

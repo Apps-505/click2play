@@ -1,6 +1,5 @@
 package com.leclaude.click2play.feature.widgets
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,7 +57,7 @@ fun WidgetsRoute(
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(widgets, key = { it.appWidgetId }) { widget ->
                         ListItem(
-                            modifier = Modifier.clickable { onEditWidget(widget.appWidgetId) },
+                            onClick = { onEditWidget(widget.appWidgetId) },
                             leadingContent = {
                                 WidgetPreview(
                                     name = widget.name,
@@ -69,7 +68,6 @@ fun WidgetsRoute(
                                     showName = false,
                                 )
                             },
-                            headlineContent = { Text(widget.displayName) },
                             supportingContent = {
                                 Text(
                                     pluralStringResource(
@@ -82,7 +80,9 @@ fun WidgetsRoute(
                             trailingContent = {
                                 Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
                             },
-                        )
+                        ) {
+                            Text(widget.displayName)
+                        }
                         HorizontalDivider()
                     }
                 }

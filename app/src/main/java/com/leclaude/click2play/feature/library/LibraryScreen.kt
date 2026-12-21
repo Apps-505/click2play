@@ -286,7 +286,6 @@ private fun ClipRow(
             DateFormat.getDateInstance(DateFormat.SHORT).format(Date(clip.importedAtEpochMs))
         }
     ListItem(
-        headlineContent = { Text(clip.displayName, maxLines = 2) },
         supportingContent = { Text("${DurationFormat.short(clip.durationMs)} · $date") },
         leadingContent = {
             IconButton(onClick = onTogglePreview) {
@@ -332,7 +331,9 @@ private fun ClipRow(
                 }
             }
         },
-    )
+    ) {
+        Text(clip.displayName, maxLines = 2)
+    }
 }
 
 @Composable

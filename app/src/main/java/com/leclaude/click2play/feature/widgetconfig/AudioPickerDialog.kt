@@ -1,6 +1,5 @@
 package com.leclaude.click2play.feature.widgetconfig
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -78,13 +77,14 @@ fun AudioPickerDialog(
                     items(visible, key = { it.id }) { clip ->
                         val count = selection.count { it.id == clip.id }
                         ListItem(
-                            modifier = Modifier.clickable { selection += clip },
-                            headlineContent = { Text(clip.displayName, maxLines = 1) },
+                            onClick = { selection += clip },
                             supportingContent = { Text(DurationFormat.short(clip.durationMs)) },
                             trailingContent = {
                                 if (count > 0) Badge { Text("×$count") } else Icon(Icons.Default.Add, null)
                             },
-                        )
+                        ) {
+                            Text(clip.displayName, maxLines = 1)
+                        }
                     }
                 }
             }

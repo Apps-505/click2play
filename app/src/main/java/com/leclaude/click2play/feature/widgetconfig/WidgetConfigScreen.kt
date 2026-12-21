@@ -236,7 +236,6 @@ fun WidgetConfigScreen(
                     Surface(tonalElevation = if (isDragging) 6.dp else 0.dp) {
                         ListItem(
                             leadingContent = { Text("${index + 1}.", style = MaterialTheme.typography.labelLarge) },
-                            headlineContent = { Text(entry.clip.displayName, maxLines = 1) },
                             supportingContent = { Text(DurationFormat.short(entry.clip.durationMs)) },
                             trailingContent = {
                                 Row {
@@ -248,7 +247,9 @@ fun WidgetConfigScreen(
                                     }
                                 }
                             },
-                        )
+                        ) {
+                            Text(entry.clip.displayName, maxLines = 1)
+                        }
                     }
                 }
             }
