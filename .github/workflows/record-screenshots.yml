@@ -1,0 +1,23 @@
+name: Record screenshots (temporaire)
+on:
+  push:
+    branches: [chore/deprecations]
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew recordRoborazziDebug
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app/src/test/screenshots
+          git diff --cached --quiet || git commit -m "Record screenshots after ListItem migration"
+          git push
