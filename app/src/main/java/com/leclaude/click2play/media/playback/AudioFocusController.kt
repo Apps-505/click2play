@@ -4,9 +4,6 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Gère le focus audio des widgets.
@@ -18,11 +15,9 @@ import javax.inject.Singleton
  * s'arrête. La musique des autres applications reste donc en pause jusqu'à la fin de la
  * liste, l'appui sur Arrêter, ou jusqu'à ce qu'une autre application reprenne le focus.
  */
-@Singleton
 class AudioFocusController
-    @Inject
     constructor(
-        @ApplicationContext context: Context,
+        context: Context,
     ) {
         /** Réactions du lecteur aux changements de focus. */
         interface Listener {

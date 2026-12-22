@@ -5,20 +5,14 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.leclaude.click2play.domain.repository.WidgetRefresher
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Inject
-import javax.inject.Singleton
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
 
 /** Implémentation Glance de [WidgetRefresher]. */
-@Singleton
 class GlanceWidgetRefresher
-    @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        private val context: Context,
     ) : WidgetRefresher {
         override suspend fun refresh(appWidgetId: Int) {
             val glanceId =
@@ -35,9 +29,8 @@ class GlanceWidgetRefresher
                 .toList()
     }
 
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class WidgetModule {
-    @Binds
-    abstract fun bindWidgetRefresher(impl: GlanceWidgetRefresher): WidgetRefresher
-}
+/** Lie [WidgetRefresher] à son implémentation Glance. */
+val widgetModule =
+    module {
+        singleOf(::GlanceWidgetRefresher) { bind<WidgetRefresher>() }
+    }

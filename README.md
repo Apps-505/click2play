@@ -51,7 +51,8 @@ Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md).
 
 ```
 app/src/main/java/com/leclaude/click2play/
-├── core/          Utilitaires transverses (DI des coroutines, formatage, couleurs)
+├── di/            Liste des modules Koin chargés au démarrage
+├── core/          Utilitaires transverses (injection des coroutines, formatage, couleurs)
 ├── domain/        Modèles, interfaces de dépôts, règles métier pures
 ├── data/          Room (entités, DAO), stockage de fichiers, implémentations des dépôts
 ├── media/         Décodage PCM, forme d'onde, découpage, service de lecture, aperçu
@@ -66,11 +67,11 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 | Type | Emplacement | Couvre |
 |---|---|---|
-| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModel Bibliothèque |
+| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModel Bibliothèque, câblage de l'injection de dépendances (Koin) |
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, formes du widget |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
 
-La couverture est mesurée par Kover (le code généré par Hilt et Room est exclu).
+La couverture est mesurée par Kover (le code généré par Room est exclu).
 
 ## Conventions
 

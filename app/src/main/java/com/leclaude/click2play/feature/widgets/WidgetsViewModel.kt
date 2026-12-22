@@ -6,23 +6,19 @@ import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSummary
 import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
-import javax.inject.Inject
 
 /** État de l'écran Widgets. `null` pendant le chargement. */
 data class WidgetsUiState(
     val widgets: List<WidgetSummary>? = null,
 )
 
-@HiltViewModel
 class WidgetsViewModel
-    @Inject
     constructor(
         private val repository: WidgetRepository,
         private val refresher: WidgetRefresher,

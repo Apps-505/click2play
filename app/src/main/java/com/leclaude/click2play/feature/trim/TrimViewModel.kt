@@ -8,7 +8,6 @@ import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.media.preview.PreviewPlayer
 import com.leclaude.click2play.media.waveform.WaveformExtractor
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -21,7 +20,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * État de l'écran de découpage.
@@ -66,9 +64,7 @@ sealed interface TrimEvent {
     data object SaveFailed : TrimEvent
 }
 
-@HiltViewModel
 class TrimViewModel
-    @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
         private val repository: AudioLibraryRepository,

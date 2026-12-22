@@ -20,13 +20,12 @@ import com.leclaude.click2play.R
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRepository
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.koin.android.ext.android.inject
 
 /**
  * Service de premier plan qui lit la playlist d'un widget.
@@ -39,15 +38,14 @@ import javax.inject.Inject
  * En pause, la position est gardée dans [PlaybackMemory], la notification reste
  * (avec Reprendre et Arrêter) et le service s'arrête.
  */
-@AndroidEntryPoint
 class PlaybackService : Service() {
-    @Inject lateinit var widgetRepository: WidgetRepository
+    private val widgetRepository: WidgetRepository by inject()
 
-    @Inject lateinit var libraryRepository: AudioLibraryRepository
+    private val libraryRepository: AudioLibraryRepository by inject()
 
-    @Inject lateinit var memory: PlaybackMemory
+    private val memory: PlaybackMemory by inject()
 
-    @Inject lateinit var focus: AudioFocusController
+    private val focus: AudioFocusController by inject()
 
     private val scope: CoroutineScope = MainScope()
     private val queue = PlaybackQueue<AudioClip>()

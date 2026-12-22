@@ -10,15 +10,11 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Calcule la forme d'onde d'un fichier audio (pics d'amplitude par colonne).
  */
-@Singleton
 class WaveformExtractor
-    @Inject
     constructor(
         private val decoder: PcmDecoder,
         @DefaultDispatcher private val dispatcher: CoroutineDispatcher,

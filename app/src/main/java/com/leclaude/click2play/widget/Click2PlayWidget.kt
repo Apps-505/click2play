@@ -44,13 +44,15 @@ import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetShape
+import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.media.playback.PlaybackService
-import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 /** Données d'affichage d'un widget, prêtes pour Glance. */
 private data class WidgetUiState(
@@ -65,7 +67,9 @@ private data class WidgetUiState(
  * dessous s'il est renseigné et si la place le permet.
  * Les appuis sont transmis à [PlaybackService] (lecture, pause, reprise, relance).
  */
-class Click2PlayWidget : GlanceAppWidget() {
+class Click2PlayWidget :
+    GlanceAppWidget(),
+    KoinComponent {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(
@@ -73,10 +77,7 @@ class Click2PlayWidget : GlanceAppWidget() {
         id: GlanceId,
     ) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val repository =
-            EntryPointAccessors
-                .fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
-                .widgetRepository()
+        val repository: WidgetRepository = get()
 
         val states =
             repository

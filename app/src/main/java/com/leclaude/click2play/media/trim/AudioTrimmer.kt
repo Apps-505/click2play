@@ -21,8 +21,6 @@ import java.io.IOException
 import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -32,9 +30,7 @@ import kotlin.coroutines.CoroutineContext
  * réencodage échoue (conteneur refusé par le téléphone), on se rabat sur une
  * conversion en M4A.
  */
-@Singleton
 class AudioTrimmer
-    @Inject
     constructor(
         private val decoder: PcmDecoder,
         @DefaultDispatcher private val dispatcher: CoroutineDispatcher,

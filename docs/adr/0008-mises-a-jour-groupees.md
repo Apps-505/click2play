@@ -1,6 +1,6 @@
 # 0008. Mettre à jour les dépendances Gradle ensemble
 
-- Statut : Acceptée
+- Statut : Remplacée en partie par [0010](0010-injection-koin.md) (contrainte sur la version de Kotlin)
 - Date : 2026-12-20
 
 ## Contexte
