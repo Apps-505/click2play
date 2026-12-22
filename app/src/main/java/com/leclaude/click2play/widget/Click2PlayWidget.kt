@@ -80,10 +80,9 @@ class Click2PlayWidget :
                             name = it.name,
                             backgroundArgb = it.backgroundColorArgb,
                             shape = it.shape,
-                            icon =
-                                (it.icon as? WidgetIcon.Custom)?.let { icon ->
-                                    BitmapFactory.decodeFile(repository.fileOf(icon).absolutePath)
-                                },
+                            icon = (it.icon as? WidgetIcon.Custom)?.let { icon ->
+                                BitmapFactory.decodeFile(repository.fileOf(icon).absolutePath)
+                            },
                         )
                     }
                 }.flowOn(Dispatchers.IO)
@@ -125,10 +124,9 @@ class Click2PlayWidget :
 
         Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Box(
-                modifier =
-                    shapeModifier
-                        .background(Color(background))
-                        .clickable(clickAction),
+                modifier = shapeModifier
+                    .background(Color(background))
+                    .clickable(clickAction),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
@@ -149,12 +147,11 @@ class Click2PlayWidget :
                         Text(
                             text = label,
                             maxLines = 1,
-                            style =
-                                TextStyle(
-                                    color = ColorProvider(contentColor),
-                                    fontSize = 12.sp,
-                                    textAlign = TextAlign.Center,
-                                ),
+                            style = TextStyle(
+                                color = ColorProvider(contentColor),
+                                fontSize = 12.sp,
+                                textAlign = TextAlign.Center,
+                            ),
                             modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp),
                         )
                     }

@@ -59,12 +59,11 @@ fun WidgetPreview(
     val contentColor = Color(ColorUtils.contentColorFor(backgroundArgb))
     val isCircle = shape == WidgetShape.CIRCLE
     Box(
-        modifier =
-            modifier
-                .size(size)
-                .clip(if (isCircle) CircleShape else RoundedCornerShape(16.dp))
-                .background(Color(backgroundArgb))
-                .padding(if (isCircle) size * 0.17f else 6.dp),
+        modifier = modifier
+            .size(size)
+            .clip(if (isCircle) CircleShape else RoundedCornerShape(16.dp))
+            .background(Color(backgroundArgb))
+            .padding(if (isCircle) size * 0.17f else 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

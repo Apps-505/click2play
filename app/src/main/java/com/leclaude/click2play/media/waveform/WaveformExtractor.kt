@@ -31,18 +31,17 @@ constructor(
             var channels = 1
             decoder.decode(
                 file = file,
-                sink =
-                    object : PcmSink {
-                        override fun onFormat(format: PcmFormat) {
-                            channels = format.channelCount
-                            val totalFrames = durationMs * format.sampleRate / PcmMath.MS_PER_SECOND
-                            accumulator = PeakAccumulator(bucketCount, totalFrames)
-                        }
+                sink = object : PcmSink {
+                    override fun onFormat(format: PcmFormat) {
+                        channels = format.channelCount
+                        val totalFrames = durationMs * format.sampleRate / PcmMath.MS_PER_SECOND
+                        accumulator = PeakAccumulator(bucketCount, totalFrames)
+                    }
 
-                        override fun onPcm(data: ByteArray, length: Int) {
-                            accumulator?.add(data, length, channels)
-                        }
-                    },
+                    override fun onPcm(data: ByteArray, length: Int) {
+                        accumulator?.add(data, length, channels)
+                    }
+                },
                 isActive = { context.isActive },
             )
             accumulator?.result() ?: FloatArray(bucketCount)

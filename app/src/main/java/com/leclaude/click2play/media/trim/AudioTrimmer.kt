@@ -220,17 +220,16 @@ constructor(
             file = source,
             startUs = range.first,
             endUs = range.last,
-            sink =
-                object : PcmSink {
-                    override fun onFormat(format: PcmFormat) {
-                        decoded = format
-                    }
+            sink = object : PcmSink {
+                override fun onFormat(format: PcmFormat) {
+                    decoded = format
+                }
 
-                    override fun onPcm(data: ByteArray, length: Int) {
-                        out.write(data, 0, length)
-                        dataSize += length
-                    }
-                },
+                override fun onPcm(data: ByteArray, length: Int) {
+                    out.write(data, 0, length)
+                    dataSize += length
+                }
+            },
             isActive = { context.isActive },
         )
         return (decoded ?: throw IOException("No audio decoded")) to dataSize
