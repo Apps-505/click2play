@@ -17,6 +17,8 @@ jobs:
   build:
     name: Build, tests et analyse
     runs-on: ubuntu-latest
+    env:
+      DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,6 +36,22 @@ jobs:
 
       - name: Style et analyse statique (ktlint, detekt)
         run: ./gradlew ktlintCheck detekt
+
+      # Clé de test fixe (Secrets GitHub) : l'APK s'installe par-dessus la version précédente.
+      # Obligatoire sur main et pour une release ; absente des PR Dependabot, qui utilisent une clé jetable.
+      - name: Clé de signature de test
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
+            echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          elif [ "${{ github.event_name }}" = pull_request ]; then
+            echo "::notice::Secret DEBUG_KEYSTORE_BASE64 absent : APK signé avec une clé jetable, non installable par-dessus"
+          else
+            echo "::error::Secret DEBUG_KEYSTORE_BASE64 absent : l'APK ne pourrait pas s'installer par-dessus la version précédente"
+            exit 1
+          fi
 
       - name: Build debug
         run: ./gradlew assembleDebug -PappVersionCode="$VERSION_CODE"

@@ -1,6 +1,6 @@
 # 0006. Clé de signature de test fixe et versionnée
 
-- Statut : Acceptée
+- Statut : Remplacée par [0009](0009-cle-de-test-dans-les-secrets.md)
 - Date : 2026-12-20
 
 ## Contexte
