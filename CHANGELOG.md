@@ -12,8 +12,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 ### Modifié
 - Code reformaté au style ktlint Android Studio, commun aux projets Apps-505. Aucun changement de comportement.
 - Injection de dépendances : Koin 4.2 remplace Hilt, comme dans papayo-reloaded (ADR 0010). Aucun changement visible dans l'appli ; le câblage est vérifié par un test.
-- Mise à jour groupée de la chaîne d'outils : Gradle 9.9, Android Gradle Plugin 9.5 (Kotlin intégré), Kotlin 2.4, KSP 2.3, compilation et cible Android 17 (API 37).
-- Mise à jour des bibliothèques : Compose (BOM 2026.12), Hilt 2.61, Room 2.8, Glance 1.2, Navigation 2.10, coroutines 1.11, Robolectric 4.18, Roborazzi 1.82, Kover 0.9.11, ktlint-gradle 15.
+- Mise à jour groupée de la chaîne d'outils : Gradle 9.9, Android Gradle Plugin 9.5 (Kotlin intégré), Kotlin 2.5 (aligné sur papayo-reloaded, possible depuis le retrait de Hilt), KSP 2.3, compilation et cible Android 17 (API 37).
+- Mise à jour des bibliothèques : Compose (BOM 2026.12), Room 2.8, Glance 1.2, Navigation 2.10, coroutines 1.11, Robolectric 4.18, Roborazzi 1.82, Kover 0.9.11, ktlint-gradle 15.
 - Dependabot regroupe désormais toutes les dépendances Gradle dans une seule pull request (et les actions GitHub dans une autre).
 - Corrections demandées par les nouvelles vérifications du lint (ressources lues via `LocalResources`, `toUri`).
 - Version du moteur ktlint (1.8.0) fixée dans le catalogue de versions, comme dans papayo-reloaded.
