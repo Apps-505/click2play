@@ -28,20 +28,31 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           DEPENDANCES: ${{ steps.meta.outputs.updated-dependencies-json }}
+          CORPS: ${{ github.event.pull_request.body }}
         run: |
+          # PR groupées : fetch-metadata laisse les versions vides. Elles sont alors lues dans la
+          # description de la PR, où Dependabot écrit « Updates `nom` from X to Y ».
+          VERSIONS=$(grep -oE 'Updates `[^`]+` from [^ ]+ to [^ ]+' <<< "$CORPS" \
+            | sed -E 's/^Updates `([^`]+)` from ([^ ]+) to ([^ ]+)$/\1\t\2\t\3/' \
+            | jq -R -s 'split("\n") | map(select(length > 0) | split("\t") | {(.[0]): {avant: .[1], apres: .[2]}}) | add // {}')
           # Majeure : le premier nombre change ; en 0.x, le deuxième aussi (0.5 → 0.6 peut casser l'existant).
           # Une version illisible (sans numéro, commit…) est traitée comme une majeure.
-          MAJEURES=$(jq -r '
+          MAJEURES=$(jq -r --argjson versions "$VERSIONS" '
             def nombres: (. // "") | ltrimstr("v") | split(".");
+            def ou_description($v): if (. // "") == "" then $v else . end;
             .[]
-            | (.prevVersion | nombres) as $avant
-            | (.newVersion | nombres) as $apres
+            | .dependencyName as $nom
+            | (.prevVersion | ou_description($versions[$nom].avant // "")) as $prev
+            | (.newVersion | ou_description($versions[$nom].apres // "")) as $new
+            | ($prev | nombres) as $avant
+            | ($new | nombres) as $apres
             | select(
-                (($avant[0] // "") | test("^[0-9]+$") | not)
+                .updateType == "version-update:semver-major"
+                or (($avant[0] // "") | test("^[0-9]+$") | not)
                 or $avant[0] != $apres[0]
                 or ($avant[0] == "0" and $avant[1] != $apres[1])
               )
-            | "\(.dependencyName) : \(.prevVersion) → \(.newVersion)"
+            | "\(.dependencyName) : \($prev) → \($new)"
           ' <<< "$DEPENDANCES")
           if [ "$(jq length <<< "$DEPENDANCES")" -eq 0 ]; then
             MAJEURES="liste des dépendances illisible"
