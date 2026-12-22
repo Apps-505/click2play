@@ -112,13 +112,12 @@ class ScreenshotTest {
     @Test
     fun trim() = capture {
         TrimScreen(
-            state =
-                TrimUiState(
-                    clip = clips[0],
-                    peaks = FloatArray(200) { i -> abs(sin(i / 9f)) * (0.3f + 0.7f * (i % 23) / 23f) },
-                    startMs = 600,
-                    endMs = 3_100,
-                ),
+            state = TrimUiState(
+                clip = clips[0],
+                peaks = FloatArray(200) { i -> abs(sin(i / 9f)) * (0.3f + 0.7f * (i % 23) / 23f) },
+                startMs = 600,
+                endMs = 3_100,
+            ),
             snackbarHostState = SnackbarHostState(),
             onBack = {},
             onHandleMove = { _, _ -> },
@@ -131,20 +130,18 @@ class ScreenshotTest {
     @Test
     fun widgetConfig() = capture {
         WidgetConfigScreen(
-            state =
-                WidgetConfigUiState(
-                    isLoading = false,
-                    isNew = false,
-                    name = "Jingles",
-                    icon = WidgetIcon.AppIcon,
-                    shape = WidgetShape.CIRCLE,
-                    playlist =
-                        listOf(
-                            PlaylistEntry(1, clips[1]),
-                            PlaylistEntry(2, clips[0]),
-                            PlaylistEntry(3, clips[1]),
-                        ),
+            state = WidgetConfigUiState(
+                isLoading = false,
+                isNew = false,
+                name = "Jingles",
+                icon = WidgetIcon.AppIcon,
+                shape = WidgetShape.CIRCLE,
+                playlist = listOf(
+                    PlaylistEntry(1, clips[1]),
+                    PlaylistEntry(2, clips[0]),
+                    PlaylistEntry(3, clips[1]),
                 ),
+            ),
             library = clips,
             snackbarHostState = SnackbarHostState(),
             iconFile = { null },
