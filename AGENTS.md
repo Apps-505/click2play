@@ -2,11 +2,12 @@
 
 ## Règles communes : à lire en premier
 
-Avant tout travail, lire les règles communes des projets Apps-505, en particulier la section 1 (« Façon de travailler avec les agents ») : [`RULES.md`](https://github.com/Apps-505/standards/blob/main/RULES.md) ([texte brut](https://raw.githubusercontent.com/Apps-505/standards/main/RULES.md)).
+Avant tout travail, lire en entier les règles communes des projets Apps-505 : [`RULES.md`](https://github.com/Apps-505/standards/blob/main/RULES.md) ([texte brut](https://raw.githubusercontent.com/Apps-505/standards/main/RULES.md)).
 
 - Ce fichier ne contient que ce qui est propre au projet.
 - Si une règle d'ici contredit une règle commune, le signaler et demander au propriétaire laquelle suivre.
-- Si `RULES.md` est inaccessible, le dire au propriétaire au lieu de deviner son contenu.
+- Dans Claude Code, le hook de démarrage `.claude/hooks/regles-communes.sh` charge `RULES.md` dans le contexte à chaque session, et avertit s'il est inaccessible.
+- **Si `RULES.md` est inaccessible**, commencer la réponse par un avertissement au propriétaire (« ⚠️ Règles communes inaccessibles : … ») et ne pas deviner son contenu.
 
 ## Propre à click2play
 
