@@ -1,4 +1,5 @@
 # Propose chaque semaine les mises à jour des bibliothèques et des actions GitHub.
+# Une PR sans version majeure est fusionnée automatiquement quand la CI est verte (dependabot-automerge.yml).
 #
 # Toutes les dépendances Gradle sont regroupées dans UNE seule pull request :
 # Kotlin, KSP, AGP, Gradle et les bibliothèques dépendent les unes des autres,
@@ -10,6 +11,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    commit-message:
+      prefix: build
+      include: scope
     groups:
       gradle-dependencies:
         patterns: ["*"]
@@ -19,6 +23,9 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
+      include: scope
     groups:
       github-actions:
         patterns: ["*"]

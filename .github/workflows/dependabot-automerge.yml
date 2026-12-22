@@ -1,0 +1,57 @@
+name: Dependabot auto-merge
+
+# Active la fusion automatique (squash) d'une PR de Dependabot qui ne contient que des versions mineures
+# ou des correctifs. GitHub la fusionne dès que les checks exigés par le ruleset de main sont verts.
+# Une PR qui contient au moins une version majeure attend le propriétaire (RULES.md du repo standards, § 9).
+#
+# Prérequis (réglages du repo) : « Allow auto-merge » coché et ruleset de main avec checks exigés ;
+# sans ruleset, la PR serait fusionnée tout de suite, sans attendre la CI.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dépendances mises à jour
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+
+      - name: Fusion automatique si aucune version majeure
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          DEPENDANCES: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          # Majeure : le premier nombre change ; en 0.x, le deuxième aussi (0.5 → 0.6 peut casser l'existant).
+          # Une version illisible (sans numéro, commit…) est traitée comme une majeure.
+          MAJEURES=$(jq -r '
+            def nombres: (. // "") | ltrimstr("v") | split(".");
+            .[]
+            | (.prevVersion | nombres) as $avant
+            | (.newVersion | nombres) as $apres
+            | select(
+                (($avant[0] // "") | test("^[0-9]+$") | not)
+                or $avant[0] != $apres[0]
+                or ($avant[0] == "0" and $avant[1] != $apres[1])
+              )
+            | "\(.dependencyName) : \(.prevVersion) → \(.newVersion)"
+          ' <<< "$DEPENDANCES")
+          if [ "$(jq length <<< "$DEPENDANCES")" -eq 0 ]; then
+            MAJEURES="liste des dépendances illisible"
+          fi
+          if [ -z "$MAJEURES" ]; then
+            gh pr merge --auto --squash "$PR_URL"
+            echo "Mineures et correctifs uniquement : fusion automatique activée." >> "$GITHUB_STEP_SUMMARY"
+          else
+            # Une mise à jour de la PR par Dependabot peut y avoir ajouté une majeure.
+            gh pr merge --disable-auto "$PR_URL" || true
+            { echo "Version majeure : PR laissée au propriétaire."; echo; echo "$MAJEURES"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Version majeure::PR laissée au propriétaire"
+          fi
