@@ -16,64 +16,64 @@ import android.media.AudioManager
  * liste, l'appui sur Arrêter, ou jusqu'à ce qu'une autre application reprenne le focus.
  */
 class AudioFocusController
-    constructor(
-        context: Context,
-    ) {
-        /** Réactions du lecteur aux changements de focus. */
-        interface Listener {
-            /** Perte définitive (une autre application joue). */
-            fun onFocusLost()
+constructor(context: Context) {
+    /** Réactions du lecteur aux changements de focus. */
+    interface Listener {
+        /** Perte définitive (une autre application joue). */
+        fun onFocusLost()
 
-            /** Perte passagère (ex. appel, message vocal). */
-            fun onFocusPaused()
+        /** Perte passagère (ex. appel, message vocal). */
+        fun onFocusPaused()
 
-            /** Retour du focus après une perte passagère. */
-            fun onFocusResumed()
-        }
-
-        private val audioManager = context.getSystemService(AudioManager::class.java)
-
-        /** Lecteur à prévenir ; `null` quand aucun service n'est actif (ex. pendant une pause). */
-        var listener: Listener? = null
-
-        val attributes: AudioAttributes =
-            AudioAttributes
-                .Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build()
-
-        private val request =
-            AudioFocusRequest
-                .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
-                .setAudioAttributes(attributes)
-                .setWillPauseWhenDucked(false)
-                .setOnAudioFocusChangeListener { change ->
-                    when (change) {
-                        AudioManager.AUDIOFOCUS_LOSS -> {
-                            held = false
-                            listener?.onFocusLost()
-                        }
-                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> listener?.onFocusPaused()
-                        AudioManager.AUDIOFOCUS_GAIN -> listener?.onFocusResumed()
-                    }
-                }.build()
-
-        /** Vrai tant que Click2Play détient le focus (en lecture ou en pause). */
-        var held = false
-            private set
-
-        /** @return `true` si la lecture peut commencer. */
-        fun request(): Boolean {
-            if (held) return true
-            held = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-            return held
-        }
-
-        /** Rend le focus : les applications mises en pause reprennent. */
-        fun abandon() {
-            if (!held) return
-            audioManager.abandonAudioFocusRequest(request)
-            held = false
-        }
+        /** Retour du focus après une perte passagère. */
+        fun onFocusResumed()
     }
+
+    private val audioManager = context.getSystemService(AudioManager::class.java)
+
+    /** Lecteur à prévenir ; `null` quand aucun service n'est actif (ex. pendant une pause). */
+    var listener: Listener? = null
+
+    val attributes: AudioAttributes =
+        AudioAttributes
+            .Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+
+    private val request =
+        AudioFocusRequest
+            .Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(attributes)
+            .setWillPauseWhenDucked(false)
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS -> {
+                        held = false
+                        listener?.onFocusLost()
+                    }
+
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> listener?.onFocusPaused()
+
+                    AudioManager.AUDIOFOCUS_GAIN -> listener?.onFocusResumed()
+                }
+            }.build()
+
+    /** Vrai tant que Click2Play détient le focus (en lecture ou en pause). */
+    var held = false
+        private set
+
+    /** @return `true` si la lecture peut commencer. */
+    fun request(): Boolean {
+        if (held) return true
+        held = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return held
+    }
+
+    /** Rend le focus : les applications mises en pause reprennent. */
+    fun abandon() {
+        if (!held) return
+        audioManager.abandonAudioFocusRequest(request)
+        held = false
+    }
+}

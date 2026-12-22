@@ -5,13 +5,12 @@ import org.junit.Test
 
 class PeakAccumulatorTest {
     /** PCM 16 bits petit-boutiste à partir d'échantillons. */
-    private fun pcm(vararg samples: Int): ByteArray =
-        ByteArray(samples.size * 2).also { out ->
-            samples.forEachIndexed { i, s ->
-                out[i * 2] = (s and 0xFF).toByte()
-                out[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
-            }
+    private fun pcm(vararg samples: Int): ByteArray = ByteArray(samples.size * 2).also { out ->
+        samples.forEachIndexed { i, s ->
+            out[i * 2] = (s and 0xFF).toByte()
+            out[i * 2 + 1] = ((s shr 8) and 0xFF).toByte()
         }
+    }
 
     @Test
     fun `keeps the peak of each bucket`() {

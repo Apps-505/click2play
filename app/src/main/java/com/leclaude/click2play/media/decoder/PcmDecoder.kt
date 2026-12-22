@@ -10,10 +10,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /** Format du PCM produit : toujours 16 bits signé, entrelacé, petit-boutiste. */
-data class PcmFormat(
-    val sampleRate: Int,
-    val channelCount: Int,
-) {
+data class PcmFormat(val sampleRate: Int, val channelCount: Int) {
     val bytesPerFrame: Int get() = channelCount * PcmMath.BYTES_PER_PCM16_SAMPLE
 }
 
@@ -26,10 +23,7 @@ interface PcmSink {
      * @param data PCM 16 bits entrelacé ; seuls les [length] premiers octets sont valides.
      *  Le tableau est réutilisé : le copier s'il doit être conservé.
      */
-    fun onPcm(
-        data: ByteArray,
-        length: Int,
-    )
+    fun onPcm(data: ByteArray, length: Int)
 }
 
 /**
@@ -130,6 +124,7 @@ class PcmDecoder {
             val outIndex = codec.dequeueOutputBuffer(info, TIMEOUT_US)
             when {
                 outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> updateFormat(codec.outputFormat)
+
                 outIndex >= 0 -> {
                     if (info.size > 0) emit(codec.getOutputBuffer(outIndex))
                     codec.releaseOutputBuffer(outIndex, false)
@@ -173,11 +168,7 @@ class PcmDecoder {
         }
 
         /** Copie les trames [keep] vers [scratch] en PCM 16 bits petit-boutiste. */
-        private fun copyFrames(
-            buffer: ByteBuffer,
-            keep: IntRange,
-            channels: Int,
-        ) {
+        private fun copyFrames(buffer: ByteBuffer, keep: IntRange, channels: Int) {
             if (isFloat) {
                 val floats = buffer.asFloatBuffer()
                 var o = 0

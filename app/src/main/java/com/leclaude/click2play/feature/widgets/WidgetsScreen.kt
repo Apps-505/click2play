@@ -44,6 +44,7 @@ fun WidgetsRoute(
     Box(Modifier.fillMaxSize().padding(contentPadding)) {
         when {
             widgets == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+
             widgets.isEmpty() ->
                 Text(
                     text = stringResource(R.string.widgets_empty),

@@ -13,11 +13,7 @@ object WavHeader {
     const val SIZE = 44
     private const val BITS_PER_SAMPLE = 16
 
-    fun build(
-        sampleRate: Int,
-        channelCount: Int,
-        dataSizeBytes: Long,
-    ): ByteArray {
+    fun build(sampleRate: Int, channelCount: Int, dataSizeBytes: Long): ByteArray {
         val byteRate = sampleRate * channelCount * BITS_PER_SAMPLE / 8
         val blockAlign = channelCount * BITS_PER_SAMPLE / 8
         val dataSize = dataSizeBytes.coerceIn(0, UInt.MAX_VALUE.toLong() - 36).toInt()

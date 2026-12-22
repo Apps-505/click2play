@@ -66,10 +66,7 @@ abstract class WidgetDao {
 
     /** Remplace atomiquement la configuration et la playlist d'un widget. */
     @Transaction
-    open suspend fun replace(
-        widget: WidgetEntity,
-        clipIds: List<Long>,
-    ) {
+    open suspend fun replace(widget: WidgetEntity, clipIds: List<Long>) {
         upsert(widget)
         deleteItems(widget.appWidgetId)
         insertItems(

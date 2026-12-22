@@ -37,61 +37,56 @@ class LibraryViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
     @Test
-    fun `lists clips newest first by default`() =
-        runTest {
-            collectState()
-            val state = viewModel.uiState.first { !it.isLoading }
-            assertThat(state.clips.map { it.displayName }).containsExactly("Applause", "Buzzer").inOrder()
-            assertThat(state.isLibraryEmpty).isFalse()
-        }
+    fun `lists clips newest first by default`() = runTest {
+        collectState()
+        val state = viewModel.uiState.first { !it.isLoading }
+        assertThat(state.clips.map { it.displayName }).containsExactly("Applause", "Buzzer").inOrder()
+        assertThat(state.isLibraryEmpty).isFalse()
+    }
 
     @Test
-    fun `selecting the same sort twice reverses the order`() =
-        runTest {
-            collectState()
-            viewModel.onSortSelected(SortField.NAME)
-            assertThat(
-                viewModel.uiState.value.clips
-                    .map { it.displayName },
-            ).containsExactly("Applause", "Buzzer").inOrder()
+    fun `selecting the same sort twice reverses the order`() = runTest {
+        collectState()
+        viewModel.onSortSelected(SortField.NAME)
+        assertThat(
+            viewModel.uiState.value.clips
+                .map { it.displayName },
+        ).containsExactly("Applause", "Buzzer").inOrder()
 
-            viewModel.onSortSelected(SortField.NAME)
-            assertThat(
-                viewModel.uiState.value.clips
-                    .map { it.displayName },
-            ).containsExactly("Buzzer", "Applause").inOrder()
-        }
-
-    @Test
-    fun `search filters the list`() =
-        runTest {
-            collectState()
-            viewModel.onSearchChange("buz")
-            assertThat(
-                viewModel.uiState.value.clips
-                    .map { it.id },
-            ).containsExactly(1L)
-        }
+        viewModel.onSortSelected(SortField.NAME)
+        assertThat(
+            viewModel.uiState.value.clips
+                .map { it.displayName },
+        ).containsExactly("Buzzer", "Applause").inOrder()
+    }
 
     @Test
-    fun `deleting a clip used by a widget is refused with the widget names`() =
-        runTest {
-            repository.usages = mapOf(1L to listOf("Jingles"))
-            viewModel.messageFlow.test {
-                viewModel.onDelete(repository.clips.value.first { it.id == 1L })
-                assertThat(awaitItem()).isEqualTo(LibraryMessage.DeleteBlocked("Buzzer", listOf("Jingles")))
-            }
-            assertThat(repository.clips.value.map { it.id }).contains(1L)
-        }
+    fun `search filters the list`() = runTest {
+        collectState()
+        viewModel.onSearchChange("buz")
+        assertThat(
+            viewModel.uiState.value.clips
+                .map { it.id },
+        ).containsExactly(1L)
+    }
 
     @Test
-    fun `deleting an unused clip removes it`() =
-        runTest {
-            collectState()
-            viewModel.onDelete(repository.clips.value.first { it.id == 2L })
-            assertThat(
-                viewModel.uiState.value.clips
-                    .map { it.id },
-            ).containsExactly(1L)
+    fun `deleting a clip used by a widget is refused with the widget names`() = runTest {
+        repository.usages = mapOf(1L to listOf("Jingles"))
+        viewModel.messageFlow.test {
+            viewModel.onDelete(repository.clips.value.first { it.id == 1L })
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.DeleteBlocked("Buzzer", listOf("Jingles")))
         }
+        assertThat(repository.clips.value.map { it.id }).contains(1L)
+    }
+
+    @Test
+    fun `deleting an unused clip removes it`() = runTest {
+        collectState()
+        viewModel.onDelete(repository.clips.value.first { it.id == 2L })
+        assertThat(
+            viewModel.uiState.value.clips
+                .map { it.id },
+        ).containsExactly(1L)
+    }
 }

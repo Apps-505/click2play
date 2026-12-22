@@ -55,12 +55,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
 /** Données d'affichage d'un widget, prêtes pour Glance. */
-private data class WidgetUiState(
-    val name: String,
-    val backgroundArgb: Int,
-    val shape: WidgetShape,
-    val icon: Bitmap?,
-)
+private data class WidgetUiState(val name: String, val backgroundArgb: Int, val shape: WidgetShape, val icon: Bitmap?)
 
 /**
  * Widget Click2Play : une icône sur un fond coloré (carré arrondi ou rond), avec le nom
@@ -72,10 +67,7 @@ class Click2PlayWidget :
     KoinComponent {
     override val sizeMode: SizeMode = SizeMode.Exact
 
-    override suspend fun provideGlance(
-        context: Context,
-        id: GlanceId,
-    ) {
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val repository: WidgetRepository = get()
 
@@ -104,11 +96,7 @@ class Click2PlayWidget :
     }
 
     @Composable
-    private fun WidgetContent(
-        context: Context,
-        appWidgetId: Int,
-        state: WidgetUiState?,
-    ) {
+    private fun WidgetContent(context: Context, appWidgetId: Int, state: WidgetUiState?) {
         val background = state?.backgroundArgb ?: ColorUtils.DEFAULT_BACKGROUND
         val contentColor = Color(ColorUtils.contentColorFor(background))
         val clickAction =
@@ -175,10 +163,7 @@ class Click2PlayWidget :
         }
     }
 
-    private fun configureIntent(
-        context: Context,
-        appWidgetId: Int,
-    ) = Intent(context, WidgetConfigActivity::class.java)
+    private fun configureIntent(context: Context, appWidgetId: Int) = Intent(context, WidgetConfigActivity::class.java)
         .setData("click2play://configure/$appWidgetId".toUri())
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

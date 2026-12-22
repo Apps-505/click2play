@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- Code reformaté au style ktlint Android Studio, commun aux projets Apps-505. Aucun changement de comportement.
 - Injection de dépendances : Koin 4.2 remplace Hilt, comme dans papayo-reloaded (ADR 0010). Aucun changement visible dans l'appli ; le câblage est vérifié par un test.
 - Mise à jour groupée de la chaîne d'outils : Gradle 9.9, Android Gradle Plugin 9.5 (Kotlin intégré), Kotlin 2.4, KSP 2.3, compilation et cible Android 17 (API 37).
 - Mise à jour des bibliothèques : Compose (BOM 2026.12), Hilt 2.61, Room 2.8, Glance 1.2, Navigation 2.10, coroutines 1.11, Robolectric 4.18, Roborazzi 1.82, Kover 0.9.11, ktlint-gradle 15.

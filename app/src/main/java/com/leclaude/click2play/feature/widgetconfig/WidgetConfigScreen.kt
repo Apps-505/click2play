@@ -73,11 +73,7 @@ private const val KEY_HEADER = "header"
 private const val KEY_PLAYLIST_TITLE = "playlist_title"
 
 @Composable
-fun WidgetConfigRoute(
-    viewModel: WidgetConfigViewModel,
-    onClose: () -> Unit,
-    onSaved: () -> Unit,
-) {
+fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onSaved: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -97,14 +93,17 @@ fun WidgetConfigRoute(
             val res = resources
             when (event) {
                 WidgetConfigEvent.Saved -> onSaved()
+
                 WidgetConfigEvent.SaveFailed ->
                     snackbarHostState.showSnackbar(
                         res.getString(R.string.config_save_failed),
                     )
+
                 WidgetConfigEvent.IconImportFailed ->
                     snackbarHostState.showSnackbar(
                         res.getString(R.string.config_icon_failed),
                     )
+
                 is WidgetConfigEvent.AudioImported -> {
                     val text =
                         buildString {
@@ -391,11 +390,7 @@ private fun AppearanceSection(
 }
 
 @Composable
-private fun ColorSwatch(
-    argb: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun ColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier =
             Modifier

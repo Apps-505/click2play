@@ -34,13 +34,7 @@ object PcmMath {
      * @param frameCount nombre de trames dans le tampon.
      * @return indices [first, last[ des trames à garder (vide si aucune).
      */
-    fun framesToKeep(
-        bufferPtsUs: Long,
-        frameCount: Int,
-        sampleRate: Int,
-        startUs: Long,
-        endUs: Long,
-    ): IntRange {
+    fun framesToKeep(bufferPtsUs: Long, frameCount: Int, sampleRate: Int, startUs: Long, endUs: Long): IntRange {
         val first =
             ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND)
                 .toLong()
@@ -61,21 +55,14 @@ object PcmMath {
     }
 
     /** Horodatage (µs) de la trame [frameIndex] à la fréquence [sampleRate]. */
-    fun frameToUs(
-        frameIndex: Long,
-        sampleRate: Int,
-    ): Long = (frameIndex * US_PER_SECOND / sampleRate).toLong()
+    fun frameToUs(frameIndex: Long, sampleRate: Int): Long = (frameIndex * US_PER_SECOND / sampleRate).toLong()
 
     /**
      * Écrit [sample] en petit-boutiste dans [out] à partir de [offset].
      *
      * @return l'indice qui suit les deux octets écrits.
      */
-    fun writePcm16Le(
-        sample: Short,
-        out: ByteArray,
-        offset: Int,
-    ): Int {
+    fun writePcm16Le(sample: Short, out: ByteArray, offset: Int): Int {
         val s = sample.toInt()
         out[offset] = (s and BYTE_MASK).toByte()
         out[offset + 1] = ((s shr BITS_PER_BYTE) and BYTE_MASK).toByte()
@@ -83,10 +70,7 @@ object PcmMath {
     }
 
     /** Lit un échantillon 16 bits signé petit-boutiste dans [data] à [offset]. */
-    fun readPcm16Le(
-        data: ByteArray,
-        offset: Int,
-    ): Int {
+    fun readPcm16Le(data: ByteArray, offset: Int): Int {
         val lo = data[offset].toInt() and BYTE_MASK
         val hi = data[offset + 1].toInt()
         return (hi shl BITS_PER_BYTE) or lo

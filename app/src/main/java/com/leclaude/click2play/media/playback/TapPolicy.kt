@@ -25,20 +25,14 @@ enum class TapAction {
  * Le premier appui agit tout de suite : un double appui pendant la lecture coupe
  * le son une fraction de seconde avant de repartir du début.
  */
-class TapPolicy(
-    private val doubleTapWindowMs: Long = DEFAULT_DOUBLE_TAP_WINDOW_MS,
-) {
+class TapPolicy(private val doubleTapWindowMs: Long = DEFAULT_DOUBLE_TAP_WINDOW_MS) {
     private val lastTapAt = mutableMapOf<Int, Long>()
 
     /**
      * @param nowMs horloge monotone (ex. `SystemClock.elapsedRealtime()`).
      * @param isPlayingThisWidget vrai si ce widget est en cours de lecture (ou de chargement).
      */
-    fun onTap(
-        widgetId: Int,
-        nowMs: Long,
-        isPlayingThisWidget: Boolean,
-    ): TapAction {
+    fun onTap(widgetId: Int, nowMs: Long, isPlayingThisWidget: Boolean): TapAction {
         val previous = lastTapAt[widgetId]
         val isDoubleTap = previous != null && nowMs - previous in 0..doubleTapWindowMs
         // Après un double appui, on repart à zéro : un troisième appui rapide est un appui simple.

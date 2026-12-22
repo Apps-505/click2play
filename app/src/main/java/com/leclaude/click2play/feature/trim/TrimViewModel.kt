@@ -41,15 +41,14 @@ data class TrimUiState(
     val canSave: Boolean get() = clip != null && !isSaving && selectionMs >= TrimSelection.MIN_SELECTION_MS
 
     // FloatArray n'implémente pas equals structurel : comparaison par référence suffisante ici.
-    override fun equals(other: Any?): Boolean =
-        other is TrimUiState &&
-            clip == other.clip &&
-            peaks === other.peaks &&
-            waveformFailed == other.waveformFailed &&
-            startMs == other.startMs &&
-            endMs == other.endMs &&
-            playheadMs == other.playheadMs &&
-            isSaving == other.isSaving
+    override fun equals(other: Any?): Boolean = other is TrimUiState &&
+        clip == other.clip &&
+        peaks === other.peaks &&
+        waveformFailed == other.waveformFailed &&
+        startMs == other.startMs &&
+        endMs == other.endMs &&
+        playheadMs == other.playheadMs &&
+        isSaving == other.isSaving
 
     override fun hashCode(): Int =
         listOf(clip, System.identityHashCode(peaks), waveformFailed, startMs, endMs, playheadMs, isSaving).hashCode()
@@ -57,148 +56,138 @@ data class TrimUiState(
 
 /** Événements ponctuels. */
 sealed interface TrimEvent {
-    data class Saved(
-        val newName: String,
-    ) : TrimEvent
+    data class Saved(val newName: String) : TrimEvent
 
     data object SaveFailed : TrimEvent
 }
 
 class TrimViewModel
-    constructor(
-        savedStateHandle: SavedStateHandle,
-        private val repository: AudioLibraryRepository,
-        private val waveformExtractor: WaveformExtractor,
-        private val previewPlayer: PreviewPlayer,
-    ) : ViewModel() {
-        private val clipId: Long = checkNotNull(savedStateHandle[ARG_CLIP_ID])
+constructor(
+    savedStateHandle: SavedStateHandle,
+    private val repository: AudioLibraryRepository,
+    private val waveformExtractor: WaveformExtractor,
+    private val previewPlayer: PreviewPlayer,
+) : ViewModel() {
+    private val clipId: Long = checkNotNull(savedStateHandle[ARG_CLIP_ID])
 
-        private val _state = MutableStateFlow(TrimUiState())
-        val state: StateFlow<TrimUiState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(TrimUiState())
+    val state: StateFlow<TrimUiState> = _state.asStateFlow()
 
-        private val events = Channel<TrimEvent>(Channel.BUFFERED)
-        val eventFlow: Flow<TrimEvent> = events.receiveAsFlow()
+    private val events = Channel<TrimEvent>(Channel.BUFFERED)
+    val eventFlow: Flow<TrimEvent> = events.receiveAsFlow()
 
-        private var playheadJob: Job? = null
+    private var playheadJob: Job? = null
 
-        init {
-            viewModelScope.launch {
-                val clip = repository.getClip(clipId) ?: return@launch
-                _state.update { it.copy(clip = clip, startMs = 0, endMs = clip.durationMs) }
-                loadWaveform(clip)
-            }
+    init {
+        viewModelScope.launch {
+            val clip = repository.getClip(clipId) ?: return@launch
+            _state.update { it.copy(clip = clip, startMs = 0, endMs = clip.durationMs) }
+            loadWaveform(clip)
         }
+    }
 
-        @Suppress("TooGenericExceptionCaught")
-        private suspend fun loadWaveform(clip: AudioClip) {
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun loadWaveform(clip: AudioClip) {
+        try {
+            val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
+            _state.update { it.copy(peaks = peaks) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Frontière : un fichier non décodable affiche un message au lieu de la forme d'onde.
+            Log.w(TAG, "Waveform failed", e)
+            _state.update { it.copy(waveformFailed = true) }
+        }
+    }
+
+    /** Déplace le début de la sélection (bornée par la fin moins la durée minimale). */
+    fun onStartChange(ms: Long) = _state.update { s ->
+        s.copy(startMs = TrimSelection.clampStart(ms, s.endMs))
+    }
+
+    /** Déplace la fin de la sélection (bornée par le début plus la durée minimale). */
+    fun onEndChange(ms: Long) = _state.update { s ->
+        val duration = s.clip?.durationMs ?: return@update s
+        s.copy(endMs = TrimSelection.clampEnd(ms, s.startMs, duration))
+    }
+
+    /** Déplace une poignée à la position [fraction] (0..1) de la durée. */
+    fun onHandleMove(handle: TrimHandle, fraction: Float) {
+        val duration = _state.value.clip?.durationMs ?: return
+        val ms = TrimSelection.fractionToMs(fraction, duration)
+        if (handle == TrimHandle.START) onStartChange(ms) else onEndChange(ms)
+    }
+
+    /** Décale une poignée de [deltaMs] (ajustement fin par les boutons ±0,1 s). */
+    fun onNudge(handle: TrimHandle, deltaMs: Long) {
+        val s = _state.value
+        if (handle == TrimHandle.START) onStartChange(s.startMs + deltaMs) else onEndChange(s.endMs + deltaMs)
+    }
+
+    /** Lance ou arrête l'écoute de la sélection. */
+    fun onTogglePlay() {
+        val s = _state.value
+        val clip = s.clip ?: return
+        if (s.playheadMs != null) {
+            stopPlayback()
+            return
+        }
+        previewPlayer.play(PREVIEW_KEY, repository.fileOf(clip), s.startMs)
+        playheadJob?.cancel()
+        playheadJob =
+            viewModelScope.launch {
+                _state.update { it.copy(playheadMs = it.startMs) }
+                while (isActive) {
+                    delay(PLAYHEAD_TICK_MS)
+                    val current = _state.value
+                    val position = previewPlayer.positionMs
+                    if (previewPlayer.playing.value == null || position >= current.endMs) break
+                    _state.update { it.copy(playheadMs = position.coerceAtLeast(it.startMs)) }
+                }
+                stopPlayback()
+            }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    fun onSave() {
+        val s = _state.value
+        if (!s.canSave) return
+        stopPlayback()
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true) }
             try {
-                val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
-                _state.update { it.copy(peaks = peaks) }
+                val created = repository.createTrimmedCopy(clipId, s.startMs, s.endMs)
+                events.send(TrimEvent.Saved(created.displayName))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // Frontière : un fichier non décodable affiche un message au lieu de la forme d'onde.
-                Log.w(TAG, "Waveform failed", e)
-                _state.update { it.copy(waveformFailed = true) }
+                // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
+                Log.w(TAG, "Trim failed", e)
+                events.send(TrimEvent.SaveFailed)
+            } finally {
+                _state.update { it.copy(isSaving = false) }
             }
-        }
-
-        /** Déplace le début de la sélection (bornée par la fin moins la durée minimale). */
-        fun onStartChange(ms: Long) =
-            _state.update { s ->
-                s.copy(startMs = TrimSelection.clampStart(ms, s.endMs))
-            }
-
-        /** Déplace la fin de la sélection (bornée par le début plus la durée minimale). */
-        fun onEndChange(ms: Long) =
-            _state.update { s ->
-                val duration = s.clip?.durationMs ?: return@update s
-                s.copy(endMs = TrimSelection.clampEnd(ms, s.startMs, duration))
-            }
-
-        /** Déplace une poignée à la position [fraction] (0..1) de la durée. */
-        fun onHandleMove(
-            handle: TrimHandle,
-            fraction: Float,
-        ) {
-            val duration = _state.value.clip?.durationMs ?: return
-            val ms = TrimSelection.fractionToMs(fraction, duration)
-            if (handle == TrimHandle.START) onStartChange(ms) else onEndChange(ms)
-        }
-
-        /** Décale une poignée de [deltaMs] (ajustement fin par les boutons ±0,1 s). */
-        fun onNudge(
-            handle: TrimHandle,
-            deltaMs: Long,
-        ) {
-            val s = _state.value
-            if (handle == TrimHandle.START) onStartChange(s.startMs + deltaMs) else onEndChange(s.endMs + deltaMs)
-        }
-
-        /** Lance ou arrête l'écoute de la sélection. */
-        fun onTogglePlay() {
-            val s = _state.value
-            val clip = s.clip ?: return
-            if (s.playheadMs != null) {
-                stopPlayback()
-                return
-            }
-            previewPlayer.play(PREVIEW_KEY, repository.fileOf(clip), s.startMs)
-            playheadJob?.cancel()
-            playheadJob =
-                viewModelScope.launch {
-                    _state.update { it.copy(playheadMs = it.startMs) }
-                    while (isActive) {
-                        delay(PLAYHEAD_TICK_MS)
-                        val current = _state.value
-                        val position = previewPlayer.positionMs
-                        if (previewPlayer.playing.value == null || position >= current.endMs) break
-                        _state.update { it.copy(playheadMs = position.coerceAtLeast(it.startMs)) }
-                    }
-                    stopPlayback()
-                }
-        }
-
-        @Suppress("TooGenericExceptionCaught")
-        fun onSave() {
-            val s = _state.value
-            if (!s.canSave) return
-            stopPlayback()
-            viewModelScope.launch {
-                _state.update { it.copy(isSaving = true) }
-                try {
-                    val created = repository.createTrimmedCopy(clipId, s.startMs, s.endMs)
-                    events.send(TrimEvent.Saved(created.displayName))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
-                    Log.w(TAG, "Trim failed", e)
-                    events.send(TrimEvent.SaveFailed)
-                } finally {
-                    _state.update { it.copy(isSaving = false) }
-                }
-            }
-        }
-
-        fun stopPlayback() {
-            playheadJob?.cancel()
-            playheadJob = null
-            previewPlayer.stop()
-            _state.update { it.copy(playheadMs = null) }
-        }
-
-        override fun onCleared() {
-            previewPlayer.release()
-        }
-
-        companion object {
-            const val ARG_CLIP_ID = "clipId"
-
-            /** Pas des boutons d'ajustement fin. */
-            const val NUDGE_STEP_MS = 100L
-            private const val TAG = "TrimViewModel"
-            private const val PREVIEW_KEY = "trim"
-            private const val PLAYHEAD_TICK_MS = 40L
         }
     }
+
+    fun stopPlayback() {
+        playheadJob?.cancel()
+        playheadJob = null
+        previewPlayer.stop()
+        _state.update { it.copy(playheadMs = null) }
+    }
+
+    override fun onCleared() {
+        previewPlayer.release()
+    }
+
+    companion object {
+        const val ARG_CLIP_ID = "clipId"
+
+        /** Pas des boutons d'ajustement fin. */
+        const val NUDGE_STEP_MS = 100L
+        private const val TAG = "TrimViewModel"
+        private const val PREVIEW_KEY = "trim"
+        private const val PLAYHEAD_TICK_MS = 40L
+    }
+}

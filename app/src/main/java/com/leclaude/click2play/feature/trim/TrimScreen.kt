@@ -49,11 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * enregistre l'extrait comme nouveau fichier de la bibliothèque.
  */
 @Composable
-fun TrimRoute(
-    onBack: () -> Unit,
-    onSaved: (newName: String) -> Unit,
-    viewModel: TrimViewModel = koinViewModel(),
-) {
+fun TrimRoute(onBack: () -> Unit, onSaved: (newName: String) -> Unit, viewModel: TrimViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -124,7 +120,9 @@ fun TrimScreen(
                             onHandleMove = onHandleMove,
                             contentDescription = stringResource(R.string.trim_waveform_description),
                         )
+
                     state.waveformFailed -> Text(stringResource(R.string.trim_waveform_failed))
+
                     else -> CircularProgressIndicator()
                 }
             }
@@ -165,12 +163,7 @@ fun TrimScreen(
 
 /** Temps affiché avec deux boutons −0,1 s / +0,1 s pour l'ajuster finement. */
 @Composable
-private fun AdjustableTime(
-    label: String,
-    ms: Long,
-    enabled: Boolean,
-    onNudge: (Long) -> Unit,
-) {
+private fun AdjustableTime(label: String, ms: Long, enabled: Boolean, onNudge: (Long) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         LabeledTime(label, ms)
         Row {
@@ -185,10 +178,7 @@ private fun AdjustableTime(
 }
 
 @Composable
-private fun LabeledTime(
-    label: String,
-    ms: Long,
-) {
+private fun LabeledTime(label: String, ms: Long) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(DurationFormat.precise(ms), style = MaterialTheme.typography.titleMedium)

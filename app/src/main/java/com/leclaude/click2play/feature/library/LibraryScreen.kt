@@ -161,8 +161,11 @@ fun LibraryScreen(
             SearchAndSortBar(state, onSearchChange, onSortSelected)
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+
                 state.isLibraryEmpty -> EmptyMessage(stringResource(R.string.library_empty))
+
                 state.clips.isEmpty() -> EmptyMessage(stringResource(R.string.library_no_result))
+
                 else ->
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -350,11 +353,7 @@ private fun EmptyMessage(text: String) {
 
 /** Boîte de dialogue de saisie d'un nom (renommage). */
 @Composable
-fun RenameDialog(
-    initialName: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-) {
+fun RenameDialog(initialName: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,

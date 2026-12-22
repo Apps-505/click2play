@@ -14,10 +14,7 @@ object CopyNameGenerator {
      * @param existingNames noms déjà présents dans la bibliothèque.
      * @return le premier nom « base (n) » libre, avec n ≥ 2.
      */
-    fun nextName(
-        sourceName: String,
-        existingNames: Collection<String>,
-    ): String {
+    fun nextName(sourceName: String, existingNames: Collection<String>): String {
         val base = baseName(sourceName)
         val taken =
             existingNames.mapNotNullTo(HashSet()) { name ->

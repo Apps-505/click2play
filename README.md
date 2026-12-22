@@ -75,7 +75,7 @@ La couverture est mesurée par Kover (le code généré par Room est exclu).
 
 ## Conventions
 
-- Kotlin, style officiel (`kotlin.code.style=official`), règles de formatage dans `.editorconfig`.
+- Kotlin, style ktlint **Android Studio** (`ktlint_code_style = android_studio`), commun aux projets Apps-505 ; règles de formatage dans `.editorconfig`.
 - Identifiants et noms de fichiers en anglais ; documentation (KDoc, docs) en français.
 - Une classe publique principale par fichier, nommée comme le fichier (les petites classes très liées, comme les entités Room, sont regroupées) ; suffixes `ViewModel`, `Screen`/`Route`, `Repository`, `Dao`, `Entity`.
 - Toute modification du schéma Room incrémente la version de la base et fournit une migration ; les schémas sont exportés dans `app/schemas/`.

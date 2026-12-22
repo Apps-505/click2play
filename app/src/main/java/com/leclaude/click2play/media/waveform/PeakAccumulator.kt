@@ -8,10 +8,7 @@ import com.leclaude.click2play.media.decoder.PcmMath
  *
  * @param totalFrames nombre total de trames attendu (estimé à partir de la durée).
  */
-class PeakAccumulator(
-    private val bucketCount: Int,
-    totalFrames: Long,
-) {
+class PeakAccumulator(private val bucketCount: Int, totalFrames: Long) {
     init {
         require(bucketCount > 0) { "bucketCount must be > 0" }
     }
@@ -21,11 +18,7 @@ class PeakAccumulator(
     private var frameIndex = 0L
 
     /** Ajoute des trames PCM 16 bits petit-boutistes entrelacées. */
-    fun add(
-        data: ByteArray,
-        length: Int,
-        channelCount: Int,
-    ) {
+    fun add(data: ByteArray, length: Int, channelCount: Int) {
         val bytesPerSample = PcmMath.BYTES_PER_PCM16_SAMPLE
         val bytesPerFrame = channelCount * bytesPerSample
         var offset = 0

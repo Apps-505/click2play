@@ -37,11 +37,7 @@ import com.leclaude.click2play.feature.widgets.WidgetsRoute
 import kotlinx.coroutines.launch
 
 /** Onglets de la barre de navigation inférieure. */
-private enum class TopLevel(
-    val route: String,
-    val labelRes: Int,
-    val icon: ImageVector,
-) {
+private enum class TopLevel(val route: String, val labelRes: Int, val icon: ImageVector) {
     LIBRARY(Destinations.LIBRARY, R.string.tab_library, Icons.Default.LibraryMusic),
     WIDGETS(Destinations.WIDGETS, R.string.tab_widgets, Icons.Default.Widgets),
 }

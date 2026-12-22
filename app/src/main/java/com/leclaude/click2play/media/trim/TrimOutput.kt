@@ -9,10 +9,7 @@ package com.leclaude.click2play.media.trim
  * @property extension extension du fichier produit.
  * @property mimeType type MIME du fichier produit.
  */
-enum class TrimOutput(
-    val extension: String,
-    val mimeType: String,
-) {
+enum class TrimOutput(val extension: String, val mimeType: String) {
     /** AAC : copie des trames sans réencodage, conteneur MP4. */
     COPY_MP4("m4a", "audio/mp4"),
 
@@ -31,13 +28,12 @@ enum class TrimOutput(
 
     companion object {
         /** @param codecMime type MIME de la piste audio (ex. `audio/mpeg`), pas du conteneur. */
-        fun forCodec(codecMime: String?): TrimOutput =
-            when (codecMime) {
-                "audio/mp4a-latm" -> COPY_MP4
-                "audio/opus" -> COPY_OGG
-                "audio/vorbis" -> COPY_WEBM
-                "audio/raw" -> WAV
-                else -> TRANSCODE_M4A
-            }
+        fun forCodec(codecMime: String?): TrimOutput = when (codecMime) {
+            "audio/mp4a-latm" -> COPY_MP4
+            "audio/opus" -> COPY_OGG
+            "audio/vorbis" -> COPY_WEBM
+            "audio/raw" -> WAV
+            else -> TRANSCODE_M4A
+        }
     }
 }
