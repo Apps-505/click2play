@@ -1,0 +1,14 @@
+name: Titre de la PR
+
+# Vérifie que le titre de la PR suit Conventional Commits : il devient le message du commit de squash.
+# Workflow partagé par les repos d'Apps-505 (repo standards, étiquette v1, RULES.md § 8).
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  titre:
+    name: PR
+    uses: Apps-505/standards/.github/workflows/titre-pr.yml@v1
