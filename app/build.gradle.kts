@@ -98,6 +98,8 @@ detekt {
 }
 
 ktlint {
+    // Moteur ktlint figé dans le catalogue de versions : un même code donne toujours le même verdict.
+    version.set(libs.versions.ktlint)
     android.set(true)
     // Le style est décrit dans .editorconfig.
     filter {
