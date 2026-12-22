@@ -15,6 +15,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Dependabot regroupe désormais toutes les dépendances Gradle dans une seule pull request (et les actions GitHub dans une autre).
 - Corrections demandées par les nouvelles vérifications du lint (ressources lues via `LocalResources`, `toUri`).
 
+### Ajouté
+- `AGENTS.md` et `CLAUDE.md` : les agents lisent les règles communes des projets Apps-505 (`RULES.md` du repo `standards`).
+
 ## [1.1.0] - 2026-12-20
 
 ### Ajouté
