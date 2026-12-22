@@ -17,41 +17,23 @@ jobs:
   build:
     name: Build, tests et analyse
     runs-on: ubuntu-latest
-    env:
-      DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # nombre de commits = versionCode
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
+      # Étapes communes aux applis : repo Apps-505/standards, dossier .github/actions.
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Version code
-        run: echo "VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+      - uses: Apps-505/standards/.github/actions/version-android@main
 
       - name: Style et analyse statique (ktlint, detekt)
         run: ./gradlew ktlintCheck detekt
 
-      # Clé de test fixe (Secrets GitHub) : l'APK s'installe par-dessus la version précédente.
-      # Obligatoire sur main et pour une release ; absente des PR Dependabot, qui utilisent une clé jetable.
-      - name: Clé de signature de test
-        env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
-            echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
-          elif [ "${{ github.event_name }}" = pull_request ]; then
-            echo "::notice::Secret DEBUG_KEYSTORE_BASE64 absent : APK signé avec une clé jetable, non installable par-dessus"
-          else
-            echo "::error::Secret DEBUG_KEYSTORE_BASE64 absent : l'APK ne pourrait pas s'installer par-dessus la version précédente"
-            exit 1
-          fi
+      - uses: Apps-505/standards/.github/actions/cle-signature-test@main
+        with:
+          keystore-base64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          mot-de-passe: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
 
       - name: Build debug
         run: ./gradlew assembleDebug -PappVersionCode="$VERSION_CODE"
@@ -88,76 +70,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
-      - uses: gradle/actions/setup-gradle@v6
-
-      # L'émulateur, le SDK Android 17 et Gradle saturent le disque de la machine GitHub :
-      # on supprime des outils préinstallés inutiles ici (.NET, Haskell, CodeQL, images Docker).
-      - name: Libérer de l'espace disque
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
-            /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift
-          sudo docker image prune --all --force > /dev/null 2>&1 || true
-          df -h /
-
-      - name: Activer KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      # Démarrer un émulateur est la partie fragile : l'AVD et son instantané de démarrage
-      # sont mis en cache (recette recommandée par android-emulator-runner).
-      - name: Cache de l'AVD
-        uses: actions/cache@v6
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-31-default-x86_64
-
-      - name: Créer l'AVD et son instantané
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 31
-          arch: x86_64
-          target: default
-          force-avd-creation: false
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: false
-          script: echo "Instantané de l'AVD créé."
-
-      # Image Android 12 (minSdk) sans services Google : la plus rapide à démarrer sur les machines GitHub.
-      - name: Tests sur émulateur Android 12
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 31
-          arch: x86_64
-          target: default
-          force-avd-creation: false
-          emulator-boot-timeout: 900
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest
-
-      - name: Afficher les tests en échec
-        if: failure()
-        run: |
-          find app/build/outputs/androidTest-results -name '*.xml' -print0 2>/dev/null \
-            | xargs -0 -r grep -h -A 25 "<failure" | head -150 || true
-
-      - name: Rapports des tests instrumentés
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-test-reports
-          path: |
-            app/build/reports/androidTests/
-            app/build/outputs/androidTest-results/
+      - uses: Apps-505/standards/.github/actions/tests-emulateur@main

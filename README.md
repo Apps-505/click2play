@@ -92,6 +92,8 @@ Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets
 | `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 12 dans un second job |
 | `release.yml` | Publication d'une Release GitHub | Build avec la version de l'étiquette, APK joint à la Release |
 
+Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
+
 Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour des bibliothèques et des actions.
 
 ## Versions et publication

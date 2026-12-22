@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- CI : étapes communes (préparation, version, clé de test, tests sur émulateur, Dependabot) reprises des actions partagées d'Apps-505/standards ; nouvelles tentatives de téléchargement en cas d'erreur 429 de Maven Central.
 - Code reformaté au style ktlint Android Studio, commun aux projets Apps-505. Aucun changement de comportement.
 - Injection de dépendances : Koin 4.2 remplace Hilt, comme dans papayo-reloaded (ADR 0010). Aucun changement visible dans l'appli ; le câblage est vérifié par un test.
 - Mise à jour groupée de la chaîne d'outils : Gradle 9.9, Android Gradle Plugin 9.5 (Kotlin intégré), Kotlin 2.5 (aligné sur papayo-reloaded, possible depuis le retrait de Hilt), KSP 2.3, compilation et cible Android 17 (API 37).

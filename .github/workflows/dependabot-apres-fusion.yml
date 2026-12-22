@@ -28,36 +28,7 @@ jobs:
       startsWith(github.event.workflow_run.head_branch, 'dependabot/')
     runs-on: ubuntu-latest
     steps:
-      - name: Relancer la CI sur main
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          BRANCHE: ${{ github.event.workflow_run.head_branch }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          # D'autres checks tournent encore : la fusion attendra leur fin, et le dernier relancera la CI.
-          EN_COURS=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
-            --jq '[.check_runs[] | select(.status != "completed")] | length')
-          if [ "$EN_COURS" -gt 0 ]; then
-            echo "$EN_COURS check(s) encore en cours sur la PR : rien à faire."
-            exit 0
-          fi
-          # GitHub fusionne quelques secondes après le dernier check : attendre jusqu'à 3 minutes.
-          for i in $(seq 18); do
-            FUSION=$(gh pr list --head "$BRANCHE" --state merged --json headRefOid,mergeCommit \
-              --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .mergeCommit.oid")
-            [ -n "$FUSION" ] && break
-            sleep 10
-          done
-          if [ -z "$FUSION" ]; then
-            echo "PR non fusionnée (version majeure, ou check rouge) : rien à relancer."
-            exit 0
-          fi
-          # Une seule relance par fusion, même si deux workflows finissent en même temps.
-          DEJA=$(gh run list --workflow ci.yml --event workflow_dispatch --commit "$FUSION" --json databaseId --jq length)
-          if [ "$DEJA" -gt 0 ]; then
-            echo "CI déjà relancée pour $FUSION."
-            exit 0
-          fi
-          gh workflow run ci.yml --ref main
-          echo "CI relancée sur main (fusion $FUSION)." >> "$GITHUB_STEP_SUMMARY"
+      - uses: Apps-505/standards/.github/actions/dependabot-relancer-ci@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          workflows: ci.yml
