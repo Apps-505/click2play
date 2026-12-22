@@ -10,9 +10,7 @@ sealed interface WidgetIcon {
      *
      * @property fileName nom du fichier image dans le stockage privé.
      */
-    data class Custom(
-        val fileName: String,
-    ) : WidgetIcon
+    data class Custom(val fileName: String) : WidgetIcon
 }
 
 /** Forme du fond d'un widget. */
@@ -68,8 +66,5 @@ data class WidgetSummary(
 /** Règle de nommage des widgets sans nom. */
 object WidgetNaming {
     /** Le nom s'il n'est pas vide, sinon le nom du premier fichier (ou une chaîne vide). */
-    fun displayName(
-        name: String,
-        firstClipName: String?,
-    ): String = name.trim().ifEmpty { firstClipName.orEmpty() }
+    fun displayName(name: String, firstClipName: String?): String = name.trim().ifEmpty { firstClipName.orEmpty() }
 }

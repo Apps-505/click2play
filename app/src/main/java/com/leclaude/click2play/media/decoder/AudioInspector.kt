@@ -5,10 +5,7 @@ import android.util.Log
 import java.io.File
 
 /** Informations lues dans un fichier audio. */
-data class AudioInfo(
-    val durationMs: Long,
-    val mimeType: String?,
-)
+data class AudioInfo(val durationMs: Long, val mimeType: String?)
 
 /**
  * Vérifie qu'un fichier est un audio lisible par Android et lit sa durée.

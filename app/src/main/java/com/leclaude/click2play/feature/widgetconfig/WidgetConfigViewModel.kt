@@ -34,10 +34,7 @@ import java.io.File
  *
  * @property key clé unique dans la liste (un même clip peut apparaître plusieurs fois).
  */
-data class PlaylistEntry(
-    val key: Long,
-    val clip: AudioClip,
-)
+data class PlaylistEntry(val key: Long, val clip: AudioClip)
 
 /** État de l'écran de configuration d'un widget. */
 data class WidgetConfigUiState(
@@ -61,10 +58,7 @@ sealed interface WidgetConfigEvent {
 
     data object IconImportFailed : WidgetConfigEvent
 
-    data class AudioImported(
-        val imported: Int,
-        val failed: Int,
-    ) : WidgetConfigEvent
+    data class AudioImported(val imported: Int, val failed: Int) : WidgetConfigEvent
 }
 
 /**
@@ -74,164 +68,159 @@ sealed interface WidgetConfigEvent {
  * ([AppWidgetManager.EXTRA_APPWIDGET_ID]), transmis par Koin via [SavedStateHandle].
  */
 class WidgetConfigViewModel
-    constructor(
-        savedStateHandle: SavedStateHandle,
-        private val widgetRepository: WidgetRepository,
-        private val libraryRepository: AudioLibraryRepository,
-        private val refresher: WidgetRefresher,
-        @ApplicationScope private val applicationScope: CoroutineScope,
-    ) : ViewModel() {
-        val appWidgetId: Int =
-            savedStateHandle[AppWidgetManager.EXTRA_APPWIDGET_ID] ?: AppWidgetManager.INVALID_APPWIDGET_ID
+constructor(
+    savedStateHandle: SavedStateHandle,
+    private val widgetRepository: WidgetRepository,
+    private val libraryRepository: AudioLibraryRepository,
+    private val refresher: WidgetRefresher,
+    @ApplicationScope private val applicationScope: CoroutineScope,
+) : ViewModel() {
+    val appWidgetId: Int =
+        savedStateHandle[AppWidgetManager.EXTRA_APPWIDGET_ID] ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
-        private val _state = MutableStateFlow(WidgetConfigUiState())
-        val state: StateFlow<WidgetConfigUiState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(WidgetConfigUiState())
+    val state: StateFlow<WidgetConfigUiState> = _state.asStateFlow()
 
-        /** Bibliothèque complète, pour la boîte de sélection de fichiers. */
-        val library: StateFlow<List<AudioClip>> =
-            libraryRepository
-                .observeClips()
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Bibliothèque complète, pour la boîte de sélection de fichiers. */
+    val library: StateFlow<List<AudioClip>> =
+        libraryRepository
+            .observeClips()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-        private val events = Channel<WidgetConfigEvent>(Channel.BUFFERED)
-        val eventFlow: Flow<WidgetConfigEvent> = events.receiveAsFlow()
+    private val events = Channel<WidgetConfigEvent>(Channel.BUFFERED)
+    val eventFlow: Flow<WidgetConfigEvent> = events.receiveAsFlow()
 
-        private var nextKey = 0L
+    private var nextKey = 0L
 
-        /** Icônes importées pendant cette édition et pas (encore) enregistrées. */
-        private val pendingIcons = mutableSetOf<WidgetIcon.Custom>()
-        private var savedIcon: WidgetIcon? = null
+    /** Icônes importées pendant cette édition et pas (encore) enregistrées. */
+    private val pendingIcons = mutableSetOf<WidgetIcon.Custom>()
+    private var savedIcon: WidgetIcon? = null
 
-        init {
-            viewModelScope.launch {
-                val existing = widgetRepository.getSettings(appWidgetId)
-                savedIcon = existing?.icon
-                _state.value =
-                    if (existing == null) {
-                        WidgetConfigUiState(isLoading = false, isNew = true)
-                    } else {
-                        WidgetConfigUiState(
-                            isLoading = false,
-                            isNew = false,
-                            name = existing.name,
-                            icon = existing.icon,
-                            backgroundColorArgb = existing.backgroundColorArgb,
-                            shape = existing.shape,
-                            playlist = existing.playlist.map { PlaylistEntry(nextKey++, it) },
-                        )
-                    }
-            }
-        }
-
-        fun onNameChange(name: String) = _state.update { it.copy(name = name) }
-
-        fun onColorChange(argb: Int) = _state.update { it.copy(backgroundColorArgb = argb) }
-
-        fun onShapeChange(shape: WidgetShape) = _state.update { it.copy(shape = shape) }
-
-        fun onUseAppIcon() = _state.update { it.copy(icon = WidgetIcon.AppIcon) }
-
-        @Suppress("TooGenericExceptionCaught")
-        fun onIconPicked(uri: Uri?) {
-            uri ?: return
-            viewModelScope.launch {
-                _state.update { it.copy(isBusy = true) }
-                try {
-                    val icon = widgetRepository.importIcon(uri)
-                    pendingIcons += icon
-                    _state.update { it.copy(icon = icon) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
-                    Log.w(TAG, "Icon import failed", e)
-                    events.send(WidgetConfigEvent.IconImportFailed)
-                } finally {
-                    _state.update { it.copy(isBusy = false) }
-                }
-            }
-        }
-
-        /** Ajoute des clips à la fin de la playlist, dans l'ordre donné (doublons permis). */
-        fun onAddClips(clips: List<AudioClip>) =
-            _state.update { s ->
-                s.copy(playlist = s.playlist + clips.map { PlaylistEntry(nextKey++, it) })
-            }
-
-        fun onRemoveEntry(key: Long) =
-            _state.update { s ->
-                s.copy(playlist = s.playlist.filterNot { it.key == key })
-            }
-
-        /** Déplace l'élément [fromKey] à la place de [toKey] (glisser-déposer). */
-        fun onMoveEntry(
-            fromKey: Long,
-            toKey: Long,
-        ) = _state.update { s ->
-            val from = s.playlist.indexOfFirst { it.key == fromKey }
-            val to = s.playlist.indexOfFirst { it.key == toKey }
-            if (from < 0 || to < 0) return@update s
-            s.copy(playlist = s.playlist.toMutableList().apply { add(to, removeAt(from)) })
-        }
-
-        /** Importe des fichiers audio dans la bibliothèque depuis l'écran de configuration. */
-        fun onImportAudio(uris: List<Uri>) {
-            if (uris.isEmpty()) return
-            viewModelScope.launch {
-                _state.update { it.copy(isBusy = true) }
-                try {
-                    val result = libraryRepository.import(uris)
-                    events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
-                } finally {
-                    _state.update { it.copy(isBusy = false) }
-                }
-            }
-        }
-
-        @Suppress("TooGenericExceptionCaught")
-        fun onSave() {
-            val s = _state.value
-            if (!s.canSave || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-            viewModelScope.launch {
-                _state.update { it.copy(isBusy = true) }
-                try {
-                    widgetRepository.save(
-                        WidgetSettings(
-                            appWidgetId = appWidgetId,
-                            name = s.name.trim(),
-                            icon = s.icon,
-                            backgroundColorArgb = s.backgroundColorArgb,
-                            shape = s.shape,
-                            playlist = s.playlist.map { it.clip },
-                        ),
+    init {
+        viewModelScope.launch {
+            val existing = widgetRepository.getSettings(appWidgetId)
+            savedIcon = existing?.icon
+            _state.value =
+                if (existing == null) {
+                    WidgetConfigUiState(isLoading = false, isNew = true)
+                } else {
+                    WidgetConfigUiState(
+                        isLoading = false,
+                        isNew = false,
+                        name = existing.name,
+                        icon = existing.icon,
+                        backgroundColorArgb = existing.backgroundColorArgb,
+                        shape = existing.shape,
+                        playlist = existing.playlist.map { PlaylistEntry(nextKey++, it) },
                     )
-                    savedIcon = s.icon
-                    (s.icon as? WidgetIcon.Custom)?.let { pendingIcons -= it }
-                    refresher.refresh(appWidgetId)
-                    events.send(WidgetConfigEvent.Saved)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
-                    Log.w(TAG, "Save failed", e)
-                    events.send(WidgetConfigEvent.SaveFailed)
-                } finally {
-                    _state.update { it.copy(isBusy = false) }
                 }
-            }
-        }
-
-        fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(widgetRepository::fileOf)
-
-        override fun onCleared() {
-            // Les images importées mais non retenues sont supprimées.
-            val orphans = pendingIcons.filter { it != savedIcon }
-            if (orphans.isNotEmpty()) {
-                applicationScope.launch { orphans.forEach { widgetRepository.deleteIconFile(it) } }
-            }
-        }
-
-        private companion object {
-            const val TAG = "WidgetConfigVM"
         }
     }
+
+    fun onNameChange(name: String) = _state.update { it.copy(name = name) }
+
+    fun onColorChange(argb: Int) = _state.update { it.copy(backgroundColorArgb = argb) }
+
+    fun onShapeChange(shape: WidgetShape) = _state.update { it.copy(shape = shape) }
+
+    fun onUseAppIcon() = _state.update { it.copy(icon = WidgetIcon.AppIcon) }
+
+    @Suppress("TooGenericExceptionCaught")
+    fun onIconPicked(uri: Uri?) {
+        uri ?: return
+        viewModelScope.launch {
+            _state.update { it.copy(isBusy = true) }
+            try {
+                val icon = widgetRepository.importIcon(uri)
+                pendingIcons += icon
+                _state.update { it.copy(icon = icon) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
+                Log.w(TAG, "Icon import failed", e)
+                events.send(WidgetConfigEvent.IconImportFailed)
+            } finally {
+                _state.update { it.copy(isBusy = false) }
+            }
+        }
+    }
+
+    /** Ajoute des clips à la fin de la playlist, dans l'ordre donné (doublons permis). */
+    fun onAddClips(clips: List<AudioClip>) = _state.update { s ->
+        s.copy(playlist = s.playlist + clips.map { PlaylistEntry(nextKey++, it) })
+    }
+
+    fun onRemoveEntry(key: Long) = _state.update { s ->
+        s.copy(playlist = s.playlist.filterNot { it.key == key })
+    }
+
+    /** Déplace l'élément [fromKey] à la place de [toKey] (glisser-déposer). */
+    fun onMoveEntry(fromKey: Long, toKey: Long) = _state.update { s ->
+        val from = s.playlist.indexOfFirst { it.key == fromKey }
+        val to = s.playlist.indexOfFirst { it.key == toKey }
+        if (from < 0 || to < 0) return@update s
+        s.copy(playlist = s.playlist.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
+    /** Importe des fichiers audio dans la bibliothèque depuis l'écran de configuration. */
+    fun onImportAudio(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            _state.update { it.copy(isBusy = true) }
+            try {
+                val result = libraryRepository.import(uris)
+                events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
+            } finally {
+                _state.update { it.copy(isBusy = false) }
+            }
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    fun onSave() {
+        val s = _state.value
+        if (!s.canSave || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        viewModelScope.launch {
+            _state.update { it.copy(isBusy = true) }
+            try {
+                widgetRepository.save(
+                    WidgetSettings(
+                        appWidgetId = appWidgetId,
+                        name = s.name.trim(),
+                        icon = s.icon,
+                        backgroundColorArgb = s.backgroundColorArgb,
+                        shape = s.shape,
+                        playlist = s.playlist.map { it.clip },
+                    ),
+                )
+                savedIcon = s.icon
+                (s.icon as? WidgetIcon.Custom)?.let { pendingIcons -= it }
+                refresher.refresh(appWidgetId)
+                events.send(WidgetConfigEvent.Saved)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Frontière : toute erreur est journalisée et signalée à l'utilisateur.
+                Log.w(TAG, "Save failed", e)
+                events.send(WidgetConfigEvent.SaveFailed)
+            } finally {
+                _state.update { it.copy(isBusy = false) }
+            }
+        }
+    }
+
+    fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(widgetRepository::fileOf)
+
+    override fun onCleared() {
+        // Les images importées mais non retenues sont supprimées.
+        val orphans = pendingIcons.filter { it != savedIcon }
+        if (orphans.isNotEmpty()) {
+            applicationScope.launch { orphans.forEach { widgetRepository.deleteIconFile(it) } }
+        }
+    }
+
+    private companion object {
+        const val TAG = "WidgetConfigVM"
+    }
+}

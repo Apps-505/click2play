@@ -92,11 +92,7 @@ class PlaybackService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onStartCommand(
-        intent: Intent?,
-        flags: Int,
-        startId: Int,
-    ): Int {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
         val widgetId = intent?.getIntExtra(EXTRA_APP_WIDGET_ID, NO_WIDGET) ?: NO_WIDGET
         when (intent?.action) {
@@ -136,10 +132,7 @@ class PlaybackService : Service() {
      * Lance la playlist de [widgetId] : depuis le début si [restart], sinon à la
      * position mémorisée (si la playlist n'a pas changé depuis).
      */
-    private fun play(
-        widgetId: Int,
-        restart: Boolean,
-    ) {
+    private fun play(widgetId: Int, restart: Boolean) {
         val gen = ++generation
         loadJob?.cancel()
         // Un autre widget jouait : on garde sa position pour une reprise ultérieure.
@@ -173,10 +166,7 @@ class PlaybackService : Service() {
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun playCurrent(
-        gen: Int,
-        startMs: Int,
-    ) {
+    private fun playCurrent(gen: Int, startMs: Int) {
         val clip = queue.current ?: return stopPlayback()
         releasePlayer()
         val file = libraryRepository.fileOf(clip)
@@ -281,11 +271,7 @@ class PlaybackService : Service() {
         )
     }
 
-    private fun buildNotification(
-        widgetName: String?,
-        widgetId: Int,
-        paused: Boolean,
-    ): Notification {
+    private fun buildNotification(widgetName: String?, widgetId: Int, paused: Boolean): Notification {
         val openApp =
             PendingIntent.getActivity(
                 this,
@@ -347,16 +333,9 @@ class PlaybackService : Service() {
         const val EXTRA_APP_WIDGET_ID = "appWidgetId"
 
         /** Intention envoyée par l'appui sur un widget. */
-        fun tapIntent(
-            context: Context,
-            appWidgetId: Int,
-        ): Intent = actionIntent(context, ACTION_TAP, appWidgetId)
+        fun tapIntent(context: Context, appWidgetId: Int): Intent = actionIntent(context, ACTION_TAP, appWidgetId)
 
-        private fun actionIntent(
-            context: Context,
-            action: String,
-            appWidgetId: Int,
-        ): Intent =
+        private fun actionIntent(context: Context, action: String, appWidgetId: Int): Intent =
             Intent(context, PlaybackService::class.java)
                 .setAction(action)
                 // Donnée unique par widget et par action : chaque PendingIntent reste distinct.

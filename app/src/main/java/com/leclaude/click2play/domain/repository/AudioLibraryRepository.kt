@@ -6,19 +6,14 @@ import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 /** Résultat d'un import de plusieurs fichiers. */
-data class ImportResult(
-    val imported: Int,
-    val failed: Int,
-)
+data class ImportResult(val imported: Int, val failed: Int)
 
 /** Résultat d'une demande de suppression. */
 sealed interface DeleteResult {
     data object Deleted : DeleteResult
 
     /** Suppression refusée : le fichier est utilisé par ces widgets. */
-    data class InUse(
-        val widgetNames: List<String>,
-    ) : DeleteResult
+    data class InUse(val widgetNames: List<String>) : DeleteResult
 }
 
 /**
@@ -36,10 +31,7 @@ interface AudioLibraryRepository {
     /** Copie les fichiers désignés dans le stockage privé et les ajoute à la bibliothèque. */
     suspend fun import(uris: List<Uri>): ImportResult
 
-    suspend fun rename(
-        id: Long,
-        newName: String,
-    )
+    suspend fun rename(id: Long, newName: String)
 
     /** Supprime un fichier, sauf s'il est utilisé par au moins un widget. */
     suspend fun delete(id: Long): DeleteResult
@@ -50,9 +42,5 @@ interface AudioLibraryRepository {
      *
      * @return le clip créé.
      */
-    suspend fun createTrimmedCopy(
-        sourceId: Long,
-        startMs: Long,
-        endMs: Long,
-    ): AudioClip
+    suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip
 }

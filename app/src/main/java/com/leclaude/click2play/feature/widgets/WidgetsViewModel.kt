@@ -14,28 +14,24 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /** État de l'écran Widgets. `null` pendant le chargement. */
-data class WidgetsUiState(
-    val widgets: List<WidgetSummary>? = null,
-)
+data class WidgetsUiState(val widgets: List<WidgetSummary>? = null)
 
 class WidgetsViewModel
-    constructor(
-        private val repository: WidgetRepository,
-        private val refresher: WidgetRefresher,
-    ) : ViewModel() {
-        val uiState: StateFlow<WidgetsUiState> =
-            repository
-                .observeSummaries()
-                .map { list ->
-                    // Ne montrer que les widgets réellement posés sur l'écran d'accueil.
-                    val active = refresher.activeWidgetIds().toSet()
-                    WidgetsUiState(list.filter { it.appWidgetId in active })
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WidgetsUiState())
+constructor(private val repository: WidgetRepository, private val refresher: WidgetRefresher) :
+    ViewModel() {
+    val uiState: StateFlow<WidgetsUiState> =
+        repository
+            .observeSummaries()
+            .map { list ->
+                // Ne montrer que les widgets réellement posés sur l'écran d'accueil.
+                val active = refresher.activeWidgetIds().toSet()
+                WidgetsUiState(list.filter { it.appWidgetId in active })
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WidgetsUiState())
 
-        init {
-            // Nettoie les configurations de widgets supprimés pendant que l'application était arrêtée.
-            viewModelScope.launch { repository.deleteAllExcept(refresher.activeWidgetIds()) }
-        }
-
-        fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(repository::fileOf)
+    init {
+        // Nettoie les configurations de widgets supprimés pendant que l'application était arrêtée.
+        viewModelScope.launch { repository.deleteAllExcept(refresher.activeWidgetIds()) }
     }
+
+    fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(repository::fileOf)
+}

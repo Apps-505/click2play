@@ -21,10 +21,7 @@ class Click2PlayWidgetReceiver :
     KoinComponent {
     override val glanceAppWidget: GlanceAppWidget = Click2PlayWidget()
 
-    override fun onDeleted(
-        context: Context,
-        appWidgetIds: IntArray,
-    ) {
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
         val widgetRepository: WidgetRepository = get()
         get<CoroutineScope>(named<ApplicationScope>()).launch {

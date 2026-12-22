@@ -161,8 +161,11 @@ fun LibraryScreen(
             SearchAndSortBar(state, onSearchChange, onSortSelected)
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+
                 state.isLibraryEmpty -> EmptyMessage(stringResource(R.string.library_empty))
+
                 state.clips.isEmpty() -> EmptyMessage(stringResource(R.string.library_no_result))
+
                 else ->
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -252,14 +255,13 @@ private fun SearchAndSortBar(
                                 ),
                             )
                         },
-                        trailingIcon =
-                            if (selected) {
-                                {
-                                    Icon(sortArrow(state.query.ascending), contentDescription = null)
-                                }
-                            } else {
-                                null
-                            },
+                        trailingIcon = if (selected) {
+                            {
+                                Icon(sortArrow(state.query.ascending), contentDescription = null)
+                            }
+                        } else {
+                            null
+                        },
                         onClick = {
                             onSortSelected(field)
                             menuOpen = false
@@ -291,10 +293,9 @@ private fun ClipRow(
             IconButton(onClick = onTogglePreview) {
                 Icon(
                     if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
-                    contentDescription =
-                        stringResource(
-                            if (isPlaying) R.string.action_stop else R.string.action_preview,
-                        ),
+                    contentDescription = stringResource(
+                        if (isPlaying) R.string.action_stop else R.string.action_preview,
+                    ),
                 )
             }
         },
@@ -350,11 +351,7 @@ private fun EmptyMessage(text: String) {
 
 /** Boîte de dialogue de saisie d'un nom (renommage). */
 @Composable
-fun RenameDialog(
-    initialName: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-) {
+fun RenameDialog(initialName: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,

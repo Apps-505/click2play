@@ -33,11 +33,7 @@ class PreviewPlayer {
      * @param key identifie l'élément lu (ex. l'id du clip).
      */
     @Suppress("TooGenericExceptionCaught")
-    fun play(
-        key: PreviewKey,
-        file: File,
-        startMs: Long = 0,
-    ) {
+    fun play(key: PreviewKey, file: File, startMs: Long = 0) {
         stop()
         val mp = MediaPlayer()
         player = mp

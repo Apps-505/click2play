@@ -73,11 +73,7 @@ private const val KEY_HEADER = "header"
 private const val KEY_PLAYLIST_TITLE = "playlist_title"
 
 @Composable
-fun WidgetConfigRoute(
-    viewModel: WidgetConfigViewModel,
-    onClose: () -> Unit,
-    onSaved: () -> Unit,
-) {
+fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onSaved: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -97,14 +93,17 @@ fun WidgetConfigRoute(
             val res = resources
             when (event) {
                 WidgetConfigEvent.Saved -> onSaved()
+
                 WidgetConfigEvent.SaveFailed ->
                     snackbarHostState.showSnackbar(
                         res.getString(R.string.config_save_failed),
                     )
+
                 WidgetConfigEvent.IconImportFailed ->
                     snackbarHostState.showSnackbar(
                         res.getString(R.string.config_icon_failed),
                     )
+
                 is WidgetConfigEvent.AudioImported -> {
                     val text =
                         buildString {
@@ -352,36 +351,34 @@ private fun AppearanceSection(
                 }
                 val isCustom = state.backgroundColorArgb !in ColorUtils.PALETTE
                 Box(
-                    modifier =
-                        Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (isCustom) {
-                                    Color(
-                                        state.backgroundColorArgb,
-                                    )
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                            ).border(
-                                width = if (isCustom) 3.dp else 1.dp,
-                                color = MaterialTheme.colorScheme.outline,
-                                shape = CircleShape,
-                            ).clickable(onClick = onCustomColor),
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isCustom) {
+                                Color(
+                                    state.backgroundColorArgb,
+                                )
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                        ).border(
+                            width = if (isCustom) 3.dp else 1.dp,
+                            color = MaterialTheme.colorScheme.outline,
+                            shape = CircleShape,
+                        ).clickable(onClick = onCustomColor),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.Default.Palette,
                         contentDescription = stringResource(R.string.config_custom_color),
-                        tint =
-                            if (isCustom) {
-                                Color(
-                                    ColorUtils.contentColorFor(state.backgroundColorArgb),
-                                )
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                        tint = if (isCustom) {
+                            Color(
+                                ColorUtils.contentColorFor(state.backgroundColorArgb),
+                            )
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
             }
@@ -391,19 +388,14 @@ private fun AppearanceSection(
 }
 
 @Composable
-private fun ColorSwatch(
-    argb: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+private fun ColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
     Box(
-        modifier =
-            Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(Color(argb))
-                .border(if (selected) 3.dp else 1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                .clickable(onClick = onClick),
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(Color(argb))
+            .border(if (selected) 3.dp else 1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {

@@ -11,23 +11,20 @@ import org.koin.dsl.module
 
 /** Implémentation Glance de [WidgetRefresher]. */
 class GlanceWidgetRefresher
-    constructor(
-        private val context: Context,
-    ) : WidgetRefresher {
-        override suspend fun refresh(appWidgetId: Int) {
-            val glanceId =
-                runCatching {
-                    GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
-                }.getOrNull() ?: return
-            Click2PlayWidget().update(context, glanceId)
-        }
-
-        override fun activeWidgetIds(): List<Int> =
-            AppWidgetManager
-                .getInstance(context)
-                .getAppWidgetIds(ComponentName(context, Click2PlayWidgetReceiver::class.java))
-                .toList()
+constructor(private val context: Context) : WidgetRefresher {
+    override suspend fun refresh(appWidgetId: Int) {
+        val glanceId =
+            runCatching {
+                GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
+            }.getOrNull() ?: return
+        Click2PlayWidget().update(context, glanceId)
     }
+
+    override fun activeWidgetIds(): List<Int> = AppWidgetManager
+        .getInstance(context)
+        .getAppWidgetIds(ComponentName(context, Click2PlayWidgetReceiver::class.java))
+        .toList()
+}
 
 /** Lie [WidgetRefresher] à son implémentation Glance. */
 val widgetModule =

@@ -61,46 +61,45 @@ fun WaveformSelector(
     var dragPosition by remember { mutableFloatStateOf(0f) }
 
     Canvas(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(height)
-                .semantics { contentDescription?.let { this.contentDescription = it } }
-                .pointerInput(sidePadding) {
-                    val pad = sidePadding.toPx()
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .semantics { contentDescription?.let { this.contentDescription = it } }
+            .pointerInput(sidePadding) {
+                val pad = sidePadding.toPx()
 
-                    fun usableWidth() = (size.width - 2 * pad).coerceAtLeast(1f)
+                fun usableWidth() = (size.width - 2 * pad).coerceAtLeast(1f)
 
-                    fun xToFraction(x: Float) = (x - pad) / usableWidth()
+                fun xToFraction(x: Float) = (x - pad) / usableWidth()
 
-                    detectHorizontalDragGestures(
-                        onDragStart = { offset ->
-                            val f = xToFraction(offset.x)
-                            val toStart = kotlin.math.abs(f - currentStart)
-                            val toEnd = kotlin.math.abs(f - currentEnd)
-                            // Poignées superposées : on choisit selon le côté du toucher.
-                            val handle =
-                                when {
-                                    toStart < toEnd -> TrimHandle.START
-                                    toEnd < toStart -> TrimHandle.END
-                                    f < currentStart -> TrimHandle.START
-                                    else -> TrimHandle.END
-                                }
-                            dragged = handle
-                            dragPosition = if (handle == TrimHandle.START) currentStart else currentEnd
-                        },
-                        onDragEnd = { dragged = null },
-                        onDragCancel = { dragged = null },
-                        onHorizontalDrag = { change, dragAmount ->
-                            val handle = dragged ?: return@detectHorizontalDragGestures
-                            change.consume()
-                            // Bornée par l'autre poignée : un retour du doigt fait repartir la poignée aussitôt.
-                            val (min, max) = if (handle == TrimHandle.START) 0f to currentEnd else currentStart to 1f
-                            dragPosition = (dragPosition + dragAmount / usableWidth()).coerceIn(min, max)
-                            currentOnMove(handle, dragPosition)
-                        },
-                    )
-                },
+                detectHorizontalDragGestures(
+                    onDragStart = { offset ->
+                        val f = xToFraction(offset.x)
+                        val toStart = kotlin.math.abs(f - currentStart)
+                        val toEnd = kotlin.math.abs(f - currentEnd)
+                        // Poignées superposées : on choisit selon le côté du toucher.
+                        val handle =
+                            when {
+                                toStart < toEnd -> TrimHandle.START
+                                toEnd < toStart -> TrimHandle.END
+                                f < currentStart -> TrimHandle.START
+                                else -> TrimHandle.END
+                            }
+                        dragged = handle
+                        dragPosition = if (handle == TrimHandle.START) currentStart else currentEnd
+                    },
+                    onDragEnd = { dragged = null },
+                    onDragCancel = { dragged = null },
+                    onHorizontalDrag = { change, dragAmount ->
+                        val handle = dragged ?: return@detectHorizontalDragGestures
+                        change.consume()
+                        // Bornée par l'autre poignée : un retour du doigt fait repartir la poignée aussitôt.
+                        val (min, max) = if (handle == TrimHandle.START) 0f to currentEnd else currentStart to 1f
+                        dragPosition = (dragPosition + dragAmount / usableWidth()).coerceIn(min, max)
+                        currentOnMove(handle, dragPosition)
+                    },
+                )
+            },
     ) {
         val pad = sidePadding.toPx()
         val usable = (size.width - 2 * pad).coerceAtLeast(1f)

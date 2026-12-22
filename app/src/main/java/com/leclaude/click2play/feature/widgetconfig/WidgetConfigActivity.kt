@@ -53,12 +53,8 @@ class WidgetConfigActivity : ComponentActivity() {
 
     companion object {
         /** Intention pour modifier un widget existant depuis l'application. */
-        fun intent(
-            context: Context,
-            appWidgetId: Int,
-        ): Intent =
-            Intent(context, WidgetConfigActivity::class.java)
-                .setData("click2play://configure/$appWidgetId".toUri())
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        fun intent(context: Context, appWidgetId: Int): Intent = Intent(context, WidgetConfigActivity::class.java)
+            .setData("click2play://configure/$appWidgetId".toUri())
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
     }
 }

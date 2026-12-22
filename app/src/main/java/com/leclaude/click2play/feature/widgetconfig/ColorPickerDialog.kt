@@ -27,11 +27,7 @@ import android.graphics.Color as AndroidColor
  * Choix d'une couleur personnalisée par teinte, saturation et luminosité (TSL/HSV).
  */
 @Composable
-fun ColorPickerDialog(
-    initialArgb: Int,
-    onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit,
-) {
+fun ColorPickerDialog(initialArgb: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
     val initialHsv = remember(initialArgb) { FloatArray(3).also { AndroidColor.colorToHSV(initialArgb, it) } }
     val hue = rememberSliderState(value = initialHsv[0], trackRange = 0f..MAX_HUE)
     val saturation = rememberSliderState(value = initialHsv[1])

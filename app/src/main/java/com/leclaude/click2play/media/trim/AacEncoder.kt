@@ -16,10 +16,7 @@ import java.io.InputStream
  *
  * @param isActive interrogé à chaque tour ; renvoyer `false` interrompt l'encodage.
  */
-internal class AacEncoder(
-    private val format: PcmFormat,
-    private val isActive: () -> Boolean,
-) {
+internal class AacEncoder(private val format: PcmFormat, private val isActive: () -> Boolean) {
     private val info = MediaCodec.BufferInfo()
     private val chunk = ByteArray(ENCODER_INPUT_SIZE)
     private var track = -1
@@ -29,10 +26,7 @@ internal class AacEncoder(
     private var framesQueued = 0L
 
     /** @throws IOException si l'encodage échoue ou ne produit rien. */
-    fun encode(
-        pcmFile: File,
-        target: File,
-    ) {
+    fun encode(pcmFile: File, target: File) {
         require(format.channelCount in 1..MAX_CHANNELS) { "Only mono or stereo sources can be converted" }
         val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
         val muxer = MediaMuxer(target.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
@@ -50,11 +44,7 @@ internal class AacEncoder(
     }
 
     /** Alimente l'encodeur et vide sa sortie jusqu'à la fin du flux. */
-    private fun pump(
-        encoder: MediaCodec,
-        muxer: MediaMuxer,
-        input: InputStream,
-    ) {
+    private fun pump(encoder: MediaCodec, muxer: MediaMuxer, input: InputStream) {
         while (!outputDone) {
             if (!isActive()) throw IOException("Encoding cancelled")
             if (!inputDone) feedInput(encoder, input)
@@ -70,10 +60,7 @@ internal class AacEncoder(
         }
 
     /** Envoie un bloc de PCM (un nombre entier de trames) à l'encodeur, ou la fin de flux. */
-    private fun feedInput(
-        encoder: MediaCodec,
-        input: InputStream,
-    ) {
+    private fun feedInput(encoder: MediaCodec, input: InputStream) {
         val inIndex = encoder.dequeueInputBuffer(TIMEOUT_US)
         if (inIndex < 0) return
         val buffer = encoder.getInputBuffer(inIndex) ?: return
@@ -93,10 +80,7 @@ internal class AacEncoder(
     }
 
     /** Écrit dans le conteneur un bloc AAC produit par l'encodeur, s'il y en a un. */
-    private fun drainOutput(
-        encoder: MediaCodec,
-        muxer: MediaMuxer,
-    ) {
+    private fun drainOutput(encoder: MediaCodec, muxer: MediaMuxer) {
         val outIndex = encoder.dequeueOutputBuffer(info, TIMEOUT_US)
         when {
             outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
@@ -104,6 +88,7 @@ internal class AacEncoder(
                 muxer.start()
                 muxerStarted = true
             }
+
             outIndex >= 0 -> {
                 val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
                 val hasAudioData = !isConfig && info.size > 0
@@ -120,11 +105,7 @@ internal class AacEncoder(
     }
 
     /** Lit jusqu'à [max] octets (moins seulement en fin de fichier). */
-    private fun readFully(
-        input: InputStream,
-        dst: ByteArray,
-        max: Int,
-    ): Int {
+    private fun readFully(input: InputStream, dst: ByteArray, max: Int): Int {
         var total = 0
         var n = 0
         while (total < max && n >= 0) {
