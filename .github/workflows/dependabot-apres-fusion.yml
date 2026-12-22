@@ -28,7 +28,7 @@ jobs:
       startsWith(github.event.workflow_run.head_branch, 'dependabot/')
     runs-on: ubuntu-latest
     steps:
-      - uses: Apps-505/standards/.github/actions/dependabot-relancer-ci@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/dependabot-relancer-ci@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           workflows: ci.yml

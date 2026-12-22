@@ -23,14 +23,14 @@ jobs:
           fetch-depth: 0 # nombre de commits = versionCode
 
       # Étapes communes aux applis : repo Apps-505/standards, dossier .github/actions.
-      - uses: Apps-505/standards/.github/actions/preparer-gradle@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
-      - uses: Apps-505/standards/.github/actions/version-android@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/version-android@main
 
       - name: Style et analyse statique (ktlint, detekt)
         run: ./gradlew ktlintCheck detekt
 
-      - uses: Apps-505/standards/.github/actions/cle-signature-test@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/cle-signature-test@main
         with:
           keystore-base64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
           mot-de-passe: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
@@ -70,6 +70,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: Apps-505/standards/.github/actions/preparer-gradle@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
-      - uses: Apps-505/standards/.github/actions/tests-emulateur@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/tests-emulateur@main

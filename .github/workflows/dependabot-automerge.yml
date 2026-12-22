@@ -20,6 +20,6 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - uses: Apps-505/standards/.github/actions/dependabot-fusion-auto@ci/actions-partagees
+      - uses: Apps-505/standards/.github/actions/dependabot-fusion-auto@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
