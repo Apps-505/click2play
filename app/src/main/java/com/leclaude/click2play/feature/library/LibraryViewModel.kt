@@ -9,7 +9,6 @@ import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
 import com.leclaude.click2play.media.preview.PreviewPlayer
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** État de l'écran Bibliothèque. */
 data class LibraryUiState(
@@ -45,9 +43,7 @@ sealed interface LibraryMessage {
     ) : LibraryMessage
 }
 
-@HiltViewModel
 class LibraryViewModel
-    @Inject
     constructor(
         private val repository: AudioLibraryRepository,
         private val previewPlayer: PreviewPlayer,

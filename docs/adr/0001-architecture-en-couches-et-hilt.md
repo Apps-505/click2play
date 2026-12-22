@@ -1,6 +1,6 @@
 # 0001. Architecture en couches et injection de dépendances avec Hilt
 
-- Statut : Acceptée
+- Statut : Remplacée en partie par [0010](0010-injection-koin.md) (injection de dépendances)
 - Date : 2026-12-20
 
 ## Contexte

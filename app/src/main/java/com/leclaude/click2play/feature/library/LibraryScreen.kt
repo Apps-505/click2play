@@ -52,12 +52,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
+import org.koin.compose.viewmodel.koinViewModel
 import java.text.DateFormat
 import java.util.Date
 
@@ -74,7 +74,7 @@ fun LibraryRoute(
     snackbarHostState: SnackbarHostState,
     onTrim: (Long) -> Unit,
     contentPadding: PaddingValues,
-    viewModel: LibraryViewModel = hiltViewModel(),
+    viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val resources = LocalResources.current

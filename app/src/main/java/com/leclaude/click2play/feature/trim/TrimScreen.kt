@@ -39,10 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.DurationFormat
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Écran de découpage : on choisit début et fin sur la forme d'onde, puis on
@@ -52,7 +52,7 @@ import com.leclaude.click2play.core.util.DurationFormat
 fun TrimRoute(
     onBack: () -> Unit,
     onSaved: (newName: String) -> Unit,
-    viewModel: TrimViewModel = hiltViewModel(),
+    viewModel: TrimViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

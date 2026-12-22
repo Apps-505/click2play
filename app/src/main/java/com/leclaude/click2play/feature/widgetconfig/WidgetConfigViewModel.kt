@@ -15,7 +15,6 @@ import com.leclaude.click2play.domain.model.WidgetShape
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -29,7 +28,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
-import javax.inject.Inject
 
 /**
  * Élément de la playlist en cours d'édition.
@@ -73,11 +71,9 @@ sealed interface WidgetConfigEvent {
  * Création et modification d'un widget : nom, icône, couleur et playlist.
  *
  * L'identifiant du widget est lu dans les extras de l'activité
- * ([AppWidgetManager.EXTRA_APPWIDGET_ID]), transmis par Hilt via [SavedStateHandle].
+ * ([AppWidgetManager.EXTRA_APPWIDGET_ID]), transmis par Koin via [SavedStateHandle].
  */
-@HiltViewModel
 class WidgetConfigViewModel
-    @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
         private val widgetRepository: WidgetRepository,

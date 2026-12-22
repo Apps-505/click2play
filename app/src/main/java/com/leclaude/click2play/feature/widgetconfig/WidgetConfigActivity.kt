@@ -7,11 +7,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.core.net.toUri
 import com.leclaude.click2play.ui.NotificationPermissionEffect
 import com.leclaude.click2play.ui.theme.Click2PlayTheme
-import dagger.hilt.android.AndroidEntryPoint
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
  * Activité de configuration d'un widget.
@@ -22,9 +21,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * À la pose, le résultat `RESULT_CANCELED` (par défaut) annule l'ajout du widget ;
  * `RESULT_OK` est renvoyé après l'enregistrement.
  */
-@AndroidEntryPoint
 class WidgetConfigActivity : ComponentActivity() {
-    private val viewModel: WidgetConfigViewModel by viewModels()
+    private val viewModel: WidgetConfigViewModel by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

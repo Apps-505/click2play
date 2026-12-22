@@ -17,15 +17,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Implémentation de [WidgetRepository] basée sur Room et le stockage privé.
  */
-@Singleton
 class DefaultWidgetRepository
-    @Inject
     constructor(
         private val dao: WidgetDao,
         private val storage: AppFileStorage,

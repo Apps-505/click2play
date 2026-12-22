@@ -1,8 +1,5 @@
 package com.leclaude.click2play.media.playback
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
 /**
  * Position de reprise d'un widget.
  *
@@ -26,24 +23,21 @@ data class SavedPosition(
  * Gardée en mémoire seulement : perdue si Android ferme l'application.
  * Chaque widget garde sa propre position, y compris quand un autre widget joue.
  */
-@Singleton
-class PlaybackMemory
-    @Inject
-    constructor() {
-        val tapPolicy = TapPolicy()
+class PlaybackMemory {
+    val tapPolicy = TapPolicy()
 
-        private val positions = mutableMapOf<Int, SavedPosition>()
+    private val positions = mutableMapOf<Int, SavedPosition>()
 
-        fun save(
-            widgetId: Int,
-            position: SavedPosition,
-        ) {
-            positions[widgetId] = position
-        }
-
-        fun get(widgetId: Int): SavedPosition? = positions[widgetId]
-
-        fun clear(widgetId: Int) {
-            positions.remove(widgetId)
-        }
+    fun save(
+        widgetId: Int,
+        position: SavedPosition,
+    ) {
+        positions[widgetId] = position
     }
+
+    fun get(widgetId: Int): SavedPosition? = positions[widgetId]
+
+    fun clear(widgetId: Int) {
+        positions.remove(widgetId)
+    }
+}

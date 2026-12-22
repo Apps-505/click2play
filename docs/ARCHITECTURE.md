@@ -2,7 +2,7 @@
 
 ## Vue d'ensemble
 
-L'application suit l'architecture recommandée par Google (*Guide to app architecture*) : couche **UI** (Compose + ViewModel), couche **domaine** (modèles et règles), couche **données** (Room + fichiers). Les dépendances sont injectées avec **Hilt**.
+L'application suit l'architecture recommandée par Google (*Guide to app architecture*) : couche **UI** (Compose + ViewModel), couche **domaine** (modèles et règles), couche **données** (Room + fichiers). Les dépendances sont injectées avec **Koin** ([ADR 0010](adr/0010-injection-koin.md)).
 
 ```
  ┌──────────── UI ─────────────┐     ┌──── Widget (Glance) ────┐
@@ -24,6 +24,24 @@ L'application suit l'architecture recommandée par Google (*Guide to app archite
 ```
 
 Règle de dépendance : `feature` → `domain` ← `data`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `WidgetRefresher`), ce qui permet de les tester avec des doublures en mémoire.
+
+## Injection de dépendances (Koin)
+
+`Click2PlayApplication` démarre Koin avec `appModules` (`di/AppModules.kt`) :
+
+| Module | Fichier | Contenu |
+|---|---|---|
+| `coroutinesModule` | `core/di/CoroutinesModule.kt` | Dispatchers (`named<IoDispatcher>()`, `named<DefaultDispatcher>()`), portée de l'application (`named<ApplicationScope>()`) |
+| `databaseModule` | `data/di/DataModule.kt` | Base Room et DAO |
+| `repositoryModule` | `data/di/DataModule.kt` | Stockage de fichiers, implémentations des dépôts du domaine |
+| `mediaModule` | `media/di/MediaModule.kt` | Décodage, découpage, forme d'onde, mémoire de lecture, focus audio, lecteur d'aperçu |
+| `widgetModule` | `widget/GlanceWidgetRefresher.kt` | Implémentation Glance de `WidgetRefresher` |
+| `viewModelModule` | `feature/di/ViewModelModule.kt` | ViewModels des écrans |
+
+- Durées de vie : `single` (une instance pour l'application) ou `factory` (une instance à chaque demande, ex. `PreviewPlayer` propre à chaque écran).
+- Les écrans obtiennent leur ViewModel par `koinViewModel()`, `WidgetConfigActivity` par `by viewModel()` ; le `SavedStateHandle` est fourni par Koin.
+- Le widget Glance et son récepteur implémentent `KoinComponent` ; `PlaybackService` utilise `by inject()`.
+- `KoinModulesTest` vérifie que chaque dépendance a une définition : une définition manquante échoue en test et non au lancement.
 
 ## Données
 
@@ -97,8 +115,8 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 ## Faire évoluer l'application
 
-- **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.
-- **Nouvelle source de données** (cloud, synchronisation) : nouvelle implémentation des interfaces du domaine, liée dans `data/di/DataModule.kt`. Les ViewModels ne changent pas.
+- **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, déclarer le ViewModel dans `feature/di/ViewModelModule.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.
+- **Nouvelle source de données** (cloud, synchronisation) : nouvelle implémentation des interfaces du domaine, déclarée dans `repositoryModule` (`data/di/DataModule.kt`). Les ViewModels ne changent pas.
 - **Schéma Room** : incrémenter `Click2PlayDatabase.version` et ajouter une migration ; le schéma exporté dans `app/schemas/` sert aux tests de migration.
 - **Modularisation** : les paquets `core`, `domain`, `data`, `media` et `feature/*` ont été pensés pour devenir des modules Gradle (`:core`, `:domain`, `:data`, `:feature:library`…) quand le projet grandira.
 - **Nouvelle langue** : ajouter `res/values-<code>/strings.xml`.

@@ -21,16 +21,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Implémentation de [AudioLibraryRepository] : Room pour les métadonnées,
  * stockage privé pour les fichiers.
  */
-@Singleton
 class DefaultAudioLibraryRepository
-    @Inject
     constructor(
         private val dao: AudioClipDao,
         private val storage: AppFileStorage,

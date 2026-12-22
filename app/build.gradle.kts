@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.room)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
@@ -115,19 +114,13 @@ kover {
     reports {
         filters {
             excludes {
-                // Code généré (Hilt, Room) et points d'entrée Android sans logique.
+                // Code généré (Room) et points d'entrée Android sans logique.
                 classes(
-                    "*_Factory*",
-                    "*_HiltModules*",
-                    "*Hilt_*",
-                    "hilt_aggregated_deps.*",
-                    "*_MembersInjector",
-                    "dagger.hilt.internal.aggregatedroot.codegen.*",
                     "*_Impl*",
                     "*.BuildConfig",
                     "*ComposableSingletons*",
                 )
-                annotatedBy("androidx.compose.ui.tooling.preview.Preview", "dagger.Module")
+                annotatedBy("androidx.compose.ui.tooling.preview.Preview")
             }
         }
     }
@@ -159,9 +152,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose.viewmodel)
 
     implementation(libs.kotlinx.coroutines.android)
     // Aligne kotlinx.serialization (utilisée par Navigation et par room-testing) sur une seule version :
@@ -173,6 +166,8 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.koin.bom))
+    testImplementation(libs.koin.test)
 
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)

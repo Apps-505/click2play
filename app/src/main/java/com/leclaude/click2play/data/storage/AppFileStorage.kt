@@ -7,12 +7,9 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
 import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Métadonnées d'un document choisi dans l'explorateur de fichiers. */
 data class SourceDocument(
@@ -26,11 +23,9 @@ data class SourceDocument(
  *
  * Toutes les méthodes sont bloquantes : à appeler hors du thread principal.
  */
-@Singleton
 class AppFileStorage
-    @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        private val context: Context,
     ) {
         private val resolver: ContentResolver get() = context.contentResolver
 

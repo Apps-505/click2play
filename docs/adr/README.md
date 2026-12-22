@@ -6,14 +6,15 @@ et l'ancienne passe au statut « Remplacée par … ».
 
 | N° | Décision | Statut |
 |---|---|---|
-| [0001](0001-architecture-en-couches-et-hilt.md) | Architecture en couches et injection de dépendances avec Hilt | Acceptée |
+| [0001](0001-architecture-en-couches-et-hilt.md) | Architecture en couches et injection de dépendances avec Hilt | Remplacée en partie par [0010](0010-injection-koin.md) |
 | [0002](0002-copie-des-fichiers-audio.md) | Copier les fichiers audio importés dans l'application | Acceptée |
 | [0003](0003-format-du-decoupage.md) | Conserver le format d'origine au découpage quand c'est possible | Acceptée |
 | [0004](0004-regles-d-appui-sur-le-widget.md) | Règles d'appui : pause, reprise, double appui sans délai | Acceptée |
 | [0005](0005-focus-audio-garde-en-pause.md) | Garder le focus audio pendant une pause | Acceptée |
 | [0006](0006-cle-de-signature-de-test-fixe.md) | Clé de signature de test fixe et versionnée | Remplacée par [0009](0009-cle-de-test-dans-les-secrets.md) |
 | [0007](0007-migrations-room-explicites.md) | Migrations Room écrites et testées, schémas versionnés | Acceptée |
-| [0008](0008-mises-a-jour-groupees.md) | Mettre à jour les dépendances Gradle ensemble | Acceptée |
+| [0008](0008-mises-a-jour-groupees.md) | Mettre à jour les dépendances Gradle ensemble | Remplacée en partie par [0010](0010-injection-koin.md) |
 | [0009](0009-cle-de-test-dans-les-secrets.md) | Clé de signature de test rangée dans les Secrets GitHub | Acceptée |
+| [0010](0010-injection-koin.md) | Injection de dépendances avec Koin | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).
