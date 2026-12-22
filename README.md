@@ -82,7 +82,7 @@ La couverture est mesurée par Kover (le code généré par Hilt et Room est exc
 
 ## Signature
 
-Les versions de test sont signées avec une clé fixe, `app/debug.keystore`, enregistrée dans le dépôt : chaque nouvel APK s'installe par-dessus le précédent sans perdre les données. Cette clé ne doit pas servir à publier l'application : une publication demande une clé secrète distincte, rangée dans les *Secrets* GitHub et jamais dans le code. Si le dépôt devient public, il faudra aussi remplacer la clé de test.
+Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets* GitHub (`DEBUG_KEYSTORE_BASE64` : fichier de clé encodé en base64, `DEBUG_KEYSTORE_PASSWORD`) et jamais dans le dépôt, qui est public : chaque nouvel APK produit par la CI s'installe par-dessus le précédent sans perdre les données. Sans ces secrets (PR de Dependabot, compilation locale), l'APK est signé avec une clé jetable et ne s'installe pas par-dessus. Cette clé ne doit pas servir à publier l'application : une publication demande une clé secrète distincte. Voir l'[ADR 0009](docs/adr/0009-cle-de-test-dans-les-secrets.md).
 
 ## Intégration continue
 

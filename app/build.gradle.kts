@@ -15,6 +15,9 @@ plugins {
 val appVersionName: String = providers.gradleProperty("appVersionName").get()
 val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String::toInt).getOrElse(1)
 
+// Clé de test : fournie par la CI (Secrets GitHub) via des variables d'environnement.
+val debugKeystorePath: String? = System.getenv("DEBUG_KEYSTORE_PATH")
+
 android {
     namespace = "com.leclaude.click2play"
     compileSdk {
@@ -36,14 +39,17 @@ android {
     }
 
     signingConfigs {
-        // Clé de test fixe, partagée par toutes les compilations (locales et GitHub Actions) :
+        // Clé de test fixe, fournie par la CI (Secrets GitHub DEBUG_KEYSTORE_*), jamais committée :
         // une nouvelle version s'installe par-dessus l'ancienne sans désinstallation.
+        // Sans ces variables (machine locale, PR Dependabot), la clé de debug générée par la machine est utilisée.
         // Ne sert qu'aux versions de test ; une publication exige une clé secrète distincte.
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (debugKeystorePath != null) {
+            getByName("debug") {
+                storeFile = file(debugKeystorePath)
+                storePassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = "androiddebugkey"
+                keyPassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
+            }
         }
     }
 
