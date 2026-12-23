@@ -1,14 +1,20 @@
-<!-- Titre de la PR : type(portée)!: description, types feat, fix, docs, refactor, test, ci, build, chore. Il devient le message du commit sur main. -->
+<!-- Titre de la PR : type(portée)!: description, types feat, fix, docs, style, refactor, perf, test, ci, build, chore. Il devient le message du commit sur main. -->
 
 ## Objet
 
-<!-- Ce que change cette pull request, et pourquoi. -->
+<!-- Ce que change cette PR, et pourquoi. Lien vers l'issue : Closes #… -->
 
 ## Vérifications
 
-- [ ] Le CI passe (build, tests, ktlint, detekt, lint, tests d'écran)
+- [ ] La CI est verte
 - [ ] Tests ajoutés ou mis à jour pour la logique modifiée
-- [ ] Images de référence mises à jour si l'affichage change (workflow « Captures de référence ») et vérifiées une par une
-- [ ] Migration Room ajoutée et schéma exporté (`app/schemas/`) enregistré si le schéma change
+- [ ] Documentation technique à jour : passages concernés cherchés partout, corrigés ou retirés
 - [ ] `CHANGELOG.md` complété (section « Non publié »)
-- [ ] Documentation mise à jour si besoin (README, guide, ADR)
+
+<!-- Cases suivantes : si le point n'est pas concerné, cocher et ajouter « sans objet ». -->
+
+- [ ] Si une règle fonctionnelle change : document qui fait foi mis à jour (voir `AGENTS.md`)
+- [ ] Si l'affichage change : captures de référence mises à jour et vérifiées une par une
+- [ ] Si des textes changent : français et anglais
+- [ ] Si le schéma Room change : version incrémentée, migration testée, schéma enregistré
+- [ ] Si une décision structurante est prise : ADR ajouté dans `docs/adr/`

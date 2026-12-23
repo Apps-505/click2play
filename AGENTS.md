@@ -11,7 +11,8 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 
 ## Propre à click2play
 
-- Nouvelles images de référence ou nouveau schéma Room : workflow « Captures de référence » (onglet Actions) sur la branche de la PR, puis **vérifier chaque image modifiée** (commentaire avant/après dans la PR) et pousser un commit (`git commit --allow-empty` au besoin) : il lance la CI et débloque la PR.
+- Procédures à suivre quand une demande s'en approche (`regles/travail.md`, § 1) : `.claude/skills/`, copiées du repo standards : ne pas les modifier ici.
+- Nouvelles images de référence ou nouveau schéma Room : procédure `captures-reference`.
 - Présentation, commandes et conventions de code : [README.md](README.md).
 - Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Décisions, dont les règles d'appui sur le widget, le focus audio et le format de découpage : [docs/adr/](docs/adr/README.md).

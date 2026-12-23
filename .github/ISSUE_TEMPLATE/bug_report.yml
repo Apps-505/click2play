@@ -1,9 +1,10 @@
 name: Signaler un bug
 description: Un comportement inattendu de l'application
 labels: [bug]
+# Cinq premières questions communes aux applis d'Apps-505 ; les suivantes sont propres à celle-ci.
 body:
   - type: textarea
-    id: description
+    id: actual
     attributes:
       label: Que se passe-t-il ?
       placeholder: Décrivez le problème.
@@ -22,13 +23,15 @@ body:
     id: expected
     attributes:
       label: Comportement attendu
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
-      label: Version de Click2Play
+      label: Version de l'application
       placeholder: ex. 1.1.0
   - type: input
     id: device
     attributes:
-      label: Téléphone et version d'Android
+      label: Appareil
       placeholder: ex. Pixel 7, Android 15
