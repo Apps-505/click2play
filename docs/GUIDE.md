@@ -78,3 +78,4 @@ Si vous modifiez la liste de fichiers, le prochain appui recommence au début.
 **Le nom ne s'affiche pas sur le widget.** Il apparaît quand le widget est assez grand : agrandissez-le d'une case en hauteur.
 
 **Un widget affiche « Appuyer pour configurer ».** C'est un widget restauré sur un nouveau téléphone : touchez-le pour le configurer de nouveau.
+
