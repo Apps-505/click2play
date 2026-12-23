@@ -63,7 +63,7 @@ fun WidgetPreview(
             .size(size)
             .clip(if (isCircle) CircleShape else RoundedCornerShape(16.dp))
             .background(Color(backgroundArgb))
-            .padding(if (isCircle) size * 0.17f else 6.dp),
+            .padding(if (isCircle) size * CIRCLE_PADDING_RATIO else 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -107,3 +107,6 @@ private fun rememberBitmap(file: File?): ImageBitmap? {
     }
     return bitmap
 }
+
+/** Marge intérieure d'un widget rond, en fraction de sa taille : le contenu reste dans le cercle. */
+private const val CIRCLE_PADDING_RATIO = 0.17f

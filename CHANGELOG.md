@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- `.editorconfig` et `detekt.yml` communs aux applis d'Apps-505, comparés à la référence par la CI ; detekt analyse aussi les tests instrumentés. Code adapté aux limites plus strictes, sans changement de comportement.
 - Workflow « Captures de référence », commun aux applis d'Apps-505 : enregistre les images de référence et le schéma Room depuis l'onglet Actions, et commente la PR avec les images avant et après. La CI vérifie que le schéma Room est enregistré et qu'un schéma publié ne change pas.
 - Release : workflow commun d'Apps-505/standards. Vérifications (ktlint, detekt, tests, lint) avant le build ; l'étiquette doit avoir la forme `vX.Y.Z` et le CHANGELOG une section pour la version ; avertissement dans la Release en cas d'échec ; essai à blanc possible depuis l'onglet Actions.
 - CI : étapes communes (préparation, version, clé de test, tests sur émulateur, Dependabot) reprises des actions partagées d'Apps-505/standards ; nouvelles tentatives de téléchargement en cas d'erreur 429 de Maven Central.
