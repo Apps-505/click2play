@@ -4,37 +4,28 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
 import com.leclaude.click2play.core.util.releaseQuietly
+import com.leclaude.click2play.domain.audio.PreviewKey
+import com.leclaude.click2play.domain.audio.PreviewPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
-/** État de l'aperçu : clé de l'élément en cours d'écoute, ou `null`. */
-typealias PreviewKey = Any
-
 /**
- * Lecteur d'aperçu utilisé dans l'application (bibliothèque, découpage).
+ * [PreviewPlayer] fondé sur le `MediaPlayer` d'Android.
  *
- * Une seule écoute à la fois ; à libérer avec [release] (ex. `ViewModel.onCleared`).
  * Instance non partagée : chaque ViewModel reçoit la sienne.
  */
-class PreviewPlayer {
+class DefaultPreviewPlayer : PreviewPlayer {
     private var player: MediaPlayer? = null
     private val _playing = MutableStateFlow<PreviewKey?>(null)
 
-    /** Clé de l'élément en cours d'écoute. */
-    val playing: StateFlow<PreviewKey?> = _playing.asStateFlow()
+    override val playing: StateFlow<PreviewKey?> = _playing.asStateFlow()
 
-    /** Position de lecture en ms (0 si rien n'est lu). */
-    val positionMs: Long get() = player?.takeIf { _playing.value != null }?.currentPosition?.toLong() ?: 0L
+    override val positionMs: Long get() = player?.takeIf { _playing.value != null }?.currentPosition?.toLong() ?: 0L
 
-    /**
-     * Lit [file] à partir de [startMs].
-     *
-     * @param key identifie l'élément lu (ex. l'id du clip).
-     */
     @Suppress("TooGenericExceptionCaught")
-    fun play(key: PreviewKey, file: File, startMs: Long = 0) {
+    override fun play(key: PreviewKey, file: File, startMs: Long) {
         stop()
         val mp = MediaPlayer()
         player = mp
@@ -65,7 +56,7 @@ class PreviewPlayer {
         }
     }
 
-    fun stop() {
+    override fun stop() {
         player?.run {
             setOnCompletionListener(null)
             setOnErrorListener(null)
@@ -76,7 +67,7 @@ class PreviewPlayer {
         _playing.value = null
     }
 
-    fun release() = stop()
+    override fun release() = stop()
 
     private companion object {
         const val TAG = "PreviewPlayer"

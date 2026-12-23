@@ -3,12 +3,12 @@ package com.leclaude.click2play.feature.library
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.domain.audio.PreviewPlayer
 import com.leclaude.click2play.domain.library.LibraryQuery
 import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
-import com.leclaude.click2play.media.preview.PreviewPlayer
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

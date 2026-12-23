@@ -17,6 +17,12 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
     /** clipId → noms des widgets qui l'utilisent. */
     var usages: Map<Long, List<String>> = emptyMap()
 
+    /** Découpages demandés : clip source, début, fin. */
+    val trims = mutableListOf<Triple<Long, Long, Long>>()
+
+    /** Si renseignée, le découpage échoue avec cette erreur. */
+    var trimError: Exception? = null
+
     override fun observeClips(): Flow<List<AudioClip>> = clips
 
     override suspend fun getClip(id: Long) = clips.value.firstOrNull { it.id == id }
@@ -35,6 +41,10 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
         return DeleteResult.Deleted
     }
 
-    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip =
-        error("Not used in these tests")
+    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip {
+        trimError?.let { throw it }
+        trims += Triple(sourceId, startMs, endMs)
+        val source = checkNotNull(getClip(sourceId))
+        return source.copy(id = sourceId + 1, displayName = "${source.displayName} (2)", durationMs = endMs - startMs)
+    }
 }

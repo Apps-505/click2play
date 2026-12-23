@@ -1,14 +1,15 @@
 package com.leclaude.click2play.media.di
 
 import com.leclaude.click2play.core.di.DefaultDispatcher
+import com.leclaude.click2play.domain.audio.PreviewPlayer
+import com.leclaude.click2play.domain.audio.WaveformExtractor
 import com.leclaude.click2play.media.decoder.AudioInspector
 import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.playback.AudioFocusController
 import com.leclaude.click2play.media.playback.PlaybackMemory
-import com.leclaude.click2play.media.preview.PreviewPlayer
+import com.leclaude.click2play.media.preview.DefaultPreviewPlayer
 import com.leclaude.click2play.media.trim.AudioTrimmer
-import com.leclaude.click2play.media.waveform.WaveformExtractor
-import org.koin.core.module.dsl.factoryOf
+import com.leclaude.click2play.media.waveform.DefaultWaveformExtractor
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -22,8 +23,10 @@ val mediaModule =
         singleOf(::AudioInspector)
         singleOf(::PcmDecoder)
         single { AudioTrimmer(decoder = get(), dispatcher = get(named<DefaultDispatcher>())) }
-        single { WaveformExtractor(decoder = get(), dispatcher = get(named<DefaultDispatcher>())) }
+        single<WaveformExtractor> {
+            DefaultWaveformExtractor(decoder = get(), dispatcher = get(named<DefaultDispatcher>()))
+        }
         singleOf(::PlaybackMemory)
         singleOf(::AudioFocusController)
-        factoryOf(::PreviewPlayer)
+        factory<PreviewPlayer> { DefaultPreviewPlayer() }
     }
