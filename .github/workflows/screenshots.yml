@@ -6,8 +6,6 @@ name: Captures de référence
 # de l'interface ou du schéma. Workflow commun aux applis d'Apps-505 : captures-reference.yml du repo standards.
 on:
   workflow_dispatch:
-  push:
-    branches: [ci/captures-reference]
 
 permissions:
   actions: write
