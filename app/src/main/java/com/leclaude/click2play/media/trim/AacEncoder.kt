@@ -4,6 +4,7 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import com.leclaude.click2play.core.util.releaseQuietly
 import com.leclaude.click2play.media.decoder.PcmFormat
 import com.leclaude.click2play.media.decoder.PcmMath
 import java.io.BufferedInputStream
@@ -37,9 +38,9 @@ internal class AacEncoder(private val format: PcmFormat, private val isActive: (
             if (!muxerStarted) throw IOException("Encoder produced no output")
             muxer.stop()
         } finally {
-            runCatching { encoder.stop() }
-            runCatching { encoder.release() }
-            runCatching { muxer.release() }
+            releaseQuietly { encoder.stop() }
+            releaseQuietly { encoder.release() }
+            releaseQuietly { muxer.release() }
         }
     }
 

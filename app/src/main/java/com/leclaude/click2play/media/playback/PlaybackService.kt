@@ -17,6 +17,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.net.toUri
 import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.R
+import com.leclaude.click2play.core.util.releaseQuietly
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRepository
@@ -256,7 +257,7 @@ class PlaybackService : Service() {
             setOnCompletionListener(null)
             setOnErrorListener(null)
             setOnPreparedListener(null)
-            runCatching { stop() }
+            releaseQuietly { stop() }
             release()
         }
         player = null
