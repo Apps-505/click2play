@@ -18,12 +18,12 @@ L'application suit l'architecture recommandée par Google (*Guide to app archite
                 ▼
  ┌─────────── data ────────────┐     ┌───────── media ─────────┐
  │ Room (DAO, entités)          │     │ PcmDecoder              │
- │ AppFileStorage               │────►│ WaveformExtractor       │
+ │ AppFileStorage               │────►│ DefaultWaveformExtractor│
  │ Default*Repository           │     │ AudioTrimmer            │
  └─────────────────────────────┘     └─────────────────────────┘
 ```
 
-Règle de dépendance : `feature` → `domain` ← `data`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `WidgetRefresher`), ce qui permet de les tester avec des doublures en mémoire.
+Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `WidgetRefresher`, `PreviewPlayer`, `WaveformExtractor`), ce qui permet de les tester avec des doublures en mémoire.
 
 ## Injection de dépendances (Koin)
 
@@ -89,7 +89,7 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 
 ## Découpage
 
-1. `WaveformExtractor` décode le fichier en PCM (`PcmDecoder`, `MediaCodec`) et garde le pic de chaque colonne (`PeakAccumulator`).
+1. `DefaultWaveformExtractor` décode le fichier en PCM (`PcmDecoder`, `MediaCodec`) et garde le pic de chaque colonne (`PeakAccumulator`).
 2. L'utilisateur place deux poignées sur la forme d'onde (`WaveformSelector`) ; durée minimale 100 ms. Une marge de 28 dp éloigne les poignées des bords de l'écran (gestes système), le glissement est relatif (la poignée suit le déplacement du doigt sans sauter), et des boutons −/+ ajustent chaque poignée de 0,1 s.
 3. `AudioTrimmer` choisit la sortie selon le codec (`TrimOutput`) :
 
