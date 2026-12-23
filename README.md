@@ -90,7 +90,7 @@ Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets
 | Workflow | Déclenchement | Étapes |
 |---|---|---|
 | `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 12 dans un second job |
-| `release.yml` | Publication d'une Release GitHub | Build avec la version de l'étiquette, APK joint à la Release |
+| `release.yml` | Publication d'une Release GitHub ; à la main ou PR qui le modifie (essai à blanc) | Contrôle de l'étiquette et du CHANGELOG, ktlint, detekt, tests, lint, APK joint à la Release (workflow commun `release-android.yml` du repo standards) |
 
 Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
 
@@ -99,7 +99,7 @@ Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour d
 ## Versions et publication
 
 - Le nom de version (`appVersionName`) est dans `gradle.properties` ; le code de version est le nombre de commits, calculé par le CI, donc toujours croissant.
-- Pour publier : compléter `CHANGELOG.md`, puis sur GitHub *Releases* → *Draft a new release*, créer l'étiquette `vX.Y.Z` et publier. L'APK `click2play-X.Y.Z.apk` est joint automatiquement quelques minutes plus tard.
+- Pour publier : un agent prépare la version (section `## [X.Y.Z]` du CHANGELOG, `appVersionName` dans `gradle.properties`), puis sur GitHub *Releases* → *Draft a new release*, créer l'étiquette `vX.Y.Z`, *Generate release notes* et publier. L'APK `click2play-X.Y.Z.apk` est joint automatiquement quelques minutes plus tard ; en cas d'échec, la description de la Release commence par « ⚠️ APK non joints ». Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
 
 ## Documentation
 
