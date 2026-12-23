@@ -27,8 +27,8 @@ jobs:
 
       - uses: Apps-505/standards/.github/actions/version-android@main
 
-      # .editorconfig et detekt.yml identiques à la référence du repo standards (dossier configs/).
-      - uses: Apps-505/standards/.github/actions/verifier-configs@main
+      # Hook, procédures, modèles, .editorconfig et detekt.yml identiques aux références du repo standards.
+      - uses: Apps-505/standards/.github/actions/verifier-copies@main
 
       - name: Style et analyse statique (ktlint, detekt)
         run: ./gradlew ktlintCheck detekt

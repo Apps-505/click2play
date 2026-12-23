@@ -6,14 +6,19 @@ body:
     id: need
     attributes:
       label: Besoin
-      placeholder: Quel problème cette évolution résout-elle ?
+      description: Ce qui manque ou ce qui gêne aujourd'hui.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposition
-      placeholder: Comment l'application devrait-elle se comporter ?
+      description: Comment l'application devrait se comporter.
+  - type: textarea
+    id: rules
+    attributes:
+      label: Règles et cas limites
+      description: Règles concernées, cas particuliers, exemples chiffrés.
   - type: textarea
     id: alternatives
     attributes:

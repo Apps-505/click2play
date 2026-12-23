@@ -2,7 +2,7 @@
 # Charge les règles communes d'Apps-505 (repo standards) dans le contexte de chaque session Claude Code :
 # le sommaire RULES.md et regles/travail.md, à lire à chaque demande. Les autres fichiers de regles/ sont copiés
 # en local : l'agent lit ceux dont il a besoin. Si les règles sont inaccessibles, affiche un avertissement et
-# demande à l'agent de prévenir le propriétaire. Copie identique dans chaque repo : voir le README de standards.
+# demande à l'agent de prévenir le propriétaire. Référence : dossier copies/ du repo standards ; ne pas modifier la copie d'une appli.
 set -uo pipefail
 
 URL=https://raw.githubusercontent.com/Apps-505/standards/main
