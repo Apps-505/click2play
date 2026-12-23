@@ -41,18 +41,20 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.leclaude.click2play.R
+import com.leclaude.click2play.core.di.IoDispatcher
 import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetShape
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.media.playback.PlaybackService
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import org.koin.core.qualifier.named
 
 /** Données d'affichage d'un widget, prêtes pour Glance. */
 private data class WidgetUiState(val name: String, val backgroundArgb: Int, val shape: WidgetShape, val icon: Bitmap?)
@@ -70,6 +72,7 @@ class Click2PlayWidget :
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val repository: WidgetRepository = get()
+        val ioDispatcher: CoroutineDispatcher = get(named<IoDispatcher>())
 
         val states =
             repository
@@ -85,7 +88,7 @@ class Click2PlayWidget :
                             },
                         )
                     }
-                }.flowOn(Dispatchers.IO)
+                }.flowOn(ioDispatcher)
         val initial = states.first()
 
         provideContent {

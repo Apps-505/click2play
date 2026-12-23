@@ -109,6 +109,8 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 - **Glance** (`Click2PlayWidget`) avec `SizeMode.Exact`. Deux formes (`WidgetShape`) : carré arrondi qui occupe toute la place, ou cercle inscrit (diamètre = plus petit côté, contenu resserré de 17 % pour rester dans le rond).
 - Le nom est facultatif. S'il est renseigné, il s'affiche sous l'icône (dans le cercle pour un widget rond) quand la forme mesure au moins 100 dp de haut. Constante : `Click2PlayWidget.LABEL_MIN_HEIGHT`. Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
+- L'icône par défaut et le nom sont en noir ou en blanc selon la couleur de fond, pour rester lisibles (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
+- Réglages validés par le propriétaire le 2026-12-23 : double appui 400 ms, nom affiché dès 100 dp, extrait d'au moins 100 ms, marge de la forme d'onde 28 dp, icônes réduites à 256 px, couleur automatique de l'icône par défaut.
 - Le widget observe la configuration en base (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.
 - Un widget sans configuration (ex. restauré sur un nouvel appareil) affiche « Appuyer pour configurer ».
