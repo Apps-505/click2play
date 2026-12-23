@@ -1,57 +1,24 @@
 name: Release
 
-# Publier une Release sur GitHub (étiquette vX.Y.Z) compile l'APK et le joint à la Release.
+# Publier une Release GitHub (étiquette vX.Y.Z) compile les APK et les joint à la Release.
+# Workflow commun aux applis d'Apps-505 : release-android.yml du repo standards (procédure de publication dans son README).
+# Lancé à la main (onglet Actions) ou par une PR qui modifie ce fichier : essai à blanc, APK dans les artefacts.
 on:
   release:
     types: [published]
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/release.yml]
 
 permissions:
   contents: write
 
 jobs:
   apk:
-    runs-on: ubuntu-latest
-    env:
-      DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Version
-        run: |
-          echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
-
-      # Clé de test fixe (Secrets GitHub) : l'APK s'installe par-dessus la version précédente.
-      # Obligatoire sur main et pour une release ; absente des PR Dependabot, qui utilisent une clé jetable.
-      - name: Clé de signature de test
-        env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
-            echo "DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
-          elif [ "${{ github.event_name }}" = pull_request ]; then
-            echo "::notice::Secret DEBUG_KEYSTORE_BASE64 absent : APK signé avec une clé jetable, non installable par-dessus"
-          else
-            echo "::error::Secret DEBUG_KEYSTORE_BASE64 absent : l'APK ne pourrait pas s'installer par-dessus la version précédente"
-            exit 1
-          fi
-
-      - name: Build
-        run: ./gradlew assembleDebug -PappVersionName="$VERSION_NAME" -PappVersionCode="$VERSION_CODE"
-
-      - name: Joindre l'APK à la Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp app/build/outputs/apk/debug/app-debug.apk "click2play-$VERSION_NAME.apk"
-          gh release upload "$GITHUB_REF_NAME" "click2play-$VERSION_NAME.apk" --clobber
+    uses: Apps-505/standards/.github/workflows/release-android.yml@ci/release-commune
+    with:
+      appli: click2play
+      verifications: ktlintCheck detekt verifyRoborazziDebug lintDebug
+      propriete-version-name: appVersionName
+      propriete-version-code: appVersionCode
+    secrets: inherit
