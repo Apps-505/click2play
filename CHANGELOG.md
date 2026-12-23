@@ -11,6 +11,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Modifié
 - CI plus rapide sur les PR : rien à compiler pour de la documentation seule, tests sur émulateur seulement si la base peut être touchée ; tout reste vérifié sur `main` (ADR 0011).
+- Les ViewModels ne dépendent plus que d'interfaces : lecteur d'aperçu et forme d'onde passent par `PreviewPlayer` et `WaveformExtractor` (domaine). Tests du ViewModel de découpage. Aucun changement visible.
 - Fichiers communs aux applis d'Apps-505, copiés du repo standards et comparés par la CI : hook de démarrage, procédures pour les agents (`.claude/skills/`), modèle de PR, formulaire d'évolution, modèle d'ADR. Formulaire de bug aligné entre les applis.
 - Hook de démarrage et `AGENTS.md` adaptés aux règles communes découpées par sujet (`regles/` du repo standards).
 - Avertissements du compilateur Kotlin corrigés : une erreur à la libération d'un lecteur ou d'un codec est désormais journalisée au lieu d'être ignorée. Aucun changement visible.

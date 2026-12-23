@@ -3,8 +3,8 @@ package com.leclaude.click2play.feature.library
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.leclaude.click2play.domain.library.SortField
-import com.leclaude.click2play.media.preview.PreviewPlayer
 import com.leclaude.click2play.testing.FakeAudioLibraryRepository
+import com.leclaude.click2play.testing.FakePreviewPlayer
 import com.leclaude.click2play.testing.MainDispatcherRule
 import com.leclaude.click2play.testing.clip
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,7 +30,7 @@ class LibraryViewModelTest {
         )
 
     // Créé à la demande, après l'installation de MainDispatcherRule.
-    private val viewModel by lazy { LibraryViewModel(repository, PreviewPlayer()) }
+    private val viewModel by lazy { LibraryViewModel(repository, FakePreviewPlayer()) }
 
     /** Garde `uiState` actif (partagé avec WhileSubscribed) pendant le test. */
     private fun TestScope.collectState() =

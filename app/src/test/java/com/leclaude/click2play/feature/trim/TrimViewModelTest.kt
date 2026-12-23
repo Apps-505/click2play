@@ -1,0 +1,137 @@
+package com.leclaude.click2play.feature.trim
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
+import app.cash.turbine.test
+import com.google.common.truth.Truth.assertThat
+import com.leclaude.click2play.testing.FakeAudioLibraryRepository
+import com.leclaude.click2play.testing.FakePreviewPlayer
+import com.leclaude.click2play.testing.FakeWaveformExtractor
+import com.leclaude.click2play.testing.MainDispatcherRule
+import com.leclaude.click2play.testing.clip
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TrimViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeAudioLibraryRepository(listOf(clip(CLIP_ID, "Buzzer", durationMs = 1_000)))
+    private val player = FakePreviewPlayer()
+
+    private fun viewModel(waveform: FakeWaveformExtractor = FakeWaveformExtractor(), clipId: Long = CLIP_ID) =
+        TrimViewModel(SavedStateHandle(mapOf(TrimViewModel.ARG_CLIP_ID to clipId)), repository, waveform, player)
+
+    @Test
+    fun `selects the whole clip and shows its waveform`() = runTest {
+        val waveform = FakeWaveformExtractor()
+        val state = viewModel(waveform).state.value
+        assertThat(state.startMs).isEqualTo(0)
+        assertThat(state.endMs).isEqualTo(1_000)
+        assertThat(state.peaks).isSameInstanceAs(waveform.peaks)
+        assertThat(state.waveformFailed).isFalse()
+        assertThat(state.canSave).isTrue()
+    }
+
+    @Test
+    fun `an unreadable file still allows trimming, without waveform`() = runTest {
+        val state = viewModel(FakeWaveformExtractor(IOException("unreadable"))).state.value
+        assertThat(state.waveformFailed).isTrue()
+        assertThat(state.peaks).isNull()
+        assertThat(state.canSave).isTrue()
+    }
+
+    @Test
+    fun `an unknown clip cannot be saved`() = runTest {
+        val viewModel = viewModel(clipId = 99)
+        viewModel.onSave()
+        assertThat(viewModel.state.value.canSave).isFalse()
+        assertThat(repository.trims).isEmpty()
+    }
+
+    @Test
+    fun `handles stay ordered and inside the clip`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onHandleMove(TrimHandle.END, 0.5f)
+        viewModel.onHandleMove(TrimHandle.START, 0.9f)
+        assertThat(viewModel.state.value.startMs).isEqualTo(500 - TrimSelection.MIN_SELECTION_MS)
+        viewModel.onNudge(TrimHandle.END, 10_000)
+        assertThat(viewModel.state.value.endMs).isEqualTo(1_000)
+        viewModel.onNudge(TrimHandle.START, -TrimViewModel.NUDGE_STEP_MS)
+        assertThat(viewModel.state.value.startMs).isEqualTo(300)
+    }
+
+    @Test
+    fun `preview plays the selection and stops at its end`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onStartChange(200)
+        viewModel.onEndChange(600)
+
+        viewModel.onTogglePlay()
+        assertThat(player.lastStartMs).isEqualTo(200)
+        assertThat(viewModel.state.value.playheadMs).isEqualTo(200)
+
+        player.positionMs = 400
+        advanceTimeBy(TICK_MS)
+        assertThat(viewModel.state.value.playheadMs).isEqualTo(400)
+
+        player.positionMs = 600
+        advanceTimeBy(TICK_MS)
+        assertThat(viewModel.state.value.playheadMs).isNull()
+        assertThat(player.playing.value).isNull()
+    }
+
+    @Test
+    fun `a second tap stops the preview`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onTogglePlay()
+        viewModel.onTogglePlay()
+        assertThat(viewModel.state.value.playheadMs).isNull()
+        assertThat(player.playing.value).isNull()
+    }
+
+    @Test
+    fun `saving stops the preview and creates a copy of the selection`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onStartChange(200)
+        viewModel.onTogglePlay()
+        viewModel.eventFlow.test {
+            viewModel.onSave()
+            assertThat(awaitItem()).isEqualTo(TrimEvent.Saved("Buzzer (2)"))
+        }
+        assertThat(repository.trims).containsExactly(Triple(CLIP_ID, 200L, 1_000L))
+        assertThat(player.playing.value).isNull()
+        assertThat(viewModel.state.value.isSaving).isFalse()
+    }
+
+    @Test
+    fun `a failed save is reported and can be retried`() = runTest {
+        repository.trimError = IOException("disk full")
+        val viewModel = viewModel()
+        viewModel.eventFlow.test {
+            viewModel.onSave()
+            assertThat(awaitItem()).isEqualTo(TrimEvent.SaveFailed)
+        }
+        assertThat(viewModel.state.value.canSave).isTrue()
+    }
+
+    @Test
+    fun `leaving the screen releases the player`() = runTest {
+        val store = ViewModelStore()
+        store.put("trim", viewModel())
+        store.clear()
+        assertThat(player.released).isTrue()
+    }
+
+    private companion object {
+        const val CLIP_ID = 1L
+
+        /** Un peu plus que l'intervalle de rafraîchissement de la position. */
+        const val TICK_MS = 50L
+    }
+}

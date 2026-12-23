@@ -4,10 +4,10 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.domain.audio.PreviewPlayer
+import com.leclaude.click2play.domain.audio.WaveformExtractor
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
-import com.leclaude.click2play.media.preview.PreviewPlayer
-import com.leclaude.click2play.media.waveform.WaveformExtractor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
