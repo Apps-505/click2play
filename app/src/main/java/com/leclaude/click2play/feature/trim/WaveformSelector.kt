@@ -111,12 +111,12 @@ fun WaveformSelector(
         if (peaks.isNotEmpty()) {
             val barWidth = usable / peaks.size
             peaks.forEachIndexed { i, peak ->
-                val fraction = (i + 0.5f) / peaks.size
-                val barHeight = (peak * h * 0.8f).coerceAtLeast(2f)
+                val fraction = (i + BAR_CENTER) / peaks.size
+                val barHeight = (peak * h * MAX_BAR_HEIGHT_RATIO).coerceAtLeast(2f)
                 drawRect(
                     color = if (fraction in start..end) selectedColor else unselectedColor,
                     topLeft = Offset(pad + i * barWidth, mid - barHeight / 2f),
-                    size = Size((barWidth * 0.7f).coerceAtLeast(1f), barHeight),
+                    size = Size((barWidth * BAR_FILL_RATIO).coerceAtLeast(1f), barHeight),
                 )
             }
         }
@@ -139,3 +139,12 @@ fun WaveformSelector(
         }
     }
 }
+
+/** Milieu d'une colonne de la forme d'onde, en fraction de sa largeur. */
+private const val BAR_CENTER = 0.5f
+
+/** Hauteur du pic le plus fort, en fraction de la hauteur du composant. */
+private const val MAX_BAR_HEIGHT_RATIO = 0.8f
+
+/** Largeur dessinée d'une barre, en fraction de sa colonne (le reste sépare les barres). */
+private const val BAR_FILL_RATIO = 0.7f

@@ -28,7 +28,8 @@ import android.graphics.Color as AndroidColor
  */
 @Composable
 fun ColorPickerDialog(initialArgb: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
-    val initialHsv = remember(initialArgb) { FloatArray(3).also { AndroidColor.colorToHSV(initialArgb, it) } }
+    val initialHsv =
+        remember(initialArgb) { FloatArray(HSV_COMPONENTS).also { AndroidColor.colorToHSV(initialArgb, it) } }
     val hue = rememberSliderState(value = initialHsv[0], trackRange = 0f..MAX_HUE)
     val saturation = rememberSliderState(value = initialHsv[1])
     val brightness = rememberSliderState(value = initialHsv[2])
@@ -61,3 +62,6 @@ fun ColorPickerDialog(initialArgb: Int, onDismiss: () -> Unit, onConfirm: (Int) 
 
 /** Teinte maximale du modèle TSL (degrés). */
 private const val MAX_HUE = 360f
+
+/** Nombre de composantes d'une couleur TSL : teinte, saturation, luminosité. */
+private const val HSV_COMPONENTS = 3

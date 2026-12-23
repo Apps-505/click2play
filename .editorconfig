@@ -1,3 +1,5 @@
+# Fichier commun aux applis d'Apps-505. Référence : configs/.editorconfig du repo standards.
+# Ne pas le modifier ici : la CI le compare à la référence (RULES.md, § 5).
 root = true
 
 [*]
@@ -9,7 +11,6 @@ indent_style = space
 indent_size = 4
 
 [*.{kt,kts}]
-# Style Android Studio, commun aux projets Apps-505 (voir RULES.md de Apps-505/standards).
 ktlint_code_style = android_studio
 max_line_length = 120
 ij_kotlin_allow_trailing_comma = true
@@ -22,3 +23,8 @@ indent_size = 4
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Schémas générés par Room : laissés tels quels.
+[**/schemas/**.json]
+insert_final_newline = false
+indent_size = 2

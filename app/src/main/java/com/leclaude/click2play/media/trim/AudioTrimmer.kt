@@ -129,7 +129,7 @@ constructor(
             muxer.start()
 
             extractor.seekTo(range.first, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
-            val written = copySamples(extractor, muxer, outTrack, bufferSizeOf(format), range, context)
+            val written = extractor.copySamplesTo(muxer, outTrack, bufferSizeOf(format), range, context)
             context.ensureActive()
             if (written == 0) throw IOException("Empty selection")
             muxer.stop()
@@ -146,8 +146,7 @@ constructor(
     }
 
     /** @return le nombre d'échantillons écrits. */
-    private fun copySamples(
-        extractor: MediaExtractor,
+    private fun MediaExtractor.copySamplesTo(
         muxer: MediaMuxer,
         outTrack: Int,
         bufferSize: Int,
@@ -158,16 +157,16 @@ constructor(
         val info = MediaCodec.BufferInfo()
         var written = 0
         while (context.isActive) {
-            val size = extractor.readSampleData(buffer, 0)
-            val time = extractor.sampleTime
+            val size = readSampleData(buffer, 0)
+            val time = sampleTime
             if (size < 0 || time >= range.last) return written
             if (time >= range.first) {
-                val isSync = extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
+                val isSync = sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                 info.set(0, size, time - range.first, if (isSync) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
                 muxer.writeSampleData(outTrack, buffer, info)
                 written++
             }
-            extractor.advance()
+            advance()
         }
         return written
     }

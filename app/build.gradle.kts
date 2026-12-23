@@ -94,6 +94,8 @@ android {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    // Tous les jeux de sources, y compris les tests instrumentés (androidTest).
+    source.setFrom(files("src"))
     parallel = true
 }
 
