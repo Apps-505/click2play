@@ -11,6 +11,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Modifié
 - Hook de démarrage et `AGENTS.md` adaptés aux règles communes découpées par sujet (`regles/` du repo standards).
+- Avertissements du compilateur Kotlin corrigés : une erreur à la libération d'un lecteur ou d'un codec est désormais journalisée au lieu d'être ignorée. Aucun changement visible.
 - Dispatcher des lectures d'icônes injecté par Koin dans le widget et son aperçu, au lieu d'être écrit en dur (règle commune). Aucun changement visible.
 - `.editorconfig` et `detekt.yml` communs aux applis d'Apps-505, comparés à la référence par la CI ; detekt analyse aussi les tests instrumentés. Code adapté aux limites plus strictes, sans changement de comportement.
 - Workflow « Captures de référence », commun aux applis d'Apps-505 : enregistre les images de référence et le schéma Room depuis l'onglet Actions, et commente la PR avec les images avant et après. La CI vérifie que le schéma Room est enregistré et qu'un schéma publié ne change pas.

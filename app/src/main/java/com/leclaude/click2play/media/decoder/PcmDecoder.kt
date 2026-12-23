@@ -4,6 +4,7 @@ import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import com.leclaude.click2play.core.util.releaseQuietly
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -57,8 +58,8 @@ class PcmDecoder {
         } catch (e: IllegalStateException) {
             throw IOException("Decoding failed for $file", e)
         } finally {
-            runCatching { codec?.stop() }
-            runCatching { codec?.release() }
+            releaseQuietly { codec?.stop() }
+            releaseQuietly { codec?.release() }
             extractor.release()
         }
     }

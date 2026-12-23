@@ -3,6 +3,7 @@ package com.leclaude.click2play.media.preview
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
+import com.leclaude.click2play.core.util.releaseQuietly
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -68,7 +69,7 @@ class PreviewPlayer {
         player?.run {
             setOnCompletionListener(null)
             setOnErrorListener(null)
-            runCatching { stop() }
+            releaseQuietly { stop() }
             release()
         }
         player = null

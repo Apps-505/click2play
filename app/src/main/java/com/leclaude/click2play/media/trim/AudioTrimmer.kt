@@ -6,6 +6,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.util.Log
 import com.leclaude.click2play.core.di.DefaultDispatcher
+import com.leclaude.click2play.core.util.releaseQuietly
 import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.decoder.PcmFormat
 import com.leclaude.click2play.media.decoder.PcmMath
@@ -134,7 +135,7 @@ constructor(
             if (written == 0) throw IOException("Empty selection")
             muxer.stop()
         } finally {
-            runCatching { muxer?.release() }
+            releaseQuietly { muxer?.release() }
             extractor.release()
         }
     }
