@@ -5,6 +5,8 @@ description: Met à jour les captures de référence des tests d'écran (Roboraz
 
 # Mettre à jour les captures de référence
 
+**Annoncer la procédure** : la première ligne de la réponse au propriétaire est « Procédure suivie : `captures-reference` », même si la réponse ne contient que des questions.
+
 Règles : `regles/code.md` du repo standards (§ 6). Les références ne s'enregistrent que par le workflow « Captures de référence », jamais depuis une autre machine : le rendu peut différer.
 
 ## 1. Vérifier que le changement est voulu

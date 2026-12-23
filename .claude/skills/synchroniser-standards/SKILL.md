@@ -5,6 +5,8 @@ description: Remet à jour les fichiers communs copiés depuis le repo Apps-505/
 
 # Synchroniser les fichiers communs
 
+**Annoncer la procédure** : la première ligne de la réponse au propriétaire est « Procédure suivie : `synchroniser-standards` », même si la réponse ne contient que des questions.
+
 Les références sont dans le repo `Apps-505/standards` : `copies/` (même chemin que dans l'appli) et `configs/`. **Ne jamais modifier la copie d'une appli** : la CI échoue.
 
 ## 1. Modifier la référence, si c'est la demande

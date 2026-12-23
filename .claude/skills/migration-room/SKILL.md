@@ -5,6 +5,8 @@ description: Fait évoluer la base de données Room sans perdre les données (ve
 
 # Changer le schéma Room
 
+**Annoncer la procédure** : la première ligne de la réponse au propriétaire est « Procédure suivie : `migration-room` », même si la réponse ne contient que des questions.
+
 Règles : `regles/code.md` du repo standards (§ 7). Jamais `fallbackToDestructiveMigration` ; un schéma déjà sur `main` ne change jamais.
 
 ## 1. Demander ce qui n'est pas dit

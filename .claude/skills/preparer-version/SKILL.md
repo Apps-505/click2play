@@ -5,6 +5,8 @@ description: Prépare une version publiable de l'appli (CHANGELOG, numéro de ve
 
 # Préparer une version
 
+**Annoncer la procédure** : la première ligne de la réponse au propriétaire est « Procédure suivie : `preparer-version` », même si la réponse ne contient que des questions.
+
 Règles : `regles/publication.md` du repo standards (§ 10). L'agent prépare ; **seul le propriétaire publie la Release** (l'agent ne peut pas créer d'étiquette).
 
 ## 1. Vérifier
