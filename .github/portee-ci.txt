@@ -1,0 +1,27 @@
+# Ce que la CI peut éviter sur une PR (ADR 0011). Format : action portee-ci du repo Apps-505/standards.
+# Dans le doute, ne rien ajouter : un fichier non listé lance tous les tests.
+
+# Compilé et testé, mais sans effet sur la base de données, donc sans tests sur émulateur.
+# Attention : core, domain, data, di et res/xml ne sont pas listés, la base ou ses tests s'en servent.
+sans-base app/src/main/java/com/leclaude/click2play/(feature|media|ui|widget)/.*
+sans-base app/src/main/res/(drawable|layout|mipmap-anydpi|values|values-fr)/.*
+sans-base app/src/test/.*
+
+# Classement attendu, vérifié à chaque passage : exemple <compilation> <émulateur> <fichiers>
+exemple false false README.md docs/GUIDE.md docs/adr/0001-architecture-en-couches-et-hilt.md .github/ISSUE_TEMPLATE/bug_report.yml
+exemple true false .github/pull_request_template.md docs/GUIDE.md
+exemple true false .claude/skills/migration-room/SKILL.md
+exemple true false docs/adr/template.md
+exemple true false CHANGELOG.md app/src/main/java/com/leclaude/click2play/feature/library/LibraryScreen.kt
+exemple true false app/src/main/res/values-fr/strings.xml app/src/test/screenshots/a.png
+exemple true false app/src/main/java/com/leclaude/click2play/media/playback/PlaybackService.kt
+exemple true true app/src/main/java/com/leclaude/click2play/feature/library/LibraryScreen.kt app/src/main/java/com/leclaude/click2play/data/local/entity/Entities.kt
+exemple true true app/src/main/java/com/leclaude/click2play/domain/model/WidgetSettings.kt
+exemple true true app/schemas/x/3.json
+exemple true true app/src/androidTest/java/T.kt
+exemple true true gradle/libs.versions.toml
+exemple true true app/build.gradle.kts
+exemple true true .editorconfig
+exemple true true .github/workflows/ci.yml
+exemple true true .github/portee-ci.txt
+exemple true true nouveau-dossier/README.txt

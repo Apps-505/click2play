@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- CI plus rapide sur les PR : rien à compiler pour de la documentation seule, tests sur émulateur seulement si la base peut être touchée ; tout reste vérifié sur `main` (ADR 0011).
 - Fichiers communs aux applis d'Apps-505, copiés du repo standards et comparés par la CI : hook de démarrage, procédures pour les agents (`.claude/skills/`), modèle de PR, formulaire d'évolution, modèle d'ADR. Formulaire de bug aligné entre les applis.
 - Hook de démarrage et `AGENTS.md` adaptés aux règles communes découpées par sujet (`regles/` du repo standards).
 - Avertissements du compilateur Kotlin corrigés : une erreur à la libération d'un lecteur ou d'un codec est désormais journalisée au lieu d'être ignorée. Aucun changement visible.

@@ -95,7 +95,9 @@ Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets
 | `release.yml` | Publication d'une Release GitHub ; à la main ou PR qui le modifie (essai à blanc) | Contrôle de l'étiquette et du CHANGELOG, ktlint, detekt, tests, lint, APK joint à la Release (workflow commun `release-android.yml` du repo standards) |
 | `screenshots.yml` (« Captures de référence ») | À la main, sur la branche d'une PR | Enregistre et committe les images de référence et le schéma Room, commente la PR avec les images avant et après (workflow commun `captures-reference.yml` du repo standards) |
 
-Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
+Sur une PR, `ci.yml` ne lance que l'utile : rien pour de la documentation seule, pas d'émulateur si rien ne touche la base (chemins dans `.github/portee-ci.txt`, [ADR 0011](docs/adr/0011-ci-allegee-sur-les-pr.md)). Sur `main`, tout est vérifié.
+
+Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, tri des vérifications, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
 
 Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour des bibliothèques et des actions.
 
