@@ -14,8 +14,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Sur une PR, évite le travail inutile selon les fichiers modifiés (ADR 0011) ; sur main, tout est vérifié.
+  portee:
+    name: Portée
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.portee.outputs.code }}
+      base: ${{ steps.portee.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # commit de fusion de la PR et son premier parent, main
+
+      # Chemins propres à l'appli et exemples : .github/portee-ci.txt.
+      - uses: Apps-505/standards/.github/actions/portee-ci@main
+        id: portee
+
   build:
     name: Build, tests et analyse
+    needs: portee
+    # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
+    if: ${{ !cancelled() && needs.portee.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -73,6 +93,9 @@ jobs:
 
   instrumented:
     name: Tests instrumentés (émulateur)
+    needs: portee
+    # Sauté, un job exigé compte comme réussi : on ne saute que sur un « false » explicite, jamais si « portee » échoue.
+    if: ${{ !cancelled() && needs.portee.outputs.base != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
