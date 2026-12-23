@@ -1,0 +1,22 @@
+name: Captures de référence
+
+# Enregistre les captures de référence des tests d'écran (Roborazzi) et le schéma Room exporté,
+# et les committe sur la branche choisie, et commente la PR avec les images avant/après. Une fois les images
+# vérifiées, un agent pousse un commit (vide au besoin) : il lance la CI et débloque la PR.
+# À lancer à la main sur la branche de la PR (onglet Actions › Run workflow) après une modification volontaire
+# de l'interface ou du schéma. Workflow commun aux applis d'Apps-505 : captures-reference.yml du repo standards.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  captures:
+    name: Captures
+    uses: Apps-505/standards/.github/workflows/captures-reference.yml@main
+    with:
+      taches: :app:recordRoborazziDebug
+      captures: app/src/test/screenshots
+      schemas: app/schemas

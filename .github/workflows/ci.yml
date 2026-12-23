@@ -38,6 +38,11 @@ jobs:
       - name: Build debug
         run: ./gradlew assembleDebug -PappVersionCode="$VERSION_CODE"
 
+      # Le schéma Room exporté à la compilation doit être enregistré dans le dépôt (tests de migration).
+      - uses: Apps-505/standards/.github/actions/verifier-schema-room@main
+        with:
+          dossier: app/schemas
+
       # APK de test téléchargeable depuis la page de l'exécution (onglet Actions).
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
