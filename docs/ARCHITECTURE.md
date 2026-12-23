@@ -117,6 +117,6 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 - **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, déclarer le ViewModel dans `feature/di/ViewModelModule.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.
 - **Nouvelle source de données** (cloud, synchronisation) : nouvelle implémentation des interfaces du domaine, déclarée dans `repositoryModule` (`data/di/DataModule.kt`). Les ViewModels ne changent pas.
-- **Schéma Room** : incrémenter `Click2PlayDatabase.version` et ajouter une migration ; le schéma exporté dans `app/schemas/` sert aux tests de migration.
+- **Schéma Room** : incrémenter `Click2PlayDatabase.version` et ajouter une migration ; le schéma exporté dans `app/schemas/` sert aux tests de migration ; il est enregistré par le workflow « Captures de référence » et vérifié par la CI.
 - **Modularisation** : les paquets `core`, `domain`, `data`, `media` et `feature/*` ont été pensés pour devenir des modules Gradle (`:core`, `:domain`, `:data`, `:feature:library`…) quand le projet grandira.
 - **Nouvelle langue** : ajouter `res/values-<code>/strings.xml`.

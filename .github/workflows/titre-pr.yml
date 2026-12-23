@@ -2,13 +2,39 @@ name: Titre de la PR
 
 # Vérifie que le titre de la PR suit Conventional Commits : il devient le message du commit de squash.
 # Workflow partagé par les repos d'Apps-505 (repo standards, branche main, RULES.md § 8).
+#
+# workflow_dispatch : relance par « Captures de référence » après son commit, qui ne déclenche
+# aucun workflow (jeton intégré de GitHub). Le titre est alors lu dans la PR ouverte de la branche.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
+  pr:
+    name: Recherche de la PR
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      titre: ${{ steps.pr.outputs.titre }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITRE=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq '.[0].title // ""')
+          # Le titre est écrit tel quel dans la sortie, sans être interprété.
+          { echo "titre<<FIN_DU_TITRE"; echo "$TITRE"; echo "FIN_DU_TITRE"; } >> "$GITHUB_OUTPUT"
+
   titre:
     name: PR
+    needs: pr
+    # Sur une pull request, la recherche est sautée et le titre vient de l'événement.
+    if: always() && (needs.pr.result == 'success' || needs.pr.result == 'skipped')
     uses: Apps-505/standards/.github/workflows/titre-pr.yml@main
+    with:
+      titre: ${{ needs.pr.outputs.titre }}
