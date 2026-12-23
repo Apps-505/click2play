@@ -51,7 +51,7 @@ class ScreenshotTest {
     private val clips =
         listOf(
             clip(1, "Applaudissements", importedAt = 1_734_000_000_000, durationMs = 4_200),
-            clip(2, "Buzzer", importedAt = 1_734_100_000_000, durationMs = 1_100),
+            clip(2, "Buzzer (test)", importedAt = 1_734_100_000_000, durationMs = 1_100),
             clip(3, "Éclat de rire", importedAt = 1_734_200_000_000, durationMs = 2_700),
         )
 
