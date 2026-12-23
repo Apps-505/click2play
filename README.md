@@ -71,7 +71,7 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, formes du widget |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
 
-Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR.
+Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR. Un commit d'agent (vide au besoin) lance ensuite la CI et débloque la PR.
 
 La couverture est mesurée par Kover (le code généré par Room est exclu).
 
@@ -93,7 +93,7 @@ Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets
 |---|---|---|
 | `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 12 dans un second job |
 | `release.yml` | Publication d'une Release GitHub ; à la main ou PR qui le modifie (essai à blanc) | Contrôle de l'étiquette et du CHANGELOG, ktlint, detekt, tests, lint, APK joint à la Release (workflow commun `release-android.yml` du repo standards) |
-| `screenshots.yml` (« Captures de référence ») | À la main, sur la branche d'une PR | Enregistre et committe les images de référence et le schéma Room, relance les checks, commente la PR avec les images avant et après (workflow commun `captures-reference.yml` du repo standards) |
+| `screenshots.yml` (« Captures de référence ») | À la main, sur la branche d'une PR | Enregistre et committe les images de référence et le schéma Room, commente la PR avec les images avant et après (workflow commun `captures-reference.yml` du repo standards) |
 
 Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
 
