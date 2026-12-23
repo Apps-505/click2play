@@ -32,10 +32,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.click2play.R
+import com.leclaude.click2play.core.di.IoDispatcher
 import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.domain.model.WidgetShape
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
+import org.koin.core.qualifier.named
 import java.io.File
 
 /**
@@ -55,7 +58,7 @@ fun WidgetPreview(
     size: Dp = 72.dp,
     showName: Boolean = true,
 ) {
-    val bitmap = rememberBitmap(iconFile)
+    val bitmap = iconFile?.let { rememberBitmap(it) }
     val contentColor = Color(ColorUtils.contentColorFor(backgroundArgb))
     val isCircle = shape == WidgetShape.CIRCLE
     Box(
@@ -97,13 +100,13 @@ fun WidgetPreview(
 }
 
 @Composable
-private fun rememberBitmap(file: File?): ImageBitmap? {
+private fun rememberBitmap(
+    file: File,
+    ioDispatcher: CoroutineDispatcher = koinInject(named<IoDispatcher>()),
+): ImageBitmap? {
     var bitmap by remember(file) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(file) {
-        bitmap =
-            file?.let {
-                withContext(Dispatchers.IO) { BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() }
-            }
+        bitmap = withContext(ioDispatcher) { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }
     }
     return bitmap
 }
