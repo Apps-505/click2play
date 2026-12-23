@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   apk:
-    uses: Apps-505/standards/.github/workflows/release-android.yml@ci/release-commune
+    uses: Apps-505/standards/.github/workflows/release-android.yml@main
     with:
       appli: click2play
       verifications: ktlintCheck detekt verifyRoborazziDebug lintDebug
