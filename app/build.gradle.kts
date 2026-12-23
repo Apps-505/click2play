@@ -91,6 +91,13 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        // En CI (variable CI=true), un avertissement du compilateur est une erreur ; pas en compilation locale.
+        allWarningsAsErrors.set(providers.environmentVariable("CI").map(String::toBoolean).orElse(false))
+    }
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))

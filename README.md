@@ -38,6 +38,7 @@ En ligne de commande :
 ./gradlew connectedDebugAndroidTest  # tests instrumentés (appareil ou émulateur)
 ./gradlew ktlintCheck detekt         # style et analyse statique (ktlintFormat corrige le style)
 ./gradlew lintDebug                  # lint Android (les avertissements sont bloquants)
+CI=true ./gradlew assembleDebug      # comme la CI : les avertissements du compilateur sont bloquants
 ```
 
 Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md).
