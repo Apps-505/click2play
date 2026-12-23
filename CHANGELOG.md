@@ -21,7 +21,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Mise à jour des bibliothèques : Compose (BOM 2026.12), Room 2.8, Glance 1.2, Navigation 2.10, coroutines 1.11, Robolectric 4.18, Roborazzi 1.82, Kover 0.9.11, ktlint-gradle 15.
 - Dependabot regroupe désormais toutes les dépendances Gradle dans une seule pull request (et les actions GitHub dans une autre).
 - Corrections demandées par les nouvelles vérifications du lint (ressources lues via `LocalResources`, `toUri`).
-- Version du moteur ktlint (1.8.0) fixée dans le catalogue de versions, comme dans papayo-reloaded.
+- Moteur ktlint 2.0.0, version fixée dans le catalogue de versions, comme dans papayo-reloaded.
 
 ### Ajouté
 - `AGENTS.md` et `CLAUDE.md` : les agents lisent les règles communes des projets Apps-505 (`RULES.md` du repo `standards`).
