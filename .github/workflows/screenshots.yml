@@ -15,7 +15,7 @@ permissions:
 jobs:
   captures:
     name: Captures
-    uses: Apps-505/standards/.github/workflows/captures-reference.yml@ci/captures-reference
+    uses: Apps-505/standards/.github/workflows/captures-reference.yml@main
     with:
       taches: :app:recordRoborazziDebug
       captures: app/src/test/screenshots
