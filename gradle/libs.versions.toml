@@ -24,7 +24,7 @@ roborazzi = "1.82.0"
 detekt = "1.23.8"
 ktlintGradle = "15.0.1"
 # Version du moteur ktlint utilisé par le plugin (fixée pour des résultats reproductibles, comme dans papayo-reloaded).
-ktlint = "1.8.0"
+ktlint = "2.0.0"
 kover = "0.9.11"
 
 [libraries]
