@@ -1,0 +1,31 @@
+name: Nettoyage des branches
+
+# Chaque lundi, supprime les branches terminées (PR fusionnée, fermée ou essai abandonné) et signale les autres.
+# Règles et sécurités : action nettoyer-branches du repo Apps-505/standards (README).
+# Lancé à la main (onglet Actions) : passage à blanc, sauf si « Supprimer » est coché.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      supprimer:
+        description: Supprimer (sinon, affiche seulement la liste)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: nettoyer-branches
+
+jobs:
+  nettoyer:
+    name: Nettoyer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: Apps-505/standards/.github/actions/nettoyer-branches@main
+        with:
+          supprimer: ${{ github.event_name == 'schedule' || inputs.supprimer }}

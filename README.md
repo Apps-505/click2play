@@ -97,6 +97,7 @@ La version release est signée seulement si ces Secrets GitHub du dépôt existe
 |---|---|---|
 | `ci.yml` | Push sur `main`, pull request | ktlint, detekt, build debug (APK téléchargeable), tests unitaires et d'écran, couverture, lint, build release (R8) ; tests instrumentés sur émulateur Android 12 dans un second job |
 | `release.yml` | Publication d'une Release GitHub ; à la main ou PR qui le modifie (essai à blanc) | Contrôle de l'étiquette et du CHANGELOG, ktlint, detekt, tests, lint, APK joint à la Release (workflow commun `release-android.yml` du repo standards) |
+| `nettoyer-branches.yml` | Chaque lundi ; à la main (à blanc par défaut) | Supprime les branches terminées et signale les autres (fichier commun, [README du repo standards](https://github.com/Apps-505/standards#nettoyage-des-branches)) |
 | `screenshots.yml` (« Captures de référence ») | À la main, sur la branche d'une PR | Enregistre et committe les images de référence et le schéma Room, commente la PR avec les images avant et après (workflow commun `captures-reference.yml` du repo standards) |
 
 Sur une PR, `ci.yml` ne lance que l'utile : rien pour de la documentation seule, pas d'émulateur si rien ne touche la base (chemins dans `.github/portee-ci.txt`, [ADR 0011](docs/adr/0011-ci-allegee-sur-les-pr.md)). Sur `main`, tout est vérifié.
