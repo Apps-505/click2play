@@ -6,7 +6,7 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 
 - Ce fichier ne contient que ce qui est propre au projet.
 - Si une règle d'ici contredit une règle commune, le signaler et demander au propriétaire laquelle suivre.
-- Dans Claude Code, le hook de démarrage `.claude/hooks/regles-communes.sh` charge `RULES.md` et `regles/travail.md` dans le contexte à chaque session, copie les autres fichiers en local, et avertit s'ils sont inaccessibles.
+- Dans Claude Code, le hook de démarrage `.claude/hooks/regles-communes.sh` charge `RULES.md` et `regles/travail.md` dans le contexte à chaque session, copie les autres fichiers en local, et avertit s'ils sont inaccessibles. `.claude/hooks/rappel-regles.sh` suspend une fois l'action qui relève de l'un d'eux et en donne le texte : l'appliquer, puis relancer l'action.
 - **Si `RULES.md` est inaccessible**, commencer la réponse par un avertissement au propriétaire (« ⚠️ Règles communes inaccessibles : … ») et ne pas deviner son contenu.
 
 ## Propre à click2play
