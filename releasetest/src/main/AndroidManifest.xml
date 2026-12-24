@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Rend l'application testée visible, pour poser son widget. -->
+    <queries>
+        <package android:name="com.leclaude.click2play" />
+    </queries>
+
+</manifest>

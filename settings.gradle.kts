@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Click2Play"
 include(":app")
+include(":releasetest")
