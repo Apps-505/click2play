@@ -1,6 +1,6 @@
 ---
 name: synchroniser-standards
-description: Remet à jour les fichiers communs copiés depuis le repo Apps-505/standards (hook, procédures, modèles, .editorconfig, detekt.yml), ou modifie un de ces fichiers dans toutes les applis. À utiliser pour « synchronise les règles », « mets à jour les fichiers communs », un changement de modèle ou de procédure, et quand la CI signale qu'un fichier « diffère de la référence ».
+description: Remet à jour les fichiers communs copiés depuis le repo Apps-505/standards (hooks, procédures, modèles, .editorconfig, detekt.yml), ou modifie un de ces fichiers dans toutes les applis. À utiliser pour « synchronise les règles », « mets à jour les fichiers communs », un changement de modèle ou de procédure, et quand la CI signale qu'un fichier « diffère de la référence ».
 ---
 
 # Synchroniser les fichiers communs

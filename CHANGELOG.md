@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- Hook de rappel : l'agent reçoit les règles communes au moment où son action en relève. Aucun effet sur l'application.
 - La CI refuse tout avertissement du compilateur Kotlin ; la compilation locale les signale sans échouer.
 - CI plus rapide sur les PR : rien à compiler pour de la documentation seule, tests sur émulateur seulement si la base peut être touchée ; tout reste vérifié sur `main` (ADR 0011).
 - Les ViewModels ne dépendent plus que d'interfaces : lecteur d'aperçu et forme d'onde passent par `PreviewPlayer` et `WaveformExtractor` (domaine). Tests du ViewModel de découpage. Aucun changement visible.

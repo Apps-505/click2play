@@ -1,7 +1,7 @@
 #!/bin/bash
 # Charge les règles communes d'Apps-505 (repo standards) dans le contexte de chaque session Claude Code :
 # le sommaire RULES.md et regles/travail.md, à lire à chaque demande. Les autres fichiers de regles/ sont copiés
-# en local : l'agent lit ceux dont il a besoin. Si les règles sont inaccessibles, affiche un avertissement et
+# en local : l'agent lit ceux dont il a besoin, et rappel-regles.sh les lui donne au moment utile. Si les règles sont inaccessibles, affiche un avertissement et
 # demande à l'agent de prévenir le propriétaire. Référence : dossier copies/ du repo standards ; ne pas modifier la copie d'une appli.
 set -uo pipefail
 
@@ -9,8 +9,11 @@ URL=https://raw.githubusercontent.com/Apps-505/standards/main
 # Claude Code tronque une sortie de hook trop longue (environ 10 000 caractères) : au-delà de cette
 # taille, seul le sommaire est injecté, et l'agent lit le reste dans la copie locale.
 TAILLE_MAX=9000
-# Un dossier par session : deux sessions simultanées ne se gênent pas.
-DOSSIER=$(mktemp -d "${TMPDIR:-/tmp}/apps-505-regles.XXXXXX")
+# Un dossier par session : deux sessions simultanées ne se gênent pas. Son nom est connu de rappel-regles.sh.
+session=$(grep -oE '"session_id" *: *"[A-Za-z0-9-]+"' | head -n 1 | grep -oE '[A-Za-z0-9-]+"$' | tr -d '"')
+DOSSIER="${TMPDIR:-/tmp}/apps-505-regles.${session:-$$}"
+# Repartir de zéro : pas d'anciennes copies, et les règles déjà rappelées sont à redonner (contexte créé ou résumé).
+rm -rf "$DOSSIER"
 mkdir -p "$DOSSIER/regles"
 
 telecharger() { # chemins relatifs, téléchargés en parallèle
@@ -37,6 +40,7 @@ if [ -s "$DOSSIER/RULES.md" ] && [ -s "$DOSSIER/regles/travail.md" ]; then
       echo "- $fichier : non téléchargé, le lire à $URL/$fichier"
     fi
   done
+  command -v jq >/dev/null || echo "Rappel automatique des règles inactif (jq absent) : lire soi-même ces fichiers au moment utile."
   echo
   cat "$DOSSIER/RULES.md"
   echo
