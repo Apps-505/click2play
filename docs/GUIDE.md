@@ -73,6 +73,10 @@ Pendant la lecture, la notification affiche le nom du widget et le bouton **Arr�
 
 La musique d'une autre application (Spotify, YouTube…) se met en pause pendant la lecture et pendant les pauses du widget. Elle reprend à la fin de la liste ou à l'appui sur *Arrêter*.
 
+Si vous débranchez ou déconnectez le casque, le widget se met en pause. Si vous retirez de l'écran d'accueil un widget en lecture ou en pause, il s'arrête et sa notification disparaît.
+
+Pendant un appel, un appui ne lance rien ; un widget en pause garde sa position.
+
 La position de pause est oubliée si Android ferme l'application en arrière-plan. Le cercle figé peut alors rester affiché jusqu'au prochain appui, qui recommence au début.
 
 ## 6. Modifier un widget

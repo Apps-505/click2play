@@ -12,7 +12,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Chaque fichier est **copié** dans l'application : l'original peut être déplacé ou supprimé.
 - Un fichier est refusé s'il ne contient pas de son lisible par Android ou si sa durée est inconnue. Les autres sont importés quand même ; un message donne le nombre de fichiers importés et illisibles.
 - Nom affiché : celui du fichier, sans son extension.
-- ⏳ L'import prévient quand un fichier est déjà dans la bibliothèque.
+- ⏳ Doublon : un fichier de contenu identique est déjà dans la bibliothèque, même sous un autre nom. Les nouveaux fichiers sont importés, puis une seule question porte sur tous les doublons : les importer quand même ou les ignorer. Deux sons différents de même nom ne sont pas des doublons.
 
 ### Liste
 
@@ -20,7 +20,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Tri par date d'import (par défaut, du plus récent au plus ancien) ou par nom (de A à Z). Choisir de nouveau le même critère inverse l'ordre.
 - Recherche et tri ne sont pas conservés à la fermeture de l'application.
 - Écoute d'un fichier : une seule à la fois ; elle s'arrête quand on quitte l'écran, découpe ou supprime ce fichier.
-- ⏳ Pendant cette écoute, comme pendant celle d'un extrait à découper, les autres applications et le widget en cours de lecture sont en pause.
+- ⏳ Pendant cette écoute, comme pendant celle d'un extrait à découper, les autres applications et le widget en cours de lecture sont en pause. Après l'écoute, les autres applications reprennent ; le widget reste en pause jusqu'au prochain appui.
 
 ### Renommer et supprimer
 
@@ -84,7 +84,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 
 - Les fichiers s'enchaînent dans l'ordre, une seule fois : pas de lecture en boucle.
 - Un fichier illisible est sauté, sans message.
-- ⏳ Débrancher ou déconnecter le casque met la lecture en pause.
+- Débrancher ou déconnecter le casque met la lecture en pause.
 
 ### Position gardée
 
@@ -95,7 +95,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 ### Changements pendant la lecture
 
 - Liste modifiée : la lecture en cours continue avec l'ancienne liste. Le prochain appui met en pause, le suivant commence la nouvelle liste.
-- ⏳ Widget retiré de l'écran d'accueil : sa lecture s'arrête.
+- Widget retiré de l'écran d'accueil : sa lecture s'arrête. S'il était en pause, sa notification disparaît et la musique des autres applications peut reprendre.
 
 ## 6. Cercle de progression
 
@@ -125,7 +125,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Elle **reste** en pause pendant une pause du widget. Elle reprend à la fin de la liste ou avec *Arrêter* ([ADR 0005](adr/0005-focus-audio-garde-en-pause.md)).
 - Si l'utilisateur relance une autre application, le widget passe en pause et garde sa position.
 - Interruption passagère, comme un appel : le son se coupe, puis reprend seul.
-- Si Android refuse de donner le son, par exemple pendant un appel, la lecture ne démarre pas, sans message. ⏳ La position gardée est conservée.
+- Si Android refuse de donner le son, par exemple pendant un appel, la lecture ne démarre pas, sans message. Un widget en pause le reste et garde sa position.
 
 ## 9. Données et langue
 
@@ -141,8 +141,5 @@ Règles décidées le 2026-12-24, que le code n'applique pas encore. Retirer la 
 | Règle | Comportement actuel |
 |---|---|
 | Écoute dans l'application (§ 1) | Le son se mélange à celui des autres applications et des widgets |
-| Fichier déjà présent à l'import (§ 1) | Importé sans avertissement. Détails de l'avertissement à préciser avec le propriétaire |
+| Fichier déjà présent à l'import (§ 1) | Importé sans avertissement |
 | Quitter sans enregistrer (§ 2 et 3) | Les changements sont abandonnés sans confirmation |
-| Casque débranché (§ 5) | Rien n'est prévu |
-| Widget retiré pendant sa lecture (§ 5) | La lecture continue |
-| Son refusé par Android (§ 8) | La position gardée est perdue |
