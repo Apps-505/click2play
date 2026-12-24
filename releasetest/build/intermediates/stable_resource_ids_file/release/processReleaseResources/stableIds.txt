@@ -1,2 +1,0 @@
-com.leclaude.click2play.releasetest:style/WhiteBackgroundTheme = 0x7f010001
-com.leclaude.click2play.releasetest:style/WhiteBackgroundDialogTheme = 0x7f010000
