@@ -16,6 +16,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Modifié
 
+- Nettoyage hebdomadaire des branches terminées, commun aux repos d'Apps-505. Aucun effet sur l'application.
 - Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
 
 ## [1.2.0] - 2026-12-24
