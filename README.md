@@ -88,6 +88,8 @@ La couverture est mesurée par Kover (le code généré par Room est exclu).
 
 Les versions de test sont signées avec une clé fixe, rangée dans les *Secrets* GitHub (`DEBUG_KEYSTORE_BASE64` : fichier de clé encodé en base64, `DEBUG_KEYSTORE_PASSWORD`) et jamais dans le dépôt, qui est public : chaque nouvel APK produit par la CI s'installe par-dessus le précédent sans perdre les données. Sans ces secrets (PR de Dependabot, compilation locale), l'APK est signé avec une clé jetable et ne s'installe pas par-dessus. Cette clé ne doit pas servir à publier l'application : une publication demande une clé secrète distincte. Voir l'[ADR 0009](docs/adr/0009-cle-de-test-dans-les-secrets.md).
 
+La version release est signée seulement si ces Secrets GitHub du dépôt existent : `RELEASE_KEYSTORE_BASE64` (fichier de clé encodé en base64), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`. Cette clé est propre à click2play. Sans elle, l'APK release n'est pas compilé à la release (non signé, il ne s'installerait pas) et seul l'APK de test est joint. Les deux APK ont des clés différentes : passer de l'un à l'autre oblige à désinstaller l'application.
+
 ## Intégration continue
 
 | Workflow | Déclenchement | Étapes |
@@ -105,7 +107,7 @@ Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour d
 ## Versions et publication
 
 - Le nom de version (`appVersionName`) est dans `gradle.properties` ; le code de version est le nombre de commits, calculé par le CI, donc toujours croissant.
-- Pour publier : un agent prépare la version (section `## [X.Y.Z]` du CHANGELOG, `appVersionName` dans `gradle.properties`), puis sur GitHub *Releases* → *Draft a new release*, créer l'étiquette `vX.Y.Z`, *Generate release notes* et publier. L'APK `click2play-X.Y.Z.apk` est joint automatiquement quelques minutes plus tard ; en cas d'échec, la description de la Release commence par « ⚠️ APK non joints ». Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
+- Pour publier : un agent prépare la version (section `## [X.Y.Z]` du CHANGELOG, `appVersionName` dans `gradle.properties`), puis sur GitHub *Releases* → *Draft a new release*, créer l'étiquette `vX.Y.Z`, *Generate release notes* et publier. L'APK `click2play-X.Y.Z.apk` (plus `click2play-X.Y.Z-release.apk` si la clé de publication existe) est joint automatiquement quelques minutes plus tard ; en cas d'échec, la description de la Release commence par « ⚠️ APK non joints ». Procédure détaillée : [README du repo standards](https://github.com/Apps-505/standards#publier-une-version-depuis-un-téléphone).
 
 ## Documentation
 
