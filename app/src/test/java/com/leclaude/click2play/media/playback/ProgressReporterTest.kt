@@ -35,8 +35,8 @@ class ProgressReporterTest {
     fun `the widget is redrawn only when the circle changes`() = runTest {
         val reporter = reporter()
         reporter.report(WIDGET, playlist, 0, positionMs = 0, isPlaying = true)
+        reporter.report(WIDGET, playlist, 0, positionMs = 20, isPlaying = true)
         reporter.report(WIDGET, playlist, 0, positionMs = 50, isPlaying = true)
-        reporter.report(WIDGET, playlist, 0, positionMs = 100, isPlaying = true)
         runCurrent()
         assertThat(refresher.refreshed).hasSize(2)
         assertThat(store[WIDGET]?.step).isEqualTo(1)

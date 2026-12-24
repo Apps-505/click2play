@@ -104,7 +104,7 @@ Règles validées par le propriétaire le 2026-12-24.
 
 | Moment | Cercle |
 |---|---|
-| Lecture | Avance, écran allumé seulement |
+| Lecture | Avance de façon continue (jusqu'à 20 fois par seconde), écran allumé seulement |
 | Pause, ou lecture d'un autre widget | Figé |
 | Double appui | Repart de zéro |
 | Fin de la liste | Complet pendant une seconde, puis disparaît |

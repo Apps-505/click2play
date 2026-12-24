@@ -4,8 +4,8 @@
 # Compilé et testé, mais sans effet sur la base de données, donc sans tests sur émulateur.
 # Attention : core, domain, data, di et res/xml ne sont pas listés, la base ou ses tests s'en servent ;
 # media/decoder, trim et waveform non plus, leurs tests utilisent les décodeurs d'Android ;
-# widget non plus, la version release est testée avec un widget posé (module releasetest).
-sans-base app/src/main/java/com/leclaude/click2play/(feature|media/(di|playback|preview)|ui)/.*
+# widget et media/playback non plus, un widget est posé sur l'émulateur (ProgressCircleTest, module releasetest).
+sans-base app/src/main/java/com/leclaude/click2play/(feature|media/(di|preview)|ui)/.*
 sans-base app/src/main/res/(drawable|layout|mipmap-anydpi|values|values-fr)/.*
 sans-base app/src/test/.*
 
@@ -16,7 +16,7 @@ exemple true false .claude/skills/migration-room/SKILL.md
 exemple true false docs/adr/template.md
 exemple true false CHANGELOG.md app/src/main/java/com/leclaude/click2play/feature/library/LibraryScreen.kt
 exemple true false app/src/main/res/values-fr/strings.xml app/src/test/screenshots/a.png
-exemple true false app/src/main/java/com/leclaude/click2play/media/playback/PlaybackService.kt
+exemple true true app/src/main/java/com/leclaude/click2play/media/playback/PlaybackService.kt
 exemple true true app/src/main/java/com/leclaude/click2play/feature/library/LibraryScreen.kt app/src/main/java/com/leclaude/click2play/data/local/entity/Entities.kt
 exemple true true app/src/main/java/com/leclaude/click2play/domain/model/WidgetSettings.kt
 exemple true true app/src/main/java/com/leclaude/click2play/widget/Click2PlayWidget.kt

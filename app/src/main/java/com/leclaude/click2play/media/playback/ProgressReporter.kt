@@ -39,6 +39,7 @@ class ProgressReporter(
     private fun show(widgetId: Int, progress: WidgetProgress?) {
         if (store[widgetId] == progress) return
         store[widgetId] = progress
+        // Le widget observe déjà [store], mais chaque demande garde Glance à 20 images par seconde au lieu de 5.
         scope.launch {
             try {
                 refresher.refresh(widgetId)

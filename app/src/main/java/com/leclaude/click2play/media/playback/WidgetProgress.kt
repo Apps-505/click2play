@@ -16,8 +16,16 @@ data class WidgetProgress(val clipIds: List<Long>, val step: Int, val isPlaying:
     fun appliesTo(currentClipIds: List<Long>): Boolean = isPlaying || clipIds == currentClipIds
 
     companion object {
-        /** Un pas par degré : redessiner plus finement ne se verrait pas. */
-        const val STEPS = 360
+        /** Un pas par demi-degré, soit environ un pixel sur le bord du rond : plus fin ne se verrait pas. */
+        const val STEPS = 720
+
+        /** Glance ne redessine pas un widget plus de 20 fois par seconde. */
+        private const val MIN_INTERVAL_MS = 50L
+        private const val MAX_INTERVAL_MS = 500L
+
+        /** Délai entre deux relevés de position : le temps d'un pas, dans les limites utiles. */
+        fun intervalMs(playlist: List<AudioClip>): Long =
+            (playlist.sumOf { it.durationMs } / STEPS).coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
 
         /**
          * Progression au fichier [index] de [playlist], à la position [positionMs].
