@@ -36,6 +36,8 @@ import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
 import com.leclaude.click2play.testing.clip
 import com.leclaude.click2play.testing.testPhoto
+import com.leclaude.click2play.ui.components.AboutButton
+import com.leclaude.click2play.ui.components.AboutDialog
 import com.leclaude.click2play.ui.components.DiscardChangesDialog
 import com.leclaude.click2play.ui.components.DuplicatesDialog
 import com.leclaude.click2play.ui.components.ThemeModeButton
@@ -158,6 +160,9 @@ class ScreenshotTest {
     fun discardChanges() = captureDialog { DiscardChangesDialog(onStay = {}, onDiscard = {}) }
 
     @Test
+    fun about() = captureDialog { AboutDialog(version = "1.2.0", onDismiss = {}) }
+
+    @Test
     fun duplicates() = captureDialog {
         DuplicatesDialog(
             duplicates = listOf(
@@ -218,7 +223,10 @@ class ScreenshotTest {
         Column {
             TopAppBar(
                 title = { Text(stringResource(R.string.tab_library)) },
-                actions = { ThemeModeButton(mode, onSelect = {}) },
+                actions = {
+                    ThemeModeButton(mode, onSelect = {})
+                    AboutButton()
+                },
                 windowInsets = WindowInsets(0),
             )
             ThemeModeItems(mode, onSelect = {})

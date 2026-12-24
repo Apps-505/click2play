@@ -116,6 +116,7 @@ Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour d
 - [Guide d'utilisation](docs/GUIDE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Décisions d'architecture (ADR)](docs/adr/README.md)
+- [Politique de confidentialité](PRIVACY.md)
 - [Journal des modifications](CHANGELOG.md)
 - [Règles de travail des agents](AGENTS.md)
 
