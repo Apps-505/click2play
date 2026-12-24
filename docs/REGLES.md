@@ -133,6 +133,8 @@ Règles validées par le propriétaire le 2026-12-24.
 - Sur un nouveau téléphone, la bibliothèque est restaurée ; les widgets sont à configurer de nouveau.
 - Mettre l'application à jour conserve les sons et les widgets.
 - Textes en français et en anglais, selon la langue du téléphone.
+- **À propos**, par l'icône ⓘ en haut à droite des onglets *Bibliothèque* et *Widgets* : version, licences et politique de confidentialité ([`PRIVACY.md`](../PRIVACY.md)), ouverte dans le navigateur.
+- Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
 
 ## 10. Logo et couleurs de l'application
 

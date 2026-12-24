@@ -105,4 +105,6 @@ Si vous modifiez la liste de fichiers, la lecture recommence au début au procha
 
 **Un widget affiche « Appuyer pour configurer ».** C'est un widget restauré sur un nouveau téléphone : touchez-le pour le configurer de nouveau.
 
+**Que fait l'application de mes données ?** Tout reste sur votre téléphone : l'icône ⓘ en haut à droite des onglets donne la version, les licences et la politique de confidentialité.
+
 **Mes sons sont-ils sauvegardés ?** Seulement par la sauvegarde automatique d'Android, si elle est activée sur votre téléphone. En ligne, elle est limitée à 25 Mo par application : une grande bibliothèque n'y tient pas. Gardez vos fichiers d'origine.

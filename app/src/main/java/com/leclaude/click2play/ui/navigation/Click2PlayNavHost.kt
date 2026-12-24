@@ -35,6 +35,7 @@ import com.leclaude.click2play.feature.trim.TrimRoute
 import com.leclaude.click2play.feature.trim.TrimViewModel
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.feature.widgets.WidgetsRoute
+import com.leclaude.click2play.ui.components.AboutButton
 import com.leclaude.click2play.ui.components.ThemeModeButton
 import kotlinx.coroutines.launch
 
@@ -68,7 +69,10 @@ fun Click2PlayNavHost(
                     topBar = {
                         TopAppBar(
                             title = { Text(stringResource(tab.labelRes)) },
-                            actions = { ThemeModeButton(themeMode, onThemeModeChange) },
+                            actions = {
+                                ThemeModeButton(themeMode, onThemeModeChange)
+                                AboutButton()
+                            },
                         )
                     },
                     bottomBar = {

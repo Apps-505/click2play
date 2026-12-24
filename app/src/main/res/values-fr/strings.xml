@@ -124,4 +124,11 @@
     <string name="duplicates_renamed">%1$s (même son que « %2$s »)</string>
     <string name="duplicates_import">Importer quand même</string>
     <string name="duplicates_ignore">Ignorer</string>
+
+    <!-- À propos -->
+    <string name="about">À propos</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licenses_title">Licences</string>
+    <string name="about_licenses">Click2Play : tous droits réservés\nKotlin, AndroidX, Koin et Reorderable : licence Apache 2.0</string>
+    <string name="about_privacy">Confidentialité</string>
 </resources>
