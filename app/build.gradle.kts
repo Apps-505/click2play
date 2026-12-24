@@ -17,6 +17,10 @@ val appVersionCode: Int = providers.gradleProperty("appVersionCode").map(String:
 // Clé de test : fournie par la CI (Secrets GitHub) via des variables d'environnement.
 val debugKeystorePath: String? = System.getenv("DEBUG_KEYSTORE_PATH")
 
+// Clé de publication, propre à click2play : fournie par la CI (Secrets GitHub) via des variables d'environnement.
+// En leur absence, la version release n'est pas signée.
+val releaseKeystorePath: String? = System.getenv("RELEASE_KEYSTORE_PATH")
+
 android {
     namespace = "com.leclaude.click2play"
     compileSdk {
@@ -50,6 +54,14 @@ android {
                 keyPassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
             }
         }
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -57,6 +69,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         release {
+            if (releaseKeystorePath != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
