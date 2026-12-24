@@ -122,3 +122,7 @@ Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour d
 ## Contribuer
 
 Les évolutions passent par une pull request (modèle fourni) ; les bugs et idées par une issue (formulaires fournis).
+
+## Licence
+
+Tous droits réservés : voir [`LICENSE`](LICENSE). Les éléments de tiers gardent leur licence.
