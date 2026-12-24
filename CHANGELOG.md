@@ -5,20 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
-### Corrigé
-
-- Débrancher ou déconnecter le casque met le widget en pause, au lieu de continuer sur le haut-parleur.
-- Un appui pendant un appel ne fait plus perdre la position d'un widget en pause, et ne relance plus le son par-dessus l'appel.
-- Retirer un widget de l'écran d'accueil arrête sa lecture ; s'il était en pause, sa notification disparaît.
-
-### Ajouté
-
-- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Celles qui restent à appliquer y sont listées.
-
 ### Modifié
 
 - Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
-- Guide : effet d'une liste modifiée pendant la lecture corrigé, sauvegarde d'Android expliquée.
 
 ## [1.2.0] - 2026-12-24
 
@@ -28,6 +17,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub.
 
 ### Modifié
+- Guide : effet d'une liste modifiée pendant la lecture corrigé, sauvegarde d'Android expliquée.
 - Nouveau logo : un bouton de lecture qui émet du son, sur fond bleu-violet, repris dans la notification (ADR 0014).
 - Couleurs de l'interface et des nouveaux widgets accordées au logo ; l'interface ne suit plus les couleurs du fond d'écran. Les widgets déjà posés gardent leur couleur.
 - Réglages d'un widget : « Icône de l'application » devient « Symbole ▶ ».
@@ -54,10 +44,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Moteur ktlint 2.0.0, version fixée dans le catalogue de versions, comme dans papayo-reloaded.
 
 ### Ajouté
+- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Celles qui restent à appliquer y sont listées.
 - Bouton en haut à droite de l'application pour choisir l'affichage : comme le téléphone, clair ou sombre (ADR 0015).
 - Cercle blanc autour du widget pendant la lecture : il indique l'avancée dans toute la liste de fichiers, se fige en pause et disparaît une seconde après la fin (ADR 0013).
 - `AGENTS.md` et `CLAUDE.md` : les agents lisent les règles communes des projets Apps-505 (`RULES.md` du repo `standards`).
 - Hook de démarrage Claude Code : les règles communes (`RULES.md` du repo standards) sont chargées à chaque session, avec un avertissement si elles sont inaccessibles.
+
+### Corrigé
+- Débrancher ou déconnecter le casque met le widget en pause, au lieu de continuer sur le haut-parleur.
+- Un appui pendant un appel ne fait plus perdre la position d'un widget en pause, et ne relance plus le son par-dessus l'appel.
+- Retirer un widget de l'écran d'accueil arrête sa lecture ; s'il était en pause, sa notification disparaît.
 
 ## [1.1.0] - 2026-12-20
 
