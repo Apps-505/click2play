@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.3.0] - 2026-12-24
+
 ### Modifié
 
 - Découpage : une disquette remplace le bouton « Enregistrer en nouveau fichier », qui s'affichait mal en français.
@@ -100,5 +102,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.2.0...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Apps-505/click2play/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Apps-505/click2play/releases/tag/v1.2.0
