@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
 import com.leclaude.click2play.testing.clip
 import com.leclaude.click2play.testing.testPhoto
+import com.leclaude.click2play.ui.components.DiscardChangesDialog
 import com.leclaude.click2play.ui.components.ThemeModeButton
 import com.leclaude.click2play.ui.components.ThemeModeItems
 import com.leclaude.click2play.ui.components.WidgetPreview
@@ -142,6 +144,14 @@ class ScreenshotTest {
             onTogglePlay = {},
             onSave = {},
         )
+    }
+
+    @Test
+    fun discardChanges() {
+        composeRule.setContent {
+            Click2PlayTheme(darkTheme = false) { DiscardChangesDialog(onStay = {}, onDiscard = {}) }
+        }
+        composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test

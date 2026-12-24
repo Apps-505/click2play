@@ -41,6 +41,8 @@ Dans la bibliothèque :
 4. **Écouter la sélection** pour vérifier.
 5. **Enregistrer en nouveau fichier** : l'extrait est ajouté à la bibliothèque sous le nom « Nom (2) », « Nom (3) »… L'original est conservé.
 
+Si vous quittez sans enregistrer, l'application demande confirmation dès que la sélection a changé.
+
 ## 4. Créer un widget
 
 1. Sur l'écran d'accueil, appui long sur un espace vide → **Widgets** → **Click2Play**, puis posez le widget.
@@ -88,6 +90,8 @@ La position de pause est oubliée si Android ferme l'application en arrière-pla
 
 - Appui long sur le widget → **Reconfigurer** (crayon), sur les lanceurs qui le proposent ;
 - ou onglet **Widgets** de l'application → appui sur le widget.
+
+Si vous quittez les réglages sans enregistrer, l'application demande confirmation dès que quelque chose a changé.
 
 Si vous modifiez la liste de fichiers, la lecture recommence au début au prochain appui. Si le widget est en train de jouer, il continue avec l'ancienne liste : un premier appui le met en pause, le suivant lance la nouvelle liste depuis le début.
 

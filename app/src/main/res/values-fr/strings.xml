@@ -108,4 +108,10 @@
     <string name="theme_system">Comme le téléphone</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+
+    <!-- Quitter un écran sans enregistrer -->
+    <string name="discard_title">Quitter sans enregistrer ?</string>
+    <string name="discard_message">Vos changements seront perdus.</string>
+    <string name="action_discard">Quitter</string>
+    <string name="action_stay">Continuer</string>
 </resources>

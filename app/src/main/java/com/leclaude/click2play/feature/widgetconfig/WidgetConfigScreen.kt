@@ -64,6 +64,7 @@ import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.ui.components.WidgetPreview
+import com.leclaude.click2play.ui.components.leaveGuard
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.io.File
@@ -123,7 +124,7 @@ fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onS
         library = library,
         snackbarHostState = snackbarHostState,
         iconFile = viewModel::iconFile,
-        onClose = onClose,
+        onClose = leaveGuard(state.hasChanges, onClose),
         onSave = viewModel::onSave,
         onNameChange = viewModel::onNameChange,
         onUseAppIcon = viewModel::onUseAppIcon,

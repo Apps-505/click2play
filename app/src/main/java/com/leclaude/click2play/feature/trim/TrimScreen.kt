@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.DurationFormat
+import com.leclaude.click2play.ui.components.leaveGuard
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -67,7 +68,7 @@ fun TrimRoute(onBack: () -> Unit, onSaved: (newName: String) -> Unit, viewModel:
     TrimScreen(
         state = state,
         snackbarHostState = snackbarHostState,
-        onBack = onBack,
+        onBack = leaveGuard(state.hasChanges, onBack),
         onHandleMove = viewModel::onHandleMove,
         onNudge = viewModel::onNudge,
         onTogglePlay = viewModel::onTogglePlay,
