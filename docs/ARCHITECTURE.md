@@ -50,11 +50,12 @@ Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewMode
 | Table | Rôle | Clés |
 |---|---|---|
 | `audio_clips` | Fichiers importés | `id` auto |
-| `widgets` | Configuration d'un widget (nom facultatif, icône, couleur, forme) | `app_widget_id` (attribué par Android) |
+| `widgets` | Configuration d'un widget (nom facultatif, icône, couleur) | `app_widget_id` (attribué par Android) |
 | `widget_items` | Playlist d'un widget | `id` auto, `position` pour l'ordre |
 
 - `widget_items.app_widget_id` → `widgets` en **CASCADE** : supprimer un widget supprime sa playlist.
 - `widget_items.clip_id` → `audio_clips` en **RESTRICT** : la base refuse de supprimer un clip utilisé. Le dépôt vérifie aussi en amont pour afficher les noms des widgets concernés.
+- `widgets.shape` n'est plus lue depuis que tous les widgets sont ronds ([ADR 0012](adr/0012-widget-toujours-rond.md)) ; elle est gardée pour ne pas migrer la base.
 - Les doublons sont naturels : chaque élément a sa propre clé.
 
 ### Versions du schéma
@@ -107,9 +108,9 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 ## Widget
 
-- **Glance** (`Click2PlayWidget`) avec `SizeMode.Exact`. Deux formes (`WidgetShape`) : carré arrondi qui occupe toute la place, ou cercle inscrit (diamètre = plus petit côté, contenu resserré de 17 % pour rester dans le rond).
-- Le nom est facultatif. S'il est renseigné, il s'affiche sous l'icône (dans le cercle pour un widget rond) quand la forme mesure au moins 100 dp de haut. Constante : `Click2PlayWidget.LABEL_MIN_HEIGHT`. Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
-- L'icône par défaut et le nom sont en noir ou en blanc selon la couleur de fond, pour rester lisibles (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
+- **Glance** (`Click2PlayWidget`, contenu dans `WidgetContent`) avec `SizeMode.Exact`. Toujours un cercle inscrit dans la place disponible ([ADR 0012](adr/0012-widget-toujours-rond.md)). Une image personnalisée le remplit (`ContentScale.Crop`) ; le symbole de lecture par défaut a une marge de 17 % du diamètre.
+- Le nom est facultatif. S'il est renseigné, il s'affiche sous le rond, qui rétrécit d'autant, quand le widget mesure au moins 100 dp de haut. Constantes : `WidgetLayout`. Il est blanc et ombré comme les noms du lanceur, car il est posé sur le fond d'écran (`layout/widget_label.xml`, Glance ne sachant pas ombrer un texte). Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
+- L'icône par défaut est en noir ou en blanc selon la couleur de fond, pour rester lisible (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
 - Réglages validés par le propriétaire le 2026-12-23 : double appui 400 ms, nom affiché dès 100 dp, extrait d'au moins 100 ms, marge de la forme d'onde 28 dp, icônes réduites à 256 px, couleur automatique de l'icône par défaut.
 - Le widget observe la configuration en base (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.

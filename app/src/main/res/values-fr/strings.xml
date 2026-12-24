@@ -99,9 +99,6 @@
     <string name="notification_stop">Arrêter</string>
     <string name="notification_paused">En pause</string>
     <string name="notification_resume">Reprendre</string>
-    <string name="config_shape">Forme</string>
-    <string name="config_shape_rounded">Carré arrondi</string>
-    <string name="config_shape_circle">Rond</string>
     <string name="config_name_optional">Nom (facultatif)</string>
     <string name="trim_nudge_earlier">0,1 s plus tôt</string>
     <string name="trim_nudge_later">0,1 s plus tard</string>

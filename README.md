@@ -3,7 +3,7 @@
 Application Android qui crée des **widgets d'écran d'accueil** lisant une liste de fichiers audio à l'appui.
 
 - Les fichiers audio sont importés depuis l'explorateur de fichiers du téléphone (sélection multiple) et **copiés** dans l'application.
-- Chaque widget a un nom facultatif, une icône (celle de l'application ou une image importée), une couleur de fond, une forme (carré arrondi ou rond) et une **playlist ordonnée** (doublons permis).
+- Chaque widget est rond ; il a un nom facultatif, une icône (celle de l'application ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
 - **Appuis sur un widget :**
   - à l'arrêt : reprise là où la lecture s'était arrêtée, ou lecture depuis le début ;
   - pendant la lecture : pause (la notification propose Reprendre et Arrêter) ;
@@ -69,7 +69,7 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 | Type | Emplacement | Couvre |
 |---|---|---|
 | Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
-| Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, formes du widget |
+| Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, aperçus du widget, widget tel qu'envoyé au lanceur |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
 
 Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR. Un commit d'agent (vide au besoin) lance ensuite la CI et débloque la PR.

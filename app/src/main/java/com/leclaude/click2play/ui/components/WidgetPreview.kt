@@ -3,14 +3,13 @@ package com.leclaude.click2play.ui.components
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.di.IoDispatcher
 import com.leclaude.click2play.core.util.ColorUtils
-import com.leclaude.click2play.domain.model.WidgetShape
+import com.leclaude.click2play.widget.WidgetLayout
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
@@ -45,56 +45,58 @@ import java.io.File
  * Aperçu d'un widget dans l'application (même rendu que sur l'écran d'accueil).
  *
  * @param iconFile image personnalisée, ou `null` pour l'icône de l'application.
- * @param shape forme du fond.
- * @param showName affiche le nom sous l'icône (s'il n'est pas vide).
+ * @param size diamètre du rond.
+ * @param showName affiche le nom sous le rond (s'il n'est pas vide).
  */
 @Composable
 fun WidgetPreview(
     name: String,
     backgroundArgb: Int,
     iconFile: File?,
-    shape: WidgetShape,
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
     showName: Boolean = true,
 ) {
-    val bitmap = iconFile?.let { rememberBitmap(it) }
-    val contentColor = Color(ColorUtils.contentColorFor(backgroundArgb))
-    val isCircle = shape == WidgetShape.CIRCLE
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(if (isCircle) CircleShape else RoundedCornerShape(16.dp))
-            .background(Color(backgroundArgb))
-            .padding(if (isCircle) size * CIRCLE_PADDING_RATIO else 6.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            val iconModifier = Modifier.weight(1f, fill = false).fillMaxWidth()
-            if (bitmap != null) {
-                Image(bitmap = bitmap, contentDescription = null, modifier = iconModifier)
+    WidgetPreview(name, backgroundArgb, iconFile?.let { rememberBitmap(it) }, modifier, size, showName)
+}
+
+/** Variante avec l'image déjà chargée. */
+@Composable
+fun WidgetPreview(
+    name: String,
+    backgroundArgb: Int,
+    icon: ImageBitmap?,
+    modifier: Modifier = Modifier,
+    size: Dp = 72.dp,
+    showName: Boolean = true,
+) {
+    Column(modifier = modifier.width(size), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(size).clip(CircleShape).background(Color(backgroundArgb))) {
+            if (icon != null) {
+                Image(
+                    bitmap = icon,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
             } else {
                 Image(
                     painter = painterResource(R.drawable.ic_widget_default),
                     contentDescription = null,
-                    modifier = iconModifier,
-                    // Icône teintée comme le texte : lisible sur fond clair comme sur fond foncé.
-                    colorFilter = ColorFilter.tint(contentColor),
+                    modifier = Modifier.fillMaxSize().padding(size * WidgetLayout.ICON_PADDING_RATIO),
+                    // Symbole teinté en noir ou en blanc : lisible sur fond clair comme sur fond foncé.
+                    colorFilter = ColorFilter.tint(Color(ColorUtils.contentColorFor(backgroundArgb))),
                 )
             }
-            if (showName && name.isNotBlank()) {
-                Text(
-                    text = name,
-                    color = contentColor,
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
-            }
+        }
+        if (showName && name.isNotBlank()) {
+            Text(
+                text = name,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -110,6 +112,3 @@ private fun rememberBitmap(
     }
     return bitmap
 }
-
-/** Marge intérieure d'un widget rond, en fraction de sa taille : le contenu reste dans le cercle. */
-private const val CIRCLE_PADDING_RATIO = 0.17f

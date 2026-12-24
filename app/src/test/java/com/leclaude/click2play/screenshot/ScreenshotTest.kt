@@ -9,13 +9,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.domain.model.WidgetIcon
-import com.leclaude.click2play.domain.model.WidgetShape
 import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
 import com.leclaude.click2play.feature.trim.TrimScreen
@@ -24,6 +24,7 @@ import com.leclaude.click2play.feature.widgetconfig.PlaylistEntry
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
 import com.leclaude.click2play.testing.clip
+import com.leclaude.click2play.testing.testPhoto
 import com.leclaude.click2play.ui.components.WidgetPreview
 import com.leclaude.click2play.ui.theme.Click2PlayTheme
 import org.junit.Rule
@@ -95,17 +96,11 @@ class ScreenshotTest {
     }
 
     @Test
-    fun widgetShapes() = capture {
+    fun widgetPreviews() = capture {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            WidgetPreview(
-                "Jingles",
-                0xFF1E88E5.toInt(),
-                iconFile = null,
-                shape = WidgetShape.ROUNDED_SQUARE,
-                size = 96.dp,
-            )
-            WidgetPreview("Jingles", 0xFF8E24AA.toInt(), iconFile = null, shape = WidgetShape.CIRCLE, size = 96.dp)
-            WidgetPreview("", 0xFFFDD835.toInt(), iconFile = null, shape = WidgetShape.CIRCLE, size = 96.dp)
+            WidgetPreview("Jingles", 0xFF8E24AA.toInt(), icon = null, size = 96.dp)
+            WidgetPreview("", 0xFFFDD835.toInt(), icon = null, size = 96.dp)
+            WidgetPreview("Photo", 0xFF1E88E5.toInt(), icon = testPhoto().asImageBitmap(), size = 96.dp)
         }
     }
 
@@ -135,7 +130,6 @@ class ScreenshotTest {
                 isNew = false,
                 name = "Jingles",
                 icon = WidgetIcon.AppIcon,
-                shape = WidgetShape.CIRCLE,
                 playlist = listOf(
                     PlaylistEntry(1, clips[1]),
                     PlaylistEntry(2, clips[0]),
@@ -151,7 +145,6 @@ class ScreenshotTest {
             onUseAppIcon = {},
             onPickIcon = {},
             onColorChange = {},
-            onShapeChange = {},
             onAddClips = {},
             onImportAudio = {},
             onRemoveEntry = {},

@@ -17,5 +17,6 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0009](0009-cle-de-test-dans-les-secrets.md) | Clé de signature de test rangée dans les Secrets GitHub | Acceptée |
 | [0010](0010-injection-koin.md) | Injection de dépendances avec Koin | Acceptée |
 | [0011](0011-ci-allegee-sur-les-pr.md) | CI allégée sur les PR | Acceptée |
+| [0012](0012-widget-toujours-rond.md) | Widget toujours rond | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

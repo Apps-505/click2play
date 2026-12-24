@@ -63,7 +63,6 @@ import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
-import com.leclaude.click2play.domain.model.WidgetShape
 import com.leclaude.click2play.ui.components.WidgetPreview
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -130,7 +129,6 @@ fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onS
         onUseAppIcon = viewModel::onUseAppIcon,
         onPickIcon = { iconPicker.launch(arrayOf("image/*")) },
         onColorChange = viewModel::onColorChange,
-        onShapeChange = viewModel::onShapeChange,
         onAddClips = viewModel::onAddClips,
         onImportAudio = { audioPicker.launch(arrayOf("audio/*", "application/ogg")) },
         onRemoveEntry = viewModel::onRemoveEntry,
@@ -151,7 +149,6 @@ fun WidgetConfigScreen(
     onUseAppIcon: () -> Unit,
     onPickIcon: () -> Unit,
     onColorChange: (Int) -> Unit,
-    onShapeChange: (WidgetShape) -> Unit,
     onAddClips: (List<AudioClip>) -> Unit,
     onImportAudio: () -> Unit,
     onRemoveEntry: (Long) -> Unit,
@@ -203,7 +200,6 @@ fun WidgetConfigScreen(
                     onUseAppIcon = onUseAppIcon,
                     onPickIcon = onPickIcon,
                     onColorChange = onColorChange,
-                    onShapeChange = onShapeChange,
                     onCustomColor = { showColorPicker = true },
                 )
             }
@@ -287,7 +283,6 @@ private fun AppearanceSection(
     onUseAppIcon: () -> Unit,
     onPickIcon: () -> Unit,
     onColorChange: (Int) -> Unit,
-    onShapeChange: (WidgetShape) -> Unit,
     onCustomColor: () -> Unit,
 ) {
     Box(Modifier.padding(16.dp)) {
@@ -297,7 +292,6 @@ private fun AppearanceSection(
                     name = state.name,
                     backgroundArgb = state.backgroundColorArgb,
                     iconFile = iconFile,
-                    shape = state.shape,
                     size = 88.dp,
                 )
                 OutlinedTextField(
@@ -307,20 +301,6 @@ private fun AppearanceSection(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.weight(1f),
-                )
-            }
-
-            Text(stringResource(R.string.config_shape), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.shape == WidgetShape.ROUNDED_SQUARE,
-                    onClick = { onShapeChange(WidgetShape.ROUNDED_SQUARE) },
-                    label = { Text(stringResource(R.string.config_shape_rounded)) },
-                )
-                FilterChip(
-                    selected = state.shape == WidgetShape.CIRCLE,
-                    onClick = { onShapeChange(WidgetShape.CIRCLE) },
-                    label = { Text(stringResource(R.string.config_shape_circle)) },
                 )
             }
 

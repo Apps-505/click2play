@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub. **Désinstaller une fois l'appli avant d'installer cette version** (les sons et les widgets sont à refaire) : Android refuse une mise à jour signée avec une autre clé.
 
 ### Modifié
+- Widgets toujours ronds, y compris ceux déjà posés : le réglage *Forme* disparaît (ADR 0012). L'image choisie remplit le rond, l'icône par défaut est le symbole ▶ seul et le nom s'affiche sous le rond. Aperçus de l'application et du sélecteur de widgets mis à jour.
 - La version release est signée avec la clé de publication propre à click2play, dès que celle-ci est enregistrée dans les Secrets GitHub.
 - Hook de rappel : l'agent reçoit les règles communes au moment où son action en relève. Aucun effet sur l'application.
 - La CI refuse tout avertissement du compilateur Kotlin ; la compilation locale les signale sans échouer.

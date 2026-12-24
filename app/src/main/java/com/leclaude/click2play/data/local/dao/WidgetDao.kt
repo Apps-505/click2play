@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 abstract class WidgetDao {
     @Query(
         """
-        SELECT w.app_widget_id, w.name, w.icon_file_name, w.background_color, w.shape,
+        SELECT w.app_widget_id, w.name, w.icon_file_name, w.background_color,
                (SELECT COUNT(*) FROM widget_items c WHERE c.app_widget_id = w.app_widget_id) AS clip_count,
                (SELECT a.display_name FROM widget_items f
                 INNER JOIN audio_clips a ON a.id = f.clip_id

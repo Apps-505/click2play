@@ -97,9 +97,6 @@
     <string name="notification_stop">Stop</string>
     <string name="notification_paused">Paused</string>
     <string name="notification_resume">Resume</string>
-    <string name="config_shape">Shape</string>
-    <string name="config_shape_rounded">Rounded square</string>
-    <string name="config_shape_circle">Circle</string>
     <string name="config_name_optional">Name (optional)</string>
     <string name="trim_nudge_earlier">0.1 s earlier</string>
     <string name="trim_nudge_later">0.1 s later</string>
