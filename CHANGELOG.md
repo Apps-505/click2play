@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.4.1] - 2026-12-24
+
 ### Corrigé
 
 - Widget : le son et le cercle ne marquent plus de pause entre deux fichiers. Le suivant est préparé à l'avance.
@@ -112,7 +114,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.4.0...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/Apps-505/click2play/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Apps-505/click2play/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Apps-505/click2play/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Apps-505/click2play/releases/tag/v1.2.0
