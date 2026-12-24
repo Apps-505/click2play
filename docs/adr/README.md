@@ -20,5 +20,6 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0012](0012-widget-toujours-rond.md) | Widget toujours rond | Acceptée |
 | [0013](0013-cercle-de-progression.md) | Cercle de progression dessiné par une barre native | Acceptée |
 | [0014](0014-logo-et-couleurs-accordees.md) | Logo « bouton sonore » et couleurs accordées | Acceptée |
+| [0015](0015-choix-clair-ou-sombre.md) | Choix de l'affichage clair ou sombre | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

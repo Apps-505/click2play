@@ -10,6 +10,10 @@ Click2Play place sur l'écran d'accueil des widgets qui jouent une liste de sons
 
 Les versions suivantes s'installent par-dessus, sans perdre vos sons ni vos widgets. Seule exception : si une version d'essai ou une version antérieure à la 1.2.0 est installée, désinstallez-la d'abord ; vos sons et vos widgets seront à refaire.
 
+### Affichage clair ou sombre
+
+L'icône en haut à droite des onglets *Bibliothèque* et *Widgets* ouvre trois choix : **Comme le téléphone** (au départ), **Clair** ou **Sombre**. L'application garde votre choix ; les widgets de l'écran d'accueil ne changent pas.
+
 ## 2. Importer des sons
 
 1. Onglet **Bibliothèque** → **Importer**.

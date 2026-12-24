@@ -29,11 +29,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.leclaude.click2play.R
+import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.feature.library.LibraryRoute
 import com.leclaude.click2play.feature.trim.TrimRoute
 import com.leclaude.click2play.feature.trim.TrimViewModel
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.feature.widgets.WidgetsRoute
+import com.leclaude.click2play.ui.components.ThemeModeButton
 import kotlinx.coroutines.launch
 
 /** Onglets de la barre de navigation inférieure. */
@@ -47,7 +49,11 @@ private enum class TopLevel(val route: String, val labelRes: Int, val icon: Imag
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Click2PlayNavHost(navController: NavHostController = rememberNavController()) {
+fun Click2PlayNavHost(
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    navController: NavHostController = rememberNavController(),
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -59,7 +65,12 @@ fun Click2PlayNavHost(navController: NavHostController = rememberNavController()
         TopLevel.entries.forEach { tab ->
             composable(tab.route) {
                 Scaffold(
-                    topBar = { TopAppBar(title = { Text(stringResource(tab.labelRes)) }) },
+                    topBar = {
+                        TopAppBar(
+                            title = { Text(stringResource(tab.labelRes)) },
+                            actions = { ThemeModeButton(themeMode, onThemeModeChange) },
+                        )
+                    },
                     bottomBar = {
                         NavigationBar {
                             TopLevel.entries.forEach { item ->

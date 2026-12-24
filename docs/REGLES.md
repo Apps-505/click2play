@@ -137,7 +137,9 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 ## 10. Logo et couleurs de l'application
 
 - Logo : un bouton de lecture qui émet du son, blanc sur un dégradé bleu-violet, repris dans la notification ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)). Son contour (rond, carré arrondi…) est choisi par le lanceur du téléphone.
-- Interface en bleu-violet, claire ou sombre selon le réglage du téléphone. Elle ne suit pas les couleurs du fond d'écran.
+- Interface en bleu-violet. Elle ne suit pas les couleurs du fond d'écran.
+- Affichage clair ou sombre, choisi par le bouton en haut à droite des onglets *Bibliothèque* et *Widgets* ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : *Comme le téléphone* (par défaut), *Clair* ou *Sombre*.
+- Le choix s'applique tout de suite à tous les écrans de l'application, réglages d'un widget compris, et il est conservé à la fermeture. Il ne change ni les widgets de l'écran d'accueil ni la notification.
 
 ## Reste à faire
 

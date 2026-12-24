@@ -23,7 +23,7 @@ L'application suit l'architecture recommandée par Google (*Guide to app archite
  └─────────────────────────────┘     └─────────────────────────┘
 ```
 
-Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `WidgetRefresher`, `PreviewPlayer`, `WaveformExtractor`), ce qui permet de les tester avec des doublures en mémoire.
+Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `SettingsRepository`, `WidgetRefresher`, `PreviewPlayer`, `WaveformExtractor`), ce qui permet de les tester avec des doublures en mémoire.
 
 ## Injection de dépendances (Koin)
 
@@ -33,7 +33,7 @@ Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewMode
 |---|---|---|
 | `coroutinesModule` | `core/di/CoroutinesModule.kt` | Dispatchers (`named<IoDispatcher>()`, `named<DefaultDispatcher>()`), portée de l'application (`named<ApplicationScope>()`) |
 | `databaseModule` | `data/di/DataModule.kt` | Base Room et DAO |
-| `repositoryModule` | `data/di/DataModule.kt` | Stockage de fichiers, implémentations des dépôts du domaine |
+| `repositoryModule` | `data/di/DataModule.kt` | Stockage de fichiers, réglages de l'application, implémentations des dépôts du domaine |
 | `mediaModule` | `media/di/MediaModule.kt` | Décodage, découpage, forme d'onde, mémoire de lecture, progression affichée, focus audio, lecteur d'aperçu |
 | `widgetModule` | `widget/GlanceWidgetRefresher.kt` | Implémentation Glance de `WidgetRefresher` |
 | `viewModelModule` | `feature/di/ViewModelModule.kt` | ViewModels des écrans |
@@ -123,7 +123,8 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 ## Logo et couleurs
 
 - Logo ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)) : icône adaptative (`mipmap-anydpi/ic_launcher.xml`), fond dégradé `ic_launcher_background`, dessin `ic_launcher_foreground` qui sert aussi aux « icônes à thème » d'Android. `ic_notification` reprend le même dessin, agrandi et sans transparence.
-- Thème (`ui/theme/Theme.kt`) : couleurs fixes accordées au logo, claires ou sombres selon le téléphone. Les couleurs dynamiques d'Android ne sont pas utilisées.
+- Thème (`ui/theme/Theme.kt`) : couleurs fixes accordées au logo, claires ou sombres. Les couleurs dynamiques d'Android ne sont pas utilisées.
+- Clair ou sombre ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : `SettingsRepository` expose le `ThemeMode` choisi. Chaque activité affiche son contenu par `setThemedContent`, qui applique ce choix au thème et aux barres du système. Le bouton est `ThemeModeButton`.
 - `ColorUtils.DEFAULT_BACKGROUND` (nouveau widget) et `widget_default_background` (aperçu du sélecteur) doivent rester identiques.
 
 ## Faire évoluer l'application

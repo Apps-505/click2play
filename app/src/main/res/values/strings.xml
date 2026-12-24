@@ -100,4 +100,10 @@
     <string name="config_name_optional">Name (optional)</string>
     <string name="trim_nudge_earlier">0.1 s earlier</string>
     <string name="trim_nudge_later">0.1 s later</string>
+
+    <!-- Light or dark appearance -->
+    <string name="theme_title">App appearance</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

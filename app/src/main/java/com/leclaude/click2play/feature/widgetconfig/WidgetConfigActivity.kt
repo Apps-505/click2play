@@ -5,11 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.core.net.toUri
+import com.leclaude.click2play.domain.repository.SettingsRepository
 import com.leclaude.click2play.ui.NotificationPermissionEffect
-import com.leclaude.click2play.ui.theme.Click2PlayTheme
+import com.leclaude.click2play.ui.theme.setThemedContent
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /**
@@ -23,6 +23,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
  */
 class WidgetConfigActivity : ComponentActivity() {
     private val viewModel: WidgetConfigViewModel by viewModel()
+    private val settings: SettingsRepository by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,19 +34,16 @@ class WidgetConfigActivity : ComponentActivity() {
             return
         }
 
-        enableEdgeToEdge()
-        setContent {
-            Click2PlayTheme {
-                NotificationPermissionEffect()
-                WidgetConfigRoute(
-                    viewModel = viewModel,
-                    onClose = ::finish,
-                    onSaved = {
-                        setResult(RESULT_OK, resultIntent(appWidgetId))
-                        finish()
-                    },
-                )
-            }
+        setThemedContent(settings.themeMode) {
+            NotificationPermissionEffect()
+            WidgetConfigRoute(
+                viewModel = viewModel,
+                onClose = ::finish,
+                onSaved = {
+                    setResult(RESULT_OK, resultIntent(appWidgetId))
+                    finish()
+                },
+            )
         }
     }
 

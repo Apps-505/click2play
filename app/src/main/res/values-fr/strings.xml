@@ -102,4 +102,10 @@
     <string name="config_name_optional">Nom (facultatif)</string>
     <string name="trim_nudge_earlier">0,1 s plus tôt</string>
     <string name="trim_nudge_later">0,1 s plus tard</string>
+
+    <!-- Affichage clair ou sombre -->
+    <string name="theme_title">Affichage clair ou sombre</string>
+    <string name="theme_system">Comme le téléphone</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
 </resources>
