@@ -6,7 +6,7 @@
             <size
                 android:width="72dp"
                 android:height="72dp" />
-            <solid android:color="@color/ic_launcher_background" />
+            <solid android:color="@color/widget_default_background" />
         </shape>
     </item>
     <item

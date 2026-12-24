@@ -68,7 +68,7 @@
     <string name="config_title_new">Nouveau widget</string>
     <string name="config_title_edit">Modifier le widget</string>
     <string name="config_icon">Icône</string>
-    <string name="config_icon_app">Icône de l\'application</string>
+    <string name="config_icon_app">Symbole ▶</string>
     <string name="config_icon_custom">Mon image…</string>
     <string name="config_icon_change">Changer d\'image…</string>
     <string name="config_background">Couleur de fond</string>

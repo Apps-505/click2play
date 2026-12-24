@@ -36,7 +36,7 @@ import com.leclaude.click2play.media.playback.WidgetProgress
 /**
  * Données d'affichage d'un widget, prêtes pour Glance.
  *
- * @property icon image de l'utilisateur, ou `null` pour l'icône de l'application.
+ * @property icon image de l'utilisateur, ou `null` pour le symbole de lecture.
  * @property progressStep avancée de la lecture, de 0 à [WidgetProgress.STEPS] ; `null` : pas de cercle.
  */
 internal data class WidgetUiState(

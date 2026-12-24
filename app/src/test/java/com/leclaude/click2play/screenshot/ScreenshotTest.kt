@@ -58,7 +58,7 @@ class ScreenshotTest {
 
     private fun capture(content: @Composable () -> Unit) {
         composeRule.setContent {
-            Click2PlayTheme(darkTheme = false, dynamicColor = false) {
+            Click2PlayTheme(darkTheme = false) {
                 Surface { content() }
             }
         }

@@ -44,7 +44,7 @@ import java.io.File
 /**
  * Aperçu d'un widget dans l'application (même rendu que sur l'écran d'accueil).
  *
- * @param iconFile image personnalisée, ou `null` pour l'icône de l'application.
+ * @param iconFile image personnalisée, ou `null` pour le symbole de lecture.
  * @param size diamètre du rond.
  * @param showName affiche le nom sous le rond (s'il n'est pas vide).
  */

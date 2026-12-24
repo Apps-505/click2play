@@ -52,5 +52,6 @@ object ColorUtils {
             0xFFFFFFFF,
         ).map { it.toInt() }
 
-    val DEFAULT_BACKGROUND: Int = PALETTE.first()
+    /** Couleur d'un nouveau widget : bleu-violet, accordé au logo (ADR 0014). */
+    val DEFAULT_BACKGROUND: Int = 0xFF3949AB.toInt()
 }
