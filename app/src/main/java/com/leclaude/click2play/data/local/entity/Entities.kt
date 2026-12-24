@@ -22,7 +22,7 @@ data class AudioClipEntity(
  * Configuration d'un widget (table `widgets`).
  *
  * @property name nom facultatif (chaîne vide si absent).
- * @property iconFileName nom du fichier d'icône personnalisée, ou `null` pour l'icône de l'application.
+ * @property iconFileName nom du fichier d'icône personnalisée, ou `null` pour le symbole de lecture.
  * @property shape inutilisé : tous les widgets sont ronds (ADR 0012). La colonne est gardée pour ne pas migrer la base.
  */
 @Entity(tableName = "widgets")

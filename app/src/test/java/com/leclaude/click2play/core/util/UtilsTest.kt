@@ -20,6 +20,11 @@ class DurationFormatTest {
 
 class ColorUtilsTest {
     @Test
+    fun `the default widget color is one of the proposed colors`() {
+        assertThat(ColorUtils.PALETTE).contains(ColorUtils.DEFAULT_BACKGROUND)
+    }
+
+    @Test
     fun `text is white on dark backgrounds and black on light ones`() {
         assertThat(ColorUtils.contentColorFor(0xFF212121.toInt())).isEqualTo(ColorUtils.WHITE)
         assertThat(ColorUtils.contentColorFor(0xFF3949AB.toInt())).isEqualTo(ColorUtils.WHITE)

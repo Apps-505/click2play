@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Logo pour la notification : même dessin, agrandi et sans transparence pour rester lisible en petit. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF" android:pathData="M8,5v14l11,-7z" />
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.5"
+        android:scaleY="1.5">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M54,38A16,16 0 1 1 54,70A16,16 0 1 1 54,38ZM49.5,46.3L49.5,61.7L62.5,54Z" />
+        <path
+            android:pathData="M71.09,38.61A23,23 0 0 1 71.09,69.39M36.91,69.39A23,23 0 0 1 36.91,38.61"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+        <path
+            android:pathData="M78.43,34.91A31,31 0 0 1 78.43,73.09M29.57,73.09A31,31 0 0 1 29.57,34.91"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+    </group>
 </vector>

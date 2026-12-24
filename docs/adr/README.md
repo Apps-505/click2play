@@ -19,5 +19,6 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0011](0011-ci-allegee-sur-les-pr.md) | CI allégée sur les PR | Acceptée |
 | [0012](0012-widget-toujours-rond.md) | Widget toujours rond | Acceptée |
 | [0013](0013-cercle-de-progression.md) | Cercle de progression dessiné par une barre native | Acceptée |
+| [0014](0014-logo-et-couleurs-accordees.md) | Logo « bouton sonore » et couleurs accordées | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

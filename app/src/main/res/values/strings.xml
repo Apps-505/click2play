@@ -67,7 +67,7 @@
     <string name="config_title_new">New widget</string>
     <string name="config_title_edit">Edit widget</string>
     <string name="config_icon">Icon</string>
-    <string name="config_icon_app">App icon</string>
+    <string name="config_icon_app">▶ symbol</string>
     <string name="config_icon_custom">My image…</string>
     <string name="config_icon_change">Change image…</string>
     <string name="config_background">Background color</string>

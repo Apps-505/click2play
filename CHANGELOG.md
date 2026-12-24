@@ -13,6 +13,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub.
 
 ### Modifié
+- Nouveau logo : un bouton de lecture qui émet du son, sur fond bleu-violet, repris dans la notification (ADR 0014).
+- Couleurs de l'interface et des nouveaux widgets accordées au logo ; l'interface ne suit plus les couleurs du fond d'écran. Les widgets déjà posés gardent leur couleur.
+- Réglages d'un widget : « Icône de l'application » devient « Symbole ▶ ».
 - Modèle de PR : cases pour la documentation fonctionnelle et pour les pièges trouvés en travaillant (règles communes). Aucun effet sur l'application.
 - Widgets toujours ronds, y compris ceux déjà posés : le réglage *Forme* disparaît (ADR 0012). L'image choisie remplit le rond, l'icône par défaut est le symbole ▶ seul et le nom s'affiche sous le rond. Aperçus de l'application et du sélecteur de widgets mis à jour.
 - Hook de rappel : l'agent reçoit les règles communes au moment où son action en relève. Aucun effet sur l'application.

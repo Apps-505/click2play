@@ -118,6 +118,12 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.
 - Un widget sans configuration (ex. restauré sur un nouvel appareil) affiche « Appuyer pour configurer ».
 
+## Logo et couleurs
+
+- Logo ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)) : icône adaptative (`mipmap-anydpi/ic_launcher.xml`), fond dégradé `ic_launcher_background`, dessin `ic_launcher_foreground` qui sert aussi aux « icônes à thème » d'Android. `ic_notification` reprend le même dessin, agrandi et sans transparence.
+- Thème (`ui/theme/Theme.kt`) : couleurs fixes accordées au logo, claires ou sombres selon le téléphone. Les couleurs dynamiques d'Android ne sont pas utilisées.
+- `ColorUtils.DEFAULT_BACKGROUND` (nouveau widget) et `widget_default_background` (aperçu du sélecteur) doivent rester identiques.
+
 ## Faire évoluer l'application
 
 - **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, déclarer le ViewModel dans `feature/di/ViewModelModule.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.

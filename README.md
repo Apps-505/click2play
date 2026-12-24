@@ -3,7 +3,7 @@
 Application Android qui crée des **widgets d'écran d'accueil** lisant une liste de fichiers audio à l'appui.
 
 - Les fichiers audio sont importés depuis l'explorateur de fichiers du téléphone (sélection multiple) et **copiés** dans l'application.
-- Chaque widget est rond ; il a un nom facultatif, une icône (celle de l'application ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
+- Chaque widget est rond ; il a un nom facultatif, une icône (le symbole ▶ ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
 - **Appuis sur un widget :**
   - à l'arrêt : reprise là où la lecture s'était arrêtée, ou lecture depuis le début ;
   - pendant la lecture : pause (la notification propose Reprendre et Arrêter) ;

@@ -2,7 +2,7 @@ package com.leclaude.click2play.domain.model
 
 /** Icône affichée par un widget. */
 sealed interface WidgetIcon {
-    /** Icône de l'application, fournie par les ressources. */
+    /** Symbole de lecture ▶, fourni par les ressources (distinct du logo de l'application). */
     data object AppIcon : WidgetIcon
 
     /**
