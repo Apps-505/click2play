@@ -21,6 +21,8 @@ L'icône en haut à droite des onglets *Bibliothèque* et *Widgets* ouvre trois 
 
 Les fichiers sont copiés dans l'application : vous pouvez supprimer ou déplacer les originaux.
 
+Si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même ou l'ignorer. Les autres fichiers sont déjà importés.
+
 Dans la bibliothèque :
 
 | Action | Comment |

@@ -93,6 +93,18 @@ constructor(private val context: Context) {
         return target
     }
 
+    /** Vrai si les deux fichiers ont exactement le même contenu ; faux si l'un d'eux n'existe pas. */
+    fun haveSameContent(first: File, second: File): Boolean {
+        if (!first.exists() || !second.exists() || first.length() != second.length()) return false
+        return first.inputStream().buffered().use { a ->
+            second.inputStream().buffered().use { b ->
+                var byte = a.read()
+                while (byte != END_OF_FILE && byte == b.read()) byte = a.read()
+                byte == END_OF_FILE
+            }
+        }
+    }
+
     fun deleteAudio(fileName: String) {
         audioFile(fileName).delete()
     }
@@ -114,6 +126,8 @@ constructor(private val context: Context) {
 
         /** Qualité PNG (ignorée par le format, sans perte). */
         private const val PNG_QUALITY = 100
+
+        private const val END_OF_FILE = -1
 
         /** Au-delà, le texte après le dernier point n'est pas une extension (ex. « Mon.enregistrement »). */
         private const val MAX_EXTENSION_LENGTH = 5

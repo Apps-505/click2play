@@ -112,4 +112,13 @@
     <string name="discard_message">Your changes will be lost.</string>
     <string name="action_discard">Discard</string>
     <string name="action_stay">Keep editing</string>
+
+    <!-- Import of files already in the library -->
+    <plurals name="duplicates_title">
+        <item quantity="one">%d sound already in the library</item>
+        <item quantity="other">%d sounds already in the library</item>
+    </plurals>
+    <string name="duplicates_renamed">%1$s (same sound as \"%2$s\")</string>
+    <string name="duplicates_import">Import anyway</string>
+    <string name="duplicates_ignore">Skip</string>
 </resources>

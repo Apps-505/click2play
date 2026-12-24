@@ -5,8 +5,20 @@ import com.leclaude.click2play.domain.model.AudioClip
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 
-/** Résultat d'un import de plusieurs fichiers. */
-data class ImportResult(val imported: Int, val failed: Int)
+/**
+ * Fichier choisi à l'import dont le contenu est déjà dans la bibliothèque.
+ *
+ * @property name nom du fichier choisi.
+ * @property existingName nom, dans la bibliothèque, du fichier de même contenu.
+ */
+data class DuplicateFile(val uri: Uri, val name: String, val existingName: String)
+
+/**
+ * Résultat d'un import de plusieurs fichiers.
+ *
+ * @property duplicates fichiers non importés, à proposer à l'utilisateur.
+ */
+data class ImportResult(val imported: Int, val failed: Int, val duplicates: List<DuplicateFile> = emptyList())
 
 /** Résultat d'une demande de suppression. */
 sealed interface DeleteResult {
@@ -28,8 +40,13 @@ interface AudioLibraryRepository {
     /** Fichier physique correspondant à un clip. */
     fun fileOf(clip: AudioClip): File
 
-    /** Copie les fichiers désignés dans le stockage privé et les ajoute à la bibliothèque. */
-    suspend fun import(uris: List<Uri>): ImportResult
+    /**
+     * Copie les fichiers désignés dans le stockage privé et les ajoute à la bibliothèque.
+     *
+     * @param allowDuplicates faux : un fichier de contenu déjà présent n'est pas importé,
+     * mais signalé dans le résultat.
+     */
+    suspend fun import(uris: List<Uri>, allowDuplicates: Boolean = false): ImportResult
 
     suspend fun rename(id: Long, newName: String)
 

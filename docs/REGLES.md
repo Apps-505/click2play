@@ -2,7 +2,7 @@
 
 Référence vivante de ce que Click2Play doit faire. Toute évolution de règle met à jour ce fichier dans le même commit que le code. En cas d'écart, ce fichier fait foi et le code est à corriger. Mode d'emploi : [GUIDE.md](GUIDE.md) ; raisons des choix : [ADR](adr/README.md).
 
-Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne sont pas encore appliquées par le code : voir [Reste à faire](#reste-à-faire).
+Règles validées par le propriétaire le 2026-12-24.
 
 ## 1. Bibliothèque
 
@@ -12,7 +12,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Chaque fichier est **copié** dans l'application : l'original peut être déplacé ou supprimé.
 - Un fichier est refusé s'il ne contient pas de son lisible par Android ou si sa durée est inconnue. Les autres sont importés quand même ; un message donne le nombre de fichiers importés et illisibles.
 - Nom affiché : celui du fichier, sans son extension.
-- ⏳ Doublon : un fichier de contenu identique est déjà dans la bibliothèque, même sous un autre nom. Les nouveaux fichiers sont importés, puis une seule question porte sur tous les doublons : les importer quand même ou les ignorer. Deux sons différents de même nom ne sont pas des doublons.
+- Doublon : un fichier de contenu identique est déjà dans la bibliothèque, même sous un autre nom. Les nouveaux fichiers sont importés, puis une seule question porte sur tous les doublons : les importer quand même ou les ignorer. Deux sons différents de même nom ne sont pas des doublons.
 
 ### Liste
 
@@ -140,11 +140,3 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Interface en bleu-violet. Elle ne suit pas les couleurs du fond d'écran.
 - Affichage clair ou sombre, choisi par le bouton en haut à droite des onglets *Bibliothèque* et *Widgets* ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : *Comme le téléphone* (par défaut), *Clair* ou *Sombre*.
 - Le choix s'applique tout de suite à tous les écrans de l'application, réglages d'un widget compris, et il est conservé à la fermeture. Il ne change ni les widgets de l'écran d'accueil ni la notification.
-
-## Reste à faire
-
-Règles décidées le 2026-12-24, que le code n'applique pas encore. Retirer la ligne et le ⏳ dans la PR qui applique la règle.
-
-| Règle | Comportement actuel |
-|---|---|
-| Fichier déjà présent à l'import (§ 1) | Importé sans avertissement |

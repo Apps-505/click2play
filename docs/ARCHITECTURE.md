@@ -130,6 +130,7 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 
 ## Faire évoluer l'application
 
+- **Doublon à l'import** : `DefaultAudioLibraryRepository` compare le contenu du fichier copié à ceux de même taille (`size_bytes`), sans empreinte en base. Un doublon n'est pas gardé ; s'il est accepté, il est relu depuis son `Uri`, dont l'accès dure autant que l'écran.
 - **Écran à enregistrer** : `leaveGuard` (`ui/components`) demande confirmation avant de quitter, d'après la propriété `hasChanges` de l'état.
 - **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, déclarer le ViewModel dans `feature/di/ViewModelModule.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.
 - **Nouvelle source de données** (cloud, synchronisation) : nouvelle implémentation des interfaces du domaine, déclarée dans `repositoryModule` (`data/di/DataModule.kt`). Les ViewModels ne changent pas.

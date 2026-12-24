@@ -12,6 +12,7 @@ import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import kotlinx.coroutines.CancellationException
@@ -52,6 +53,7 @@ data class WidgetConfigUiState(
     val backgroundColorArgb: Int = ColorUtils.DEFAULT_BACKGROUND,
     val playlist: List<PlaylistEntry> = emptyList(),
     val isBusy: Boolean = false,
+    val duplicates: List<DuplicateFile> = emptyList(),
     val initial: WidgetConfigDraft = WidgetConfigDraft(),
 ) {
     /** Vrai si quitter ferait perdre un réglage ; un changement annulé à la main n'en est pas un. */
@@ -179,13 +181,27 @@ constructor(
     }
 
     /** Importe des fichiers audio dans la bibliothèque depuis l'écran de configuration. */
-    fun onImportAudio(uris: List<Uri>) {
+    fun onImportAudio(uris: List<Uri>) = importAudio(uris, allowDuplicates = false)
+
+    /** Importe les doublons signalés après le dernier import. */
+    fun onImportDuplicates() {
+        val uris = _state.value.duplicates.map { it.uri }
+        onIgnoreDuplicates()
+        importAudio(uris, allowDuplicates = true)
+    }
+
+    fun onIgnoreDuplicates() = _state.update { it.copy(duplicates = emptyList()) }
+
+    private fun importAudio(uris: List<Uri>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             _state.update { it.copy(isBusy = true) }
             try {
-                val result = libraryRepository.import(uris)
-                events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
+                val result = libraryRepository.import(uris, allowDuplicates)
+                _state.update { it.copy(duplicates = result.duplicates) }
+                if (result.imported + result.failed > 0) {
+                    events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
+                }
             } finally {
                 _state.update { it.copy(isBusy = false) }
             }

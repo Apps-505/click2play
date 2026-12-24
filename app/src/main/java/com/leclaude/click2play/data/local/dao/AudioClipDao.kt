@@ -18,6 +18,9 @@ interface AudioClipDao {
     @Query("SELECT display_name FROM audio_clips")
     suspend fun getAllNames(): List<String>
 
+    @Query("SELECT * FROM audio_clips WHERE size_bytes = :sizeBytes")
+    suspend fun getBySize(sizeBytes: Long): List<AudioClipEntity>
+
     @Insert
     suspend fun insert(clip: AudioClipEntity): Long
 

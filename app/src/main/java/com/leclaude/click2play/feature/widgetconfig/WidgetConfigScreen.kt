@@ -63,6 +63,7 @@ import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
+import com.leclaude.click2play.ui.components.DuplicatesDialog
 import com.leclaude.click2play.ui.components.WidgetPreview
 import com.leclaude.click2play.ui.components.leaveGuard
 import sh.calvin.reorderable.ReorderableItem
@@ -135,6 +136,10 @@ fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onS
         onRemoveEntry = viewModel::onRemoveEntry,
         onMoveEntry = viewModel::onMoveEntry,
     )
+
+    if (state.duplicates.isNotEmpty()) {
+        DuplicatesDialog(state.duplicates, viewModel::onIgnoreDuplicates, viewModel::onImportDuplicates)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

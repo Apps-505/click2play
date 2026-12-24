@@ -11,6 +11,7 @@ import com.leclaude.click2play.domain.library.CopyNameGenerator
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.domain.repository.ImportResult
 import com.leclaude.click2play.media.decoder.AudioInspector
 import com.leclaude.click2play.media.trim.AudioTrimmer
@@ -41,13 +42,14 @@ constructor(
     override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
 
     @Suppress("TooGenericExceptionCaught")
-    override suspend fun import(uris: List<Uri>): ImportResult = withContext(io) {
+    override suspend fun import(uris: List<Uri>, allowDuplicates: Boolean): ImportResult = withContext(io) {
         var imported = 0
         var failed = 0
+        val duplicates = mutableListOf<DuplicateFile>()
         for (uri in uris) {
             try {
-                importOne(uri)
-                imported++
+                val duplicate = importOne(uri, allowDuplicates)
+                if (duplicate == null) imported++ else duplicates += duplicate
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -56,10 +58,11 @@ constructor(
                 failed++
             }
         }
-        ImportResult(imported, failed)
+        ImportResult(imported, failed, duplicates)
     }
 
-    private suspend fun importOne(uri: Uri) {
+    /** @return le doublon qui a empêché l'import, ou `null` si le fichier est importé. */
+    private suspend fun importOne(uri: Uri, allowDuplicates: Boolean): DuplicateFile? {
         val document = storage.describe(uri)
         val file = storage.copyAudio(uri, storage.extensionOf(document))
         val info = inspector.inspect(file)
@@ -72,6 +75,11 @@ constructor(
                 ?.substringBeforeLast('.')
                 ?.takeIf { it.isNotBlank() }
                 ?: file.nameWithoutExtension
+        val existing = if (allowDuplicates) null else findSameContent(file)
+        if (existing != null) {
+            file.delete()
+            return DuplicateFile(uri, displayName, existing.displayName)
+        }
         dao.insert(
             AudioClipEntity(
                 displayName = displayName,
@@ -82,7 +90,12 @@ constructor(
                 importedAtEpochMs = System.currentTimeMillis(),
             ),
         )
+        return null
     }
+
+    /** La taille, déjà en base, évite de relire toute la bibliothèque. */
+    private suspend fun findSameContent(file: File): AudioClipEntity? =
+        dao.getBySize(file.length()).firstOrNull { storage.haveSameContent(file, storage.audioFile(it.fileName)) }
 
     override suspend fun rename(id: Long, newName: String) {
         val name = newName.trim()

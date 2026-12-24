@@ -57,6 +57,7 @@ import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
+import com.leclaude.click2play.ui.components.DuplicatesDialog
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -121,6 +122,10 @@ fun LibraryRoute(
         },
         onDelete = viewModel::onDelete,
     )
+
+    if (state.duplicates.isNotEmpty()) {
+        DuplicatesDialog(state.duplicates, viewModel::onIgnoreDuplicates, viewModel::onImportDuplicates)
+    }
 
     blocked?.let { message ->
         AlertDialog(

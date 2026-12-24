@@ -7,6 +7,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Ajouté
 
+- Import : si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même. Une seule question pour tous les doublons.
 - Confirmation avant de quitter les réglages d'un widget ou le découpage sans enregistrer, si quelque chose a changé.
 
 ### Corrigé

@@ -114,4 +114,14 @@
     <string name="discard_message">Vos changements seront perdus.</string>
     <string name="action_discard">Quitter</string>
     <string name="action_stay">Continuer</string>
+
+    <!-- Import de fichiers déjà présents dans la bibliothèque -->
+    <plurals name="duplicates_title">
+        <item quantity="one">%d son déjà dans la bibliothèque</item>
+        <item quantity="other">%d sons déjà dans la bibliothèque</item>
+        <item quantity="many">%d sons déjà dans la bibliothèque</item>
+    </plurals>
+    <string name="duplicates_renamed">%1$s (même son que « %2$s »)</string>
+    <string name="duplicates_import">Importer quand même</string>
+    <string name="duplicates_ignore">Ignorer</string>
 </resources>
