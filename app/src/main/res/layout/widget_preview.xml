@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aperçu affiché dans le sélecteur de widgets du lanceur. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Aperçu affiché dans le sélecteur de widgets du lanceur : toujours rond, quelle que soit la case. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_background"
-    android:padding="8dp">
-
-    <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:contentDescription="@string/widget_label"
-        android:src="@drawable/ic_widget_default" />
-</FrameLayout>
+    android:contentDescription="@string/widget_label"
+    android:scaleType="fitCenter"
+    android:src="@drawable/widget_preview_disc" />

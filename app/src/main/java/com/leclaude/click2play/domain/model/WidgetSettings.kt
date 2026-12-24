@@ -13,15 +13,6 @@ sealed interface WidgetIcon {
     data class Custom(val fileName: String) : WidgetIcon
 }
 
-/** Forme du fond d'un widget. */
-enum class WidgetShape {
-    /** Carré aux coins arrondis, qui occupe toute la place du widget. */
-    ROUNDED_SQUARE,
-
-    /** Cercle inscrit dans la place du widget. */
-    CIRCLE,
-}
-
 /**
  * Configuration complète d'un widget posé sur l'écran d'accueil.
  *
@@ -30,7 +21,6 @@ enum class WidgetShape {
  *  Affiché sur le widget si la place le permet.
  * @property icon icône affichée.
  * @property backgroundColorArgb couleur de fond au format ARGB.
- * @property shape forme du fond.
  * @property playlist fichiers lus à la suite lors d'un appui, dans l'ordre.
  *  Un même fichier peut apparaître plusieurs fois.
  */
@@ -39,7 +29,6 @@ data class WidgetSettings(
     val name: String,
     val icon: WidgetIcon,
     val backgroundColorArgb: Int,
-    val shape: WidgetShape,
     val playlist: List<AudioClip>,
 ) {
     /** Nom à afficher dans l'application : le nom, ou à défaut celui du premier fichier. */
@@ -56,7 +45,6 @@ data class WidgetSummary(
     val name: String,
     val icon: WidgetIcon,
     val backgroundColorArgb: Int,
-    val shape: WidgetShape,
     val clipCount: Int,
     val firstClipName: String?,
 ) {

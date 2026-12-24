@@ -40,14 +40,13 @@ Dans la bibliothèque :
 
 1. Sur l'écran d'accueil, appui long sur un espace vide → **Widgets** → **Click2Play**, puis posez le widget.
 2. L'écran de configuration s'ouvre :
-   - **Nom** (facultatif) : affiché sur le widget s'il est assez grand ;
-   - **Forme** : carré arrondi ou rond ;
-   - **Icône** : celle de l'application ou une de vos images ;
-   - **Couleur de fond** : une des couleurs proposées, ou la palette pour une couleur personnalisée ;
+   - **Nom** (facultatif) : affiché sous le widget s'il est assez grand ;
+   - **Icône** : celle de l'application (symbole ▶) ou une de vos images, qui remplit alors tout le rond (ses coins sont coupés) ;
+   - **Couleur de fond** : une des couleurs proposées, ou la palette pour une couleur personnalisée. Avec une image, elle n'apparaît que sous ses parties transparentes ;
    - **Fichiers audio** : *Ajouter des fichiers*, puis touchez chaque fichier autant de fois que vous voulez l'entendre. Réordonnez avec la poignée ≡, retirez avec ✕.
 3. **Enregistrer**.
 
-Le widget peut être redimensionné comme les autres (appui long, puis poignées du lanceur).
+Le widget est toujours rond. Il peut être redimensionné comme les autres (appui long, puis poignées du lanceur) : le rond prend la plus grande taille possible.
 
 ## 5. Utiliser un widget
 

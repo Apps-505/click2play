@@ -64,7 +64,6 @@ fun WidgetsRoute(
                                     name = widget.name,
                                     backgroundArgb = widget.backgroundColorArgb,
                                     iconFile = viewModel.iconFile(widget.icon),
-                                    shape = widget.shape,
                                     size = 56.dp,
                                     showName = false,
                                 )

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nom sous le rond : posé directement sur le fond d'écran, il est blanc et ombré comme
+     les noms d'applications du lanceur. Glance ne sait pas ombrer un texte, d'où ce fichier. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_label"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:ellipsize="end"
+    android:gravity="center"
+    android:maxLines="1"
+    android:shadowColor="#CC000000"
+    android:shadowDx="0"
+    android:shadowDy="1"
+    android:shadowRadius="4"
+    android:textColor="@android:color/white"
+    android:textSize="12sp" />
