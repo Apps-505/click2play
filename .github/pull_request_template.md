@@ -13,7 +13,8 @@
 
 <!-- Cases suivantes : si le point n'est pas concerné, cocher et ajouter « sans objet ». -->
 
-- [ ] Si une règle fonctionnelle change : document qui fait foi mis à jour (voir `AGENTS.md`)
+- [ ] Si le comportement change : documentation fonctionnelle à jour (`docs/REGLES.md`, `docs/GUIDE.md`)
+- [ ] Si un piège ou une astuce a été trouvé : ajouté aux « Pièges » de `regles/`, dans le repo standards
 - [ ] Si l'affichage change : captures de référence mises à jour et vérifiées une par une
 - [ ] Si des textes changent : français et anglais
 - [ ] Si le schéma Room change : version incrémentée, migration testée, schéma enregistré

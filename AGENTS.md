@@ -17,3 +17,4 @@ Avant tout travail, lire les règles communes des projets Apps-505 : le sommaire
 - Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Décisions, dont les règles d'appui sur le widget, le focus audio et le format de découpage : [docs/adr/](docs/adr/README.md).
 - Comportement visible par l'utilisateur : [docs/GUIDE.md](docs/GUIDE.md).
+- `docs/REGLES.md` (règles communes, § 11) n'existe pas encore : il sera écrit avec le propriétaire. D'ici là, tenir à jour le guide et les ADR, sans créer ce fichier de sa propre initiative.
