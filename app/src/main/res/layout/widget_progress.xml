@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cercle de progression autour du widget. Glance n'a pas d'équivalent (son indicateur rond
+     tourne sans fin). La rotation place le départ en haut ; il avance dans le sens horaire. -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_progress"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:indeterminate="false"
+    android:progressDrawable="@drawable/widget_progress_ring"
+    android:rotation="-90" />

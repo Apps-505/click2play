@@ -21,6 +21,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.MainActivity
+import com.leclaude.click2play.media.playback.WidgetProgress
 import com.leclaude.click2play.testing.testPhoto
 import com.leclaude.click2play.widget.WidgetContent
 import com.leclaude.click2play.widget.WidgetUiState
@@ -53,6 +54,20 @@ class HomeWidgetScreenshotTest {
             Sample(WidgetUiState("", YELLOW, icon = null), width = 110, height = 70),
             Sample(WidgetUiState("Un nom beaucoup trop long", YELLOW, testPhoto()), width = 100, height = 110),
             Sample(null, width = 140, height = 110),
+        ),
+    )
+
+    @Test
+    fun homeWidgetsPlaying() = capture(
+        listOf(
+            Sample(WidgetUiState("", PURPLE, icon = null, progressStep = 0), width = 70, height = 86),
+            Sample(WidgetUiState("", PURPLE, icon = null, progressStep = HALF), width = 70, height = 86),
+            Sample(WidgetUiState("", PURPLE, testPhoto(), WidgetProgress.STEPS), width = 70, height = 86),
+        ),
+        listOf(
+            Sample(WidgetUiState("", Color.WHITE, icon = null, progressStep = HALF / 2), width = 70, height = 86),
+            Sample(WidgetUiState("", YELLOW, icon = null, progressStep = HALF), width = 70, height = 86),
+            Sample(WidgetUiState("Photo", YELLOW, testPhoto(), HALF), width = 100, height = 110),
         ),
     )
 
@@ -95,6 +110,7 @@ class HomeWidgetScreenshotTest {
 
     private companion object {
         const val MARGIN_DP = 8
+        const val HALF = WidgetProgress.STEPS / 2
         const val PURPLE = 0xFF8E24AA.toInt()
         const val YELLOW = 0xFFFDD835.toInt()
         const val DARK_WALLPAPER = 0xFF0E2A33.toInt()

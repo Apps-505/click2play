@@ -34,7 +34,7 @@ Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewMode
 | `coroutinesModule` | `core/di/CoroutinesModule.kt` | Dispatchers (`named<IoDispatcher>()`, `named<DefaultDispatcher>()`), portée de l'application (`named<ApplicationScope>()`) |
 | `databaseModule` | `data/di/DataModule.kt` | Base Room et DAO |
 | `repositoryModule` | `data/di/DataModule.kt` | Stockage de fichiers, implémentations des dépôts du domaine |
-| `mediaModule` | `media/di/MediaModule.kt` | Décodage, découpage, forme d'onde, mémoire de lecture, focus audio, lecteur d'aperçu |
+| `mediaModule` | `media/di/MediaModule.kt` | Décodage, découpage, forme d'onde, mémoire de lecture, progression affichée, focus audio, lecteur d'aperçu |
 | `widgetModule` | `widget/GlanceWidgetRefresher.kt` | Implémentation Glance de `WidgetRefresher` |
 | `viewModelModule` | `feature/di/ViewModelModule.kt` | ViewModels des écrans |
 
@@ -86,6 +86,7 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 - **Pause** : la position est enregistrée, le focus audio est **gardé** (la musique des autres applications reste en pause), la notification passe en « En pause » avec *Reprendre* et *Arrêter*, puis le service s'arrête (`STOP_FOREGROUND_DETACH`). Les instances successives du service partagent `PlaybackMemory`.
 - **Focus audio** (`AudioFocusController`, singleton pour survivre à l'arrêt du service en pause) : `AUDIOFOCUS_GAIN_TRANSIENT`. Il est rendu en fin de liste et par *Arrêter* (les autres applications reprennent alors). Une perte définitive du focus (une autre application joue) met le widget en pause ; une perte passagère suspend le son et le reprend.
 - **Notification** obligatoire pendant la lecture : nom du widget (ou du premier fichier) et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
+- **Progression** ([ADR 0013](adr/0013-cercle-de-progression.md)) : toutes les 500 ms, écran allumé et son en cours, le service transmet sa position à `ProgressReporter`. Celui-ci la convertit en degrés de la durée totale de la playlist (`WidgetProgress.at`), la range dans `WidgetProgressStore` (singleton en mémoire) et redessine le widget seulement si elle a changé. Il travaille dans la portée de l'application, car le service s'arrête avant le dernier dessin (pause, cercle complet gardé 1 s en fin de liste).
 - Un compteur de *génération* invalide les rappels `MediaPlayer` d'une lecture remplacée.
 
 ## Découpage
@@ -112,7 +113,8 @@ Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3
 - Le nom est facultatif. S'il est renseigné, il s'affiche sous le rond, qui rétrécit d'autant, quand le widget mesure au moins 100 dp de haut. Constantes : `WidgetLayout`. Il est blanc et ombré comme les noms du lanceur, car il est posé sur le fond d'écran (`layout/widget_label.xml`, Glance ne sachant pas ombrer un texte). Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
 - L'icône par défaut est en noir ou en blanc selon la couleur de fond, pour rester lisible (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
 - Réglages validés par le propriétaire le 2026-12-23 : double appui 400 ms, nom affiché dès 100 dp, extrait d'au moins 100 ms, marge de la forme d'onde 28 dp, icônes réduites à 256 px, couleur automatique de l'icône par défaut.
-- Le widget observe la configuration en base (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
+- Cercle de progression : `ProgressBar` native (`layout/widget_progress.xml`) posée sur le rond, blanche sur un anneau sombre semi-transparent. Une progression figée n'est plus affichée si la playlist a changé (`WidgetProgress.appliesTo`).
+- Le widget observe la configuration en base et la progression (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.
 - Un widget sans configuration (ex. restauré sur un nouvel appareil) affiche « Appuyer pour configurer ».
 
