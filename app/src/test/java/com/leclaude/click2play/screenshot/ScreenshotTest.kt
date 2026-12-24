@@ -147,7 +147,7 @@ class ScreenshotTest {
             onHandleMove = { _, _ -> },
             onNudge = { _, _ -> },
             onTogglePlay = {},
-            onSave = {},
+            onSaveClick = {},
         )
     }
 
@@ -155,6 +155,11 @@ class ScreenshotTest {
         composeRule.setContent { Click2PlayTheme(darkTheme = false) { content() } }
         composeRule.onNode(isDialog()).captureRoboImage()
     }
+
+    /** Textes plus longs qu'en anglais. */
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun trimFrench() = capture { TrimSample() }
 
     @Test
     fun discardChanges() = captureDialog { DiscardChangesDialog(onStay = {}, onDiscard = {}) }

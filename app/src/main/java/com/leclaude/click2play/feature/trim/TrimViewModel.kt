@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
  * @property startMs début de la sélection.
  * @property endMs fin de la sélection.
  * @property playheadMs position de lecture affichée, ou `null` à l'arrêt.
+ * @property suggestedName nom proposé pour l'extrait, quand il est demandé avant d'enregistrer ; sinon `null`.
  */
 data class TrimUiState(
     val clip: AudioClip? = null,
@@ -35,6 +36,7 @@ data class TrimUiState(
     val startMs: Long = 0,
     val endMs: Long = 0,
     val playheadMs: Long? = null,
+    val suggestedName: String? = null,
     val isSaving: Boolean = false,
 ) {
     val selectionMs: Long get() = endMs - startMs
@@ -52,10 +54,19 @@ data class TrimUiState(
         startMs == other.startMs &&
         endMs == other.endMs &&
         playheadMs == other.playheadMs &&
+        suggestedName == other.suggestedName &&
         isSaving == other.isSaving
 
-    override fun hashCode(): Int =
-        listOf(clip, System.identityHashCode(peaks), waveformFailed, startMs, endMs, playheadMs, isSaving).hashCode()
+    override fun hashCode(): Int = listOf(
+        clip,
+        System.identityHashCode(peaks),
+        waveformFailed,
+        startMs,
+        endMs,
+        playheadMs,
+        suggestedName,
+        isSaving,
+    ).hashCode()
 }
 
 /** Événements ponctuels. */
@@ -152,15 +163,28 @@ constructor(
             }
     }
 
-    @Suppress("TooGenericExceptionCaught")
-    fun onSave() {
-        val s = _state.value
-        if (!s.canSave) return
+    /** Demande le nom de l'extrait, en proposant « Nom (2) », « Nom (3) »… */
+    fun onSaveClick() {
+        if (!_state.value.canSave) return
         stopPlayback()
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
+            val name = repository.suggestCopyName(clipId)
+            _state.update { it.copy(suggestedName = name) }
+        }
+    }
+
+    /** Ferme la demande de nom, sans rien enregistrer. */
+    fun onSaveCancel() = _state.update { it.copy(suggestedName = null) }
+
+    /** Enregistre l'extrait sous le nom [name]. */
+    @Suppress("TooGenericExceptionCaught")
+    fun onSave(name: String) {
+        val s = _state.value
+        if (!s.canSave) return
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true, suggestedName = null) }
             try {
-                val created = repository.createTrimmedCopy(clipId, s.startMs, s.endMs)
+                val created = repository.createTrimmedCopy(clipId, s.startMs, s.endMs, name)
                 events.send(TrimEvent.Saved(created.displayName))
             } catch (e: CancellationException) {
                 throw e

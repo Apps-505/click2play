@@ -53,11 +53,15 @@ interface AudioLibraryRepository {
     /** Supprime un fichier, sauf s'il est utilisé par au moins un widget. */
     suspend fun delete(id: Long): DeleteResult
 
+    /** Nom proposé pour une copie de [sourceId] : « Nom (2) », « Nom (3) »… */
+    suspend fun suggestCopyName(sourceId: Long): String
+
     /**
      * Crée un nouveau clip à partir de la portion [startMs]–[endMs] de [sourceId].
-     * L'original est conservé. Le nouveau clip est nommé « Nom (2) », « Nom (3) »…
+     * L'original est conservé.
      *
+     * @param name nom du nouveau clip, non vide ; voir [suggestCopyName].
      * @return le clip créé.
      */
-    suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip
+    suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long, name: String): AudioClip
 }

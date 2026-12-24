@@ -32,16 +32,17 @@ object PcmMath {
      *
      * @param bufferPtsUs horodatage de la première trame du tampon.
      * @param frameCount nombre de trames dans le tampon.
+     * @param endUs fin exclue ; `Long.MAX_VALUE` pour tout garder (calcul en `Double` : pas de débordement).
      * @return indices [first, last[ des trames à garder (vide si aucune).
      */
     fun framesToKeep(bufferPtsUs: Long, frameCount: Int, sampleRate: Int, startUs: Long, endUs: Long): IntRange {
         val first =
-            ceil((startUs - bufferPtsUs) * sampleRate / US_PER_SECOND)
+            ceil((startUs - bufferPtsUs).toDouble() * sampleRate / US_PER_SECOND)
                 .toLong()
                 .coerceIn(0L, frameCount.toLong())
                 .toInt()
         val endExclusive =
-            floor((endUs - bufferPtsUs) * sampleRate / US_PER_SECOND)
+            floor((endUs - bufferPtsUs).toDouble() * sampleRate / US_PER_SECOND)
                 .toLong()
                 .coerceIn(0L, frameCount.toLong())
                 .toInt()

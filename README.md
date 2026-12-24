@@ -72,7 +72,7 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 |---|---|---|
 | Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, en clair et en sombre ; choix clair ou sombre, aperçus du widget, widget tel qu'envoyé au lanceur, logo |
-| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
+| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 ; forme d'onde et découpage avec les décodeurs d'Android |
 | Version release | `releasetest` | Application réduite par R8 : le widget posé sort de l'image de chargement |
 
 Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR. Un commit d'agent (vide au besoin) lance ensuite la CI et débloque la PR.
@@ -102,7 +102,7 @@ La version release est signée seulement si ces Secrets GitHub du dépôt existe
 | `nettoyer-branches.yml` | Chaque lundi ; à la main (à blanc par défaut) | Supprime les branches terminées et signale les autres (fichier commun, [README du repo standards](https://github.com/Apps-505/standards#nettoyage-des-branches)) |
 | `screenshots.yml` (« Captures de référence ») | À la main, sur la branche d'une PR | Enregistre et committe les images de référence et le schéma Room, commente la PR avec les images avant et après (workflow commun `captures-reference.yml` du repo standards) |
 
-Sur une PR, `ci.yml` ne lance que l'utile : rien pour de la documentation seule, pas d'émulateur si rien ne touche la base ni le widget (chemins dans `.github/portee-ci.txt`, [ADR 0011](docs/adr/0011-ci-allegee-sur-les-pr.md)). Sur `main`, tout est vérifié.
+Sur une PR, `ci.yml` ne lance que l'utile : rien pour de la documentation seule, pas d'émulateur si rien ne touche la base, le widget ni les décodeurs (chemins dans `.github/portee-ci.txt`, [ADR 0011](docs/adr/0011-ci-allegee-sur-les-pr.md)). Sur `main`, tout est vérifié.
 
 Les étapes communes aux applis d'Apps-505 (préparation Java et Gradle, version, clé de test, tests sur émulateur, tri des vérifications, fusion automatique des PR de Dependabot) sont des actions partagées du repo [Apps-505/standards](https://github.com/Apps-505/standards#actions-de-ci-partagées).
 

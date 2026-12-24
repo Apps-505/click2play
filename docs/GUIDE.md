@@ -41,7 +41,7 @@ Dans la bibliothèque :
 2. Faites glisser les poignées (pastilles en bas de la forme d'onde) : la poignée la plus proche du doigt suit son mouvement.
 3. Ajustez finement avec les boutons **−** et **+** sous *Début* et *Fin* (pas de 0,1 s).
 4. **Écouter la sélection** pour vérifier.
-5. **Enregistrer en nouveau fichier** : l'extrait est ajouté à la bibliothèque sous le nom « Nom (2) », « Nom (3) »… L'original est conservé.
+5. **Disquette** à droite : gardez le nom proposé (« Nom (2) », « Nom (3) »…) ou changez-le, puis **Enregistrer**. L'extrait est ajouté à la bibliothèque ; l'original est conservé.
 
 Si vous quittez sans enregistrer, l'application demande confirmation dès que la sélection a changé.
 

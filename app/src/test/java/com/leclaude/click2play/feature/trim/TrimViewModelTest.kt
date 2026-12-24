@@ -49,7 +49,9 @@ class TrimViewModelTest {
     @Test
     fun `an unknown clip cannot be saved`() = runTest {
         val viewModel = viewModel(clipId = 99)
-        viewModel.onSave()
+        viewModel.onSaveClick()
+        viewModel.onSave("Buzzer (2)")
+        assertThat(viewModel.state.value.suggestedName).isNull()
         assertThat(viewModel.state.value.canSave).isFalse()
         assertThat(repository.trims).isEmpty()
     }
@@ -111,12 +113,27 @@ class TrimViewModelTest {
         viewModel.onStartChange(200)
         viewModel.onTogglePlay()
         viewModel.eventFlow.test {
-            viewModel.onSave()
-            assertThat(awaitItem()).isEqualTo(TrimEvent.Saved("Buzzer (2)"))
+            viewModel.onSaveClick()
+            assertThat(viewModel.state.value.suggestedName).isEqualTo("Buzzer (2)")
+            assertThat(repository.trims).isEmpty()
+            viewModel.onSave("Short buzzer")
+            assertThat(awaitItem()).isEqualTo(TrimEvent.Saved("Short buzzer"))
         }
         assertThat(repository.trims).containsExactly(Triple(CLIP_ID, 200L, 1_000L))
         assertThat(player.playing.value).isNull()
         assertThat(viewModel.state.value.isSaving).isFalse()
+        assertThat(viewModel.state.value.suggestedName).isNull()
+    }
+
+    @Test
+    fun `cancelling the name keeps the selection and saves nothing`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onStartChange(200)
+        viewModel.onSaveClick()
+        viewModel.onSaveCancel()
+        assertThat(viewModel.state.value.suggestedName).isNull()
+        assertThat(viewModel.state.value.startMs).isEqualTo(200)
+        assertThat(repository.trims).isEmpty()
     }
 
     @Test
@@ -124,7 +141,7 @@ class TrimViewModelTest {
         repository.trimError = IOException("disk full")
         val viewModel = viewModel()
         viewModel.eventFlow.test {
-            viewModel.onSave()
+            viewModel.onSave("Buzzer (2)")
             assertThat(awaitItem()).isEqualTo(TrimEvent.SaveFailed)
         }
         assertThat(viewModel.state.value.canSave).isTrue()

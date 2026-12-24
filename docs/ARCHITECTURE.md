@@ -108,7 +108,7 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 
 En copie sans réencodage, la découpe se fait à la trame compressée près (environ 20 ms). Si le téléphone refuse le conteneur, on se rabat sur l'encodage AAC.
 
-Le nouveau fichier est nommé par `CopyNameGenerator` : « Nom (2) », « Nom (3) »…
+Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2) », « Nom (3) »…
 
 ## Widget
 
