@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cercle blanc sur un anneau sombre un peu plus large : visible sur toute image et tout fond.
+     Les rayons et épaisseurs sont des fractions de la largeur : largeur / ratio. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape
+            android:innerRadiusRatio="2.5"
+            android:shape="ring"
+            android:thicknessRatio="10"
+            android:useLevel="false">
+            <solid android:color="#99000000" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <shape
+            android:innerRadiusRatio="2.381"
+            android:shape="ring"
+            android:thicknessRatio="16.67"
+            android:useLevel="true">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

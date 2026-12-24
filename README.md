@@ -9,6 +9,7 @@ Application Android qui crée des **widgets d'écran d'accueil** lisant une list
   - pendant la lecture : pause (la notification propose Reprendre et Arrêter) ;
   - double appui (moins de 0,4 s) : relance depuis le premier fichier ;
   - un appui sur un autre widget met le premier en pause et lance le second ; chaque widget garde sa position tant que l'application reste en mémoire.
+- Un cercle blanc autour du widget indique l'avancée de la lecture dans la playlist.
 - La bibliothèque permet de rechercher, trier (nom, date d'import), écouter, renommer, **découper** (nouveau fichier, original conservé) et supprimer (refusé si le fichier est utilisé par un widget).
 
 ## Prérequis
@@ -68,7 +69,7 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 | Type | Emplacement | Couvre |
 |---|---|---|
-| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
+| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, aperçus du widget, widget tel qu'envoyé au lanceur |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 |
 

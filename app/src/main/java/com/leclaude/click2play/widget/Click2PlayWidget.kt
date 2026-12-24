@@ -19,7 +19,10 @@ import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
 import com.leclaude.click2play.media.playback.PlaybackService
+import com.leclaude.click2play.media.playback.WidgetProgressStore
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -41,12 +44,15 @@ class Click2PlayWidget :
         val repository: WidgetRepository = get()
         val ioDispatcher: CoroutineDispatcher = get(named<IoDispatcher>())
 
-        val states =
+        val progresses = get<WidgetProgressStore>().progresses
+
+        // Configuration (l'image n'est décodée que si elle change), complétée par la progression.
+        val configured =
             repository
                 .observeSettings(appWidgetId)
                 .map { settings ->
                     settings?.let {
-                        WidgetUiState(
+                        it.playlist.map { clip -> clip.id } to WidgetUiState(
                             name = it.name,
                             backgroundArgb = it.backgroundColorArgb,
                             icon = (it.icon as? WidgetIcon.Custom)?.let { icon ->
@@ -55,6 +61,12 @@ class Click2PlayWidget :
                         )
                     }
                 }.flowOn(ioDispatcher)
+        val states =
+            combine(configured, progresses.map { it[appWidgetId] }.distinctUntilChanged()) { widget, progress ->
+                widget?.let { (clipIds, state) ->
+                    state.copy(progressStep = progress?.takeIf { it.appliesTo(clipIds) }?.step)
+                }
+            }
         val initial = states.first()
 
         provideContent {

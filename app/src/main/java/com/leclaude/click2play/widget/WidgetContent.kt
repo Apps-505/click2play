@@ -31,13 +31,20 @@ import androidx.glance.layout.size
 import androidx.glance.unit.ColorProvider
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.ColorUtils
+import com.leclaude.click2play.media.playback.WidgetProgress
 
 /**
  * Données d'affichage d'un widget, prêtes pour Glance.
  *
  * @property icon image de l'utilisateur, ou `null` pour l'icône de l'application.
+ * @property progressStep avancée de la lecture, de 0 à [WidgetProgress.STEPS] ; `null` : pas de cercle.
  */
-internal data class WidgetUiState(val name: String, val backgroundArgb: Int, val icon: Bitmap?)
+internal data class WidgetUiState(
+    val name: String,
+    val backgroundArgb: Int,
+    val icon: Bitmap?,
+    val progressStep: Int? = null,
+)
 
 /**
  * Contenu d'un widget : un rond, avec le nom dessous s'il est renseigné et si la place le permet.
@@ -59,6 +66,7 @@ internal fun WidgetContent(state: WidgetUiState?, clickAction: Action) {
         ) {
             Disc(
                 icon = state?.icon,
+                progressStep = state?.progressStep,
                 backgroundArgb = state?.backgroundArgb ?: ColorUtils.DEFAULT_BACKGROUND,
                 diameter = diameter,
                 description = label.ifEmpty { context.getString(R.string.app_name) },
@@ -75,9 +83,9 @@ internal fun WidgetContent(state: WidgetUiState?, clickAction: Action) {
     }
 }
 
-/** Rond de couleur, rempli par l'image de l'utilisateur ou par le symbole de lecture. */
+/** Rond de couleur, rempli par l'image de l'utilisateur ou par le symbole de lecture, et cercle de progression. */
 @Composable
-private fun Disc(icon: Bitmap?, backgroundArgb: Int, diameter: Dp, description: String) {
+private fun Disc(icon: Bitmap?, progressStep: Int?, backgroundArgb: Int, diameter: Dp, description: String) {
     val round = GlanceModifier.size(diameter).cornerRadius(diameter / 2)
     Box(modifier = round.background(Color(backgroundArgb)), contentAlignment = Alignment.Center) {
         if (icon != null) {
@@ -94,6 +102,14 @@ private fun Disc(icon: Bitmap?, backgroundArgb: Int, diameter: Dp, description: 
                 modifier = GlanceModifier.fillMaxSize().padding(diameter * WidgetLayout.ICON_PADDING_RATIO),
                 // Symbole teinté en noir ou en blanc, pour rester lisible sur tout fond.
                 colorFilter = ColorFilter.tint(ColorProvider(Color(ColorUtils.contentColorFor(backgroundArgb)))),
+            )
+        }
+        if (progressStep != null) {
+            AndroidRemoteViews(
+                remoteViews = RemoteViews(LocalContext.current.packageName, R.layout.widget_progress).apply {
+                    setProgressBar(R.id.widget_progress, WidgetProgress.STEPS, progressStep, false)
+                },
+                modifier = GlanceModifier.size(diameter),
             )
         }
     }

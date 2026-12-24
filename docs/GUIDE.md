@@ -57,11 +57,23 @@ Le widget est toujours rond. Il peut être redimensionné comme les autres (appu
 | Double appui (rapide) | Recommence au premier fichier |
 | Appui sur un autre widget | Met le premier en pause et lance le second ; chacun garde sa position |
 
+Un **cercle blanc** se dessine autour du widget pendant la lecture. Il part du haut, tourne dans le sens des aiguilles d'une montre et mesure l'avancée dans **toute la liste** de fichiers.
+
+| Moment | Cercle |
+|---|---|
+| Lecture | Avance environ deux fois par seconde, écran allumé |
+| Pause, ou lecture d'un autre widget | Reste figé, puis repart du même point |
+| Double appui | Repart de zéro |
+| Fin de la liste | Complet pendant une seconde, puis disparaît |
+| Bouton *Arrêter*, ou liste de fichiers modifiée pendant une pause | Disparaît |
+
+Un fichier illisible est sauté : le cercle avance d'autant.
+
 Pendant la lecture, la notification affiche le nom du widget et le bouton **Arrêter**. En pause, elle propose **Reprendre** et **Arrêter**. *Arrêter* oublie la position : le prochain appui recommence au début.
 
 La musique d'une autre application (Spotify, YouTube…) se met en pause pendant la lecture et pendant les pauses du widget. Elle reprend à la fin de la liste ou à l'appui sur *Arrêter*.
 
-La position de pause est oubliée si Android ferme l'application en arrière-plan.
+La position de pause est oubliée si Android ferme l'application en arrière-plan. Le cercle figé peut alors rester affiché jusqu'au prochain appui, qui recommence au début.
 
 ## 6. Modifier un widget
 
