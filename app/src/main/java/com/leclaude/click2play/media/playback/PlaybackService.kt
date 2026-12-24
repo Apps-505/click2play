@@ -5,16 +5,21 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.R
@@ -55,6 +60,8 @@ class PlaybackService : Service() {
 
     private val progress: ProgressReporter by inject()
 
+    private val removedWidgetStopper: RemovedWidgetStopper by inject()
+
     private val scope: CoroutineScope = MainScope()
     private val queue = PlaybackQueue<AudioClip>()
     private var loadJob: Job? = null
@@ -93,9 +100,31 @@ class PlaybackService : Service() {
             }
         }
 
+    /** Casque débranché ou déconnecté : pause, plutôt que de continuer sur le haut-parleur. */
+    private val noisyReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (activeWidgetId != null) pauseCurrent()
+            }
+        }
+
+    private val activePlayback =
+        object : RemovedWidgetStopper.ActivePlayback {
+            override val widgetId: Int? get() = activeWidgetId
+
+            override fun stop() = stopPlayback()
+        }
+
     override fun onCreate() {
         super.onCreate()
         focus.listener = focusListener
+        removedWidgetStopper.activePlayback = activePlayback
+        ContextCompat.registerReceiver(
+            this,
+            noisyReceiver,
+            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         ensureChannel(this)
     }
 
@@ -155,6 +184,7 @@ class PlaybackService : Service() {
         queue.clear()
         if (activeWidgetId != widgetId) currentName = null
         activeWidgetId = widgetId
+        memory.pausedWidgetId = null
         keepFocusOnDestroy = false
         loadJob =
             scope.launch {
@@ -167,21 +197,32 @@ class PlaybackService : Service() {
                     stopPlayback()
                     return@launch
                 }
-                val saved = if (restart) null else memory.get(widgetId)?.applicableTo(playlist.map { it.id })
-                memory.clear(widgetId)
-                queue.startAt(widgetId, playlist, saved?.index ?: 0)
+                val resumable = memory.get(widgetId)?.applicableTo(playlist.map { it.id })
                 currentName = settings.displayName
                 if (!focus.request()) {
-                    progress.clear(widgetId)
-                    stopPlayback()
+                    onFocusRefused(widgetId, resumable)
                     return@launch
                 }
+                val saved = if (restart) null else resumable
+                memory.clear(widgetId)
+                queue.startAt(widgetId, playlist, saved?.index ?: 0)
                 goForeground(currentName)
                 val startMs = saved?.positionMs ?: 0
                 progress.report(widgetId, playlist, queue.index, startMs, isPlaying = true)
                 trackProgress(widgetId)
                 playCurrent(gen, startMs)
             }
+    }
+
+    /** Android refuse le son (ex. appel en cours) : un widget en pause le reste, sans perdre sa position. */
+    private fun onFocusRefused(widgetId: Int, resumable: SavedPosition?) {
+        if (resumable != null) {
+            pauseCurrent()
+        } else {
+            memory.clear(widgetId)
+            progress.clear(widgetId)
+            stopPlayback()
+        }
     }
 
     /** Fait avancer le cercle du widget tant que le son avance, écran allumé seulement. */
@@ -270,6 +311,7 @@ class PlaybackService : Service() {
         releasePlayer()
         queue.clear()
         activeWidgetId = null
+        memory.pausedWidgetId = widgetId
         // Le focus est gardé : la musique des autres applications reste en pause.
         keepFocusOnDestroy = true
         getSystemService(NotificationManager::class.java)
@@ -287,6 +329,7 @@ class PlaybackService : Service() {
         releasePlayer()
         queue.clear()
         activeWidgetId = null
+        memory.pausedWidgetId = null
         focus.abandon()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         // La notification « En pause » d'une instance précédente n'est pas liée à ce service.
@@ -330,6 +373,7 @@ class PlaybackService : Service() {
                 .setContentTitle(widgetName?.takeIf { it.isNotBlank() } ?: getString(R.string.app_name))
                 .setContentText(getString(if (paused) R.string.notification_paused else R.string.notification_playing))
                 .setContentIntent(openApp)
+                .addExtras(Bundle().apply { putInt(EXTRA_APP_WIDGET_ID, widgetId) })
                 .setOngoing(!paused)
                 .setSilent(true)
                 .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
@@ -361,7 +405,9 @@ class PlaybackService : Service() {
         releasePlayer()
         // Service détruit par Android en pleine lecture : la position est perdue, le cercle aussi.
         activeWidgetId?.let(progress::clear)
+        unregisterReceiver(noisyReceiver)
         if (focus.listener === focusListener) focus.listener = null
+        if (removedWidgetStopper.activePlayback === activePlayback) removedWidgetStopper.activePlayback = null
         if (!keepFocusOnDestroy) focus.abandon()
         scope.cancel()
         super.onDestroy()
@@ -370,10 +416,10 @@ class PlaybackService : Service() {
     companion object {
         private const val TAG = "PlaybackService"
         private const val CHANNEL_ID = "playback"
-        private const val NOTIFICATION_ID = 1
         private const val NO_WIDGET = -1
         private const val PROGRESS_INTERVAL_MS = 500L
 
+        const val NOTIFICATION_ID = 1
         const val ACTION_TAP = "com.leclaude.click2play.action.TAP"
         const val ACTION_RESUME = "com.leclaude.click2play.action.RESUME"
         const val ACTION_STOP = "com.leclaude.click2play.action.STOP"

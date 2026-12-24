@@ -22,6 +22,9 @@ data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs
 class PlaybackMemory {
     val tapPolicy = TapPolicy()
 
+    /** Dernier widget mis en pause, tant que rien d'autre n'est lancé : c'est lui qui garde le focus audio. */
+    var pausedWidgetId: Int? = null
+
     private val positions = mutableMapOf<Int, SavedPosition>()
 
     fun save(widgetId: Int, position: SavedPosition) {

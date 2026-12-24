@@ -5,9 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Corrigé
+
+- Débrancher ou déconnecter le casque met le widget en pause, au lieu de continuer sur le haut-parleur.
+- Un appui pendant un appel ne fait plus perdre la position d'un widget en pause, et ne relance plus le son par-dessus l'appel.
+- Retirer un widget de l'écran d'accueil arrête sa lecture ; s'il était en pause, sa notification disparaît.
+
 ### Ajouté
 
-- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Six d'entre elles restent à appliquer dans l'application.
+- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Celles qui restent à appliquer y sont listées.
 
 ### Modifié
 

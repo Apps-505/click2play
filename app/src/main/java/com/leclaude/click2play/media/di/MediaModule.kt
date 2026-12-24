@@ -9,6 +9,7 @@ import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.playback.AudioFocusController
 import com.leclaude.click2play.media.playback.PlaybackMemory
 import com.leclaude.click2play.media.playback.ProgressReporter
+import com.leclaude.click2play.media.playback.RemovedWidgetStopper
 import com.leclaude.click2play.media.playback.WidgetProgressStore
 import com.leclaude.click2play.media.preview.DefaultPreviewPlayer
 import com.leclaude.click2play.media.trim.AudioTrimmer
@@ -18,8 +19,9 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 /**
- * Décodage, découpage et lecture. [PlaybackMemory], [WidgetProgressStore] et [AudioFocusController] sont des singletons
- * pour survivre aux instances successives de `PlaybackService` ; [PreviewPlayer] est propre à chaque écran.
+ * Décodage, découpage et lecture. [PlaybackMemory], [WidgetProgressStore], [AudioFocusController] et
+ * [RemovedWidgetStopper] sont des singletons pour survivre aux instances successives de `PlaybackService` ;
+ * [PreviewPlayer] est propre à chaque écran.
  */
 val mediaModule =
     module {
@@ -33,5 +35,6 @@ val mediaModule =
         singleOf(::WidgetProgressStore)
         single { ProgressReporter(store = get(), refresher = get(), scope = get(named<ApplicationScope>())) }
         singleOf(::AudioFocusController)
+        singleOf(::RemovedWidgetStopper)
         factory<PreviewPlayer> { DefaultPreviewPlayer() }
     }

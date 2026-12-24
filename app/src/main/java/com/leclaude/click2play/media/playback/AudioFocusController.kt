@@ -50,12 +50,19 @@ constructor(context: Context) {
                 when (change) {
                     AudioManager.AUDIOFOCUS_LOSS -> {
                         held = false
+                        interrupted = false
                         listener?.onFocusLost()
                     }
 
-                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> listener?.onFocusPaused()
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                        interrupted = true
+                        listener?.onFocusPaused()
+                    }
 
-                    AudioManager.AUDIOFOCUS_GAIN -> listener?.onFocusResumed()
+                    AudioManager.AUDIOFOCUS_GAIN -> {
+                        interrupted = false
+                        listener?.onFocusResumed()
+                    }
                 }
             }.build()
 
@@ -63,11 +70,22 @@ constructor(context: Context) {
     var held = false
         private set
 
-    /** @return `true` si la lecture peut commencer. */
+    /** Vrai pendant une perte passagère (ex. appel), même si elle survient pendant une pause. */
+    private var interrupted = false
+
+    /**
+     * Pendant une interruption passagère, le focus est redemandé : Android le refuse pendant un appel.
+     *
+     * @return `true` si la lecture peut commencer.
+     */
     fun request(): Boolean {
-        if (held) return true
-        held = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        return held
+        if (held && !interrupted) return true
+        val granted = audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (granted) {
+            held = true
+            interrupted = false
+        }
+        return granted
     }
 
     /** Rend le focus : les applications mises en pause reprennent. */
@@ -75,5 +93,6 @@ constructor(context: Context) {
         if (!held) return
         audioManager.abandonAudioFocusRequest(request)
         held = false
+        interrupted = false
     }
 }
