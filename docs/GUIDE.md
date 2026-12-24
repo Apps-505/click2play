@@ -4,11 +4,11 @@ Click2Play place sur l'écran d'accueil des widgets qui jouent une liste de sons
 
 ## 1. Installer l'application
 
-1. Sur GitHub, ouvrez la dernière *Release* du dépôt et téléchargez le fichier `click2play-X.Y.Z.apk`.
+1. Sur GitHub, ouvrez la dernière *Release* du dépôt et téléchargez le fichier `click2play-X.Y.Z-release.apk` (l'autre, sans `-release`, sert aux essais).
 2. Touchez le fichier téléchargé. Si Android le demande, autorisez l'installation depuis cette source.
 3. Au premier lancement, autorisez les notifications : elles affichent la lecture en cours et ses boutons.
 
-Les versions suivantes s'installent par-dessus, sans perdre vos sons ni vos widgets.
+Les versions suivantes s'installent par-dessus, sans perdre vos sons ni vos widgets. Seule exception : si une version d'essai ou une version antérieure à la 1.2.0 est installée, désinstallez-la d'abord ; vos sons et vos widgets seront à refaire.
 
 ## 2. Importer des sons
 
