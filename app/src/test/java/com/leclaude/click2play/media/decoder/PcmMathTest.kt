@@ -29,6 +29,15 @@ class PcmMathTest {
     }
 
     @Test
+    fun `without an end every frame is kept, at real sample rates`() {
+        for (sampleRate in listOf(8_000, 44_100, 48_000)) {
+            assertThat(PcmMath.framesToKeep(0, 1_024, sampleRate, 0, Long.MAX_VALUE)).isEqualTo(0 until 1_024)
+            assertThat(PcmMath.framesToKeep(3_600_000_000, 1_024, sampleRate, 0, Long.MAX_VALUE))
+                .isEqualTo(0 until 1_024)
+        }
+    }
+
+    @Test
     fun `float samples are clipped to 16 bits`() {
         assertThat(PcmMath.floatToPcm16(0f)).isEqualTo(0.toShort())
         assertThat(PcmMath.floatToPcm16(1f)).isEqualTo(Short.MAX_VALUE)

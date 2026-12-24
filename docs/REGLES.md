@@ -34,7 +34,7 @@ Règles validées par le propriétaire le 2026-12-24.
 - La sélection couvre tout le fichier au départ. Elle se règle avec deux poignées, ou par pas de 0,1 s.
 - Un extrait dure au moins 0,1 s : une poignée ne peut pas dépasser l'autre.
 - *Écouter la sélection* va du début à la fin choisis, puis s'arrête.
-- Nom de l'extrait : « Nom (2) », ou le premier numéro libre. Découper « Nom (2) » donne « Nom (3) », pas « Nom (2) (2) ».
+- Le nom de l'extrait est demandé à l'enregistrement. Proposé : « Nom (2) », ou le premier numéro libre. Découper « Nom (2) » donne « Nom (3) », pas « Nom (2) (2) ». Un nom ne peut pas être vide ; annuler revient au découpage, sélection gardée.
 - Le format d'origine est conservé si Android sait l'écrire (AAC, Opus, Vorbis, WAV) ; sinon, dont MP3 et FLAC, l'extrait est en M4A. Sans réencodage, la coupe est précise à 20 ms environ ([ADR 0003](adr/0003-format-du-decoupage.md)).
 - Si la forme d'onde ne peut pas s'afficher, un message le dit ; les boutons −/+ restent utilisables.
 - Quitter sans enregistrer demande une confirmation si la sélection a changé.

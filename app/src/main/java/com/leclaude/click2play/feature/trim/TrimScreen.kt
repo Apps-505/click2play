@@ -15,10 +15,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.util.DurationFormat
+import com.leclaude.click2play.ui.components.NameDialog
 import com.leclaude.click2play.ui.components.leaveGuard
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -72,8 +74,16 @@ fun TrimRoute(onBack: () -> Unit, onSaved: (newName: String) -> Unit, viewModel:
         onHandleMove = viewModel::onHandleMove,
         onNudge = viewModel::onNudge,
         onTogglePlay = viewModel::onTogglePlay,
-        onSave = viewModel::onSave,
+        onSaveClick = viewModel::onSaveClick,
     )
+    state.suggestedName?.let { name ->
+        NameDialog(
+            title = stringResource(R.string.trim_name_title),
+            initialName = name,
+            onDismiss = viewModel::onSaveCancel,
+            onConfirm = viewModel::onSave,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,7 +95,7 @@ fun TrimScreen(
     onHandleMove: (TrimHandle, Float) -> Unit,
     onNudge: (TrimHandle, Long) -> Unit,
     onTogglePlay: () -> Unit,
-    onSave: () -> Unit,
+    onSaveClick: () -> Unit,
 ) {
     val duration = state.clip?.durationMs ?: 0L
     Scaffold(
@@ -143,19 +153,23 @@ fun TrimScreen(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = onTogglePlay, enabled = state.clip != null && !state.isSaving) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalButton(
+                    onClick = onTogglePlay,
+                    enabled = state.clip != null && !state.isSaving,
+                    modifier = Modifier.weight(1f),
+                ) {
                     val playing = state.playheadMs != null
                     Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(Modifier.size(8.dp))
                     Text(stringResource(if (playing) R.string.action_stop else R.string.trim_play_selection))
                 }
-                Button(onClick = onSave, enabled = state.canSave) {
+                FilledIconButton(onClick = onSaveClick, enabled = state.canSave) {
                     if (state.isSaving) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.size(8.dp))
+                    } else {
+                        Icon(Icons.Default.Save, contentDescription = stringResource(R.string.trim_save_copy))
                     }
-                    Text(stringResource(R.string.trim_save_copy))
                 }
             }
         }

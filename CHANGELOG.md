@@ -5,8 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+
+- Découpage : une disquette remplace le bouton « Enregistrer en nouveau fichier », qui s'affichait mal en français.
+- Découpage : le nom de l'extrait est demandé à l'enregistrement ; « Nom (2) » reste proposé.
+
 ### Corrigé
 
+- Découpage : la forme d'onde était plate, un débordement de calcul faisant ignorer tout le son.
 - Widgets bloqués sur l'image de chargement dans la version release : R8 retirait un constructeur dont WorkManager a besoin pour les dessiner. La CI pose désormais un widget de la version release sur un émulateur.
 
 ## [1.2.0] - 2026-12-24

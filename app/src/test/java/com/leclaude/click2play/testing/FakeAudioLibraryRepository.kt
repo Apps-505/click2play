@@ -48,10 +48,12 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
         return DeleteResult.Deleted
     }
 
-    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip {
+    override suspend fun suggestCopyName(sourceId: Long) = "${checkNotNull(getClip(sourceId)).displayName} (2)"
+
+    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long, name: String): AudioClip {
         trimError?.let { throw it }
         trims += Triple(sourceId, startMs, endMs)
         val source = checkNotNull(getClip(sourceId))
-        return source.copy(id = sourceId + 1, displayName = "${source.displayName} (2)", durationMs = endMs - startMs)
+        return source.copy(id = sourceId + 1, displayName = name, durationMs = endMs - startMs)
     }
 }

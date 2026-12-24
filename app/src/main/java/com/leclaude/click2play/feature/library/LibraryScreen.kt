@@ -44,7 +44,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +57,7 @@ import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.ui.components.DuplicatesDialog
+import com.leclaude.click2play.ui.components.NameDialog
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.DateFormat
 import java.util.Date
@@ -199,7 +199,8 @@ fun LibraryScreen(
     }
 
     renaming?.let { clip ->
-        RenameDialog(
+        NameDialog(
+            title = stringResource(R.string.action_rename),
             initialName = clip.displayName,
             onDismiss = { renaming = null },
             onConfirm = {
@@ -352,25 +353,6 @@ private fun EmptyMessage(text: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-/** Boîte de dialogue de saisie d'un nom (renommage). */
-@Composable
-fun RenameDialog(initialName: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf(initialName) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.action_rename)) },
-        text = {
-            OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(name.trim()) }, enabled = name.isNotBlank()) {
-                Text(stringResource(R.string.action_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
 }
 
 private fun sortArrow(ascending: Boolean) = if (ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward

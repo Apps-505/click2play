@@ -13,9 +13,9 @@ Un filtre `paths` sur le workflow ne convient pas : un check exigé qui ne se la
 
 - Un job « Portée » classe les fichiers modifiés de la PR avec l'action partagée `portee-ci` du repo Apps-505/standards :
   - **documentation seule** : aucun autre job de la CI ;
-  - **rien qui touche la base ni le widget** (écrans, son, textes, tests JVM) : pas de tests sur émulateur ;
+  - **rien qui touche la base, le widget ni les décodeurs** (écrans, lecture, textes, tests JVM) : pas de tests sur émulateur ;
   - **fichier commun copié de standards** : la compilation est lancée, car elle le compare à sa référence, mais pas l'émulateur.
-- Les chemins sans effet sur la base ni sur le widget sont listés dans `.github/portee-ci.txt`, avec des exemples vérifiés à chaque passage.
+- Les chemins sans effet sur la base, le widget ni les décodeurs sont listés dans `.github/portee-ci.txt`, avec des exemples vérifiés à chaque passage.
 - **Dans le doute, on teste** : tout fichier non listé lance tout. Si le job « Portée » échoue, les autres jobs tournent.
 - **Sur `main` et à la demande, tout est vérifié.**
 
@@ -24,4 +24,4 @@ Un filtre `paths` sur le workflow ne convient pas : un check exigé qui ne se la
 - Noms des checks inchangés : le ruleset n'est pas à modifier.
 - Le dossier du widget a été retiré de la liste après la 1.2.0 : R8 avait cassé les widgets de la version release, sans qu'aucun test ne le voie. Le module `releasetest` pose désormais un widget sur l'émulateur.
 - Une PR de documentation seule n'a pas d'APK de test.
-- Une erreur de classement ne se verrait qu'après la fusion, sur `main`. Si les tests instrumentés couvrent un jour le son ou les écrans, retirer le dossier concerné de la liste.
+- Une erreur de classement ne se verrait qu'après la fusion, sur `main`. Si les tests instrumentés couvrent un jour la lecture ou les écrans, retirer le dossier concerné de la liste.

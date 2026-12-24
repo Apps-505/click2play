@@ -3,8 +3,9 @@
 
 # Compilé et testé, mais sans effet sur la base de données, donc sans tests sur émulateur.
 # Attention : core, domain, data, di et res/xml ne sont pas listés, la base ou ses tests s'en servent ;
+# media/decoder, trim et waveform non plus, leurs tests utilisent les décodeurs d'Android ;
 # widget non plus, la version release est testée avec un widget posé (module releasetest).
-sans-base app/src/main/java/com/leclaude/click2play/(feature|media|ui)/.*
+sans-base app/src/main/java/com/leclaude/click2play/(feature|media/(di|playback|preview)|ui)/.*
 sans-base app/src/main/res/(drawable|layout|mipmap-anydpi|values|values-fr)/.*
 sans-base app/src/test/.*
 
@@ -19,6 +20,7 @@ exemple true false app/src/main/java/com/leclaude/click2play/media/playback/Play
 exemple true true app/src/main/java/com/leclaude/click2play/feature/library/LibraryScreen.kt app/src/main/java/com/leclaude/click2play/data/local/entity/Entities.kt
 exemple true true app/src/main/java/com/leclaude/click2play/domain/model/WidgetSettings.kt
 exemple true true app/src/main/java/com/leclaude/click2play/widget/Click2PlayWidget.kt
+exemple true true app/src/main/java/com/leclaude/click2play/media/decoder/PcmDecoder.kt
 exemple true true releasetest/build.gradle.kts
 exemple true true app/schemas/x/3.json
 exemple true true app/src/androidTest/java/T.kt

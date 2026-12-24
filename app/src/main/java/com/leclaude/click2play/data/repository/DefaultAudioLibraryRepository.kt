@@ -112,31 +112,39 @@ constructor(
         DeleteResult.Deleted
     }
 
-    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long): AudioClip = withContext(io) {
-        val source = dao.getById(sourceId) ?: throw IllegalArgumentException("Unknown clip $sourceId")
-        val (file, output) =
-            trimmer.trim(
-                source = storage.audioFile(source.fileName),
-                startMs = startMs,
-                endMs = endMs,
-                newFile = storage::newAudioFile,
-            )
-        val info = inspector.inspect(file)
-        if (info == null) {
-            file.delete()
-            throw IOException("Trimmed file is not playable")
+    override suspend fun suggestCopyName(sourceId: Long): String =
+        CopyNameGenerator.nextName(requireClip(sourceId).displayName, dao.getAllNames())
+
+    private suspend fun requireClip(id: Long): AudioClipEntity = requireNotNull(dao.getById(id)) { "Unknown clip $id" }
+
+    override suspend fun createTrimmedCopy(sourceId: Long, startMs: Long, endMs: Long, name: String): AudioClip =
+        withContext(io) {
+            val displayName = name.trim()
+            require(displayName.isNotEmpty()) { "Name must not be blank" }
+            val source = requireClip(sourceId)
+            val (file, output) =
+                trimmer.trim(
+                    source = storage.audioFile(source.fileName),
+                    startMs = startMs,
+                    endMs = endMs,
+                    newFile = storage::newAudioFile,
+                )
+            val info = inspector.inspect(file)
+            if (info == null) {
+                file.delete()
+                throw IOException("Trimmed file is not playable")
+            }
+            val entity =
+                AudioClipEntity(
+                    displayName = displayName,
+                    fileName = file.name,
+                    mimeType = output.mimeType,
+                    durationMs = info.durationMs,
+                    sizeBytes = file.length(),
+                    importedAtEpochMs = System.currentTimeMillis(),
+                )
+            entity.copy(id = dao.insert(entity)).toDomain()
         }
-        val entity =
-            AudioClipEntity(
-                displayName = CopyNameGenerator.nextName(source.displayName, dao.getAllNames()),
-                fileName = file.name,
-                mimeType = output.mimeType,
-                durationMs = info.durationMs,
-                sizeBytes = file.length(),
-                importedAtEpochMs = System.currentTimeMillis(),
-            )
-        entity.copy(id = dao.insert(entity)).toDomain()
-    }
 
     private companion object {
         const val TAG = "AudioLibraryRepo"
