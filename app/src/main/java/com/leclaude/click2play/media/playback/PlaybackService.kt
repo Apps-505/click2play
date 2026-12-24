@@ -60,8 +60,6 @@ class PlaybackService : Service() {
 
     private val progress: ProgressReporter by inject()
 
-    private val removedWidgetStopper: RemovedWidgetStopper by inject()
-
     private val scope: CoroutineScope = MainScope()
     private val queue = PlaybackQueue<AudioClip>()
     private var loadJob: Job? = null
@@ -109,8 +107,12 @@ class PlaybackService : Service() {
         }
 
     private val activePlayback =
-        object : RemovedWidgetStopper.ActivePlayback {
+        object : ActivePlayback {
             override val widgetId: Int? get() = activeWidgetId
+
+            override fun pause() {
+                if (activeWidgetId != null) pauseCurrent()
+            }
 
             override fun stop() = stopPlayback()
         }
@@ -118,7 +120,7 @@ class PlaybackService : Service() {
     override fun onCreate() {
         super.onCreate()
         focus.listener = focusListener
-        removedWidgetStopper.activePlayback = activePlayback
+        memory.activePlayback = activePlayback
         ContextCompat.registerReceiver(
             this,
             noisyReceiver,
@@ -407,7 +409,7 @@ class PlaybackService : Service() {
         activeWidgetId?.let(progress::clear)
         unregisterReceiver(noisyReceiver)
         if (focus.listener === focusListener) focus.listener = null
-        if (removedWidgetStopper.activePlayback === activePlayback) removedWidgetStopper.activePlayback = null
+        if (memory.activePlayback === activePlayback) memory.activePlayback = null
         if (!keepFocusOnDestroy) focus.abandon()
         scope.cancel()
         super.onDestroy()

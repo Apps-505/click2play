@@ -13,6 +13,17 @@ data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs
         takeIf { clipIds == currentClipIds && index in currentClipIds.indices }
 }
 
+/** Lecture en cours dans [PlaybackService]. */
+interface ActivePlayback {
+    /** Widget en cours de chargement ou de lecture, ou `null`. */
+    val widgetId: Int?
+
+    /** Met en pause, position gardée ; sans effet si rien n'est lu. */
+    fun pause()
+
+    fun stop()
+}
+
 /**
  * Mémoire de lecture partagée par les instances successives de [PlaybackService].
  *
@@ -24,6 +35,9 @@ class PlaybackMemory {
 
     /** Dernier widget mis en pause, tant que rien d'autre n'est lancé : c'est lui qui garde le focus audio. */
     var pausedWidgetId: Int? = null
+
+    /** `null` quand aucun service n'est actif (ex. pendant une pause). */
+    var activePlayback: ActivePlayback? = null
 
     private val positions = mutableMapOf<Int, SavedPosition>()
 

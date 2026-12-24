@@ -36,5 +36,5 @@ val mediaModule =
         single { ProgressReporter(store = get(), refresher = get(), scope = get(named<ApplicationScope>())) }
         singleOf(::AudioFocusController)
         singleOf(::RemovedWidgetStopper)
-        factory<PreviewPlayer> { DefaultPreviewPlayer() }
+        factory<PreviewPlayer> { DefaultPreviewPlayer(context = get(), memory = get()) }
     }

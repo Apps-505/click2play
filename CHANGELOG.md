@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Corrigé
+
+- Écouter un son dans l'application met en pause la musique des autres applications et le widget en cours de lecture, au lieu de s'y mélanger. La musique reprend ensuite, le widget reste en pause.
+
 ### Modifié
 
 - Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
