@@ -11,6 +11,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Modifié
 - Widgets toujours ronds, y compris ceux déjà posés : le réglage *Forme* disparaît (ADR 0012). L'image choisie remplit le rond, l'icône par défaut est le symbole ▶ seul et le nom s'affiche sous le rond. Aperçus de l'application et du sélecteur de widgets mis à jour.
+- La version release est signée avec la clé de publication propre à click2play, dès que celle-ci est enregistrée dans les Secrets GitHub.
 - Hook de rappel : l'agent reçoit les règles communes au moment où son action en relève. Aucun effet sur l'application.
 - La CI refuse tout avertissement du compilateur Kotlin ; la compilation locale les signale sans échouer.
 - CI plus rapide sur les PR : rien à compiler pour de la documentation seule, tests sur émulateur seulement si la base peut être touchée ; tout reste vérifié sur `main` (ADR 0011).
