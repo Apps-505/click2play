@@ -9,6 +9,7 @@ import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ data class LibraryUiState(
     val query: LibraryQuery = LibraryQuery(),
     val playingClipId: Long? = null,
     val isImporting: Boolean = false,
+    val duplicates: List<DuplicateFile> = emptyList(),
 )
 
 /** Messages ponctuels affichés par l'écran. */
@@ -44,6 +46,7 @@ constructor(
 ) : ViewModel() {
     private val query = MutableStateFlow(LibraryQuery())
     private val isImporting = MutableStateFlow(false)
+    private val duplicates = MutableStateFlow(emptyList<DuplicateFile>())
     private val messages = Channel<LibraryMessage>(Channel.BUFFERED)
 
     val messageFlow: Flow<LibraryMessage> = messages.receiveAsFlow()
@@ -54,7 +57,8 @@ constructor(
             query,
             previewPlayer.playing,
             isImporting,
-        ) { clips, q, playing, importing ->
+            duplicates,
+        ) { clips, q, playing, importing, duplicateFiles ->
             LibraryUiState(
                 isLoading = false,
                 clips = q.apply(clips),
@@ -62,6 +66,7 @@ constructor(
                 query = q,
                 playingClipId = playing as? Long,
                 isImporting = importing,
+                duplicates = duplicateFiles,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LibraryUiState())
 
@@ -76,13 +81,29 @@ constructor(
         }
     }
 
-    fun onImport(uris: List<Uri>) {
+    fun onImport(uris: List<Uri>) = import(uris, allowDuplicates = false)
+
+    /** Importe les doublons signalés après le dernier import. */
+    fun onImportDuplicates() {
+        val uris = duplicates.value.map { it.uri }
+        onIgnoreDuplicates()
+        import(uris, allowDuplicates = true)
+    }
+
+    fun onIgnoreDuplicates() {
+        duplicates.value = emptyList()
+    }
+
+    private fun import(uris: List<Uri>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             isImporting.value = true
             try {
-                val result = repository.import(uris)
-                messages.send(LibraryMessage.Imported(result.imported, result.failed))
+                val result = repository.import(uris, allowDuplicates)
+                duplicates.value = result.duplicates
+                if (result.imported + result.failed > 0) {
+                    messages.send(LibraryMessage.Imported(result.imported, result.failed))
+                }
             } finally {
                 isImporting.value = false
             }

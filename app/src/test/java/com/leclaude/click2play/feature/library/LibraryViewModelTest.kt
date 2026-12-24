@@ -1,8 +1,12 @@
 package com.leclaude.click2play.feature.library
 
+import android.app.Application
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.leclaude.click2play.domain.library.SortField
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.testing.FakeAudioLibraryRepository
 import com.leclaude.click2play.testing.FakePreviewPlayer
 import com.leclaude.click2play.testing.MainDispatcherRule
@@ -15,8 +19,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], application = Application::class)
 class LibraryViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -35,6 +43,39 @@ class LibraryViewModelTest {
     /** Garde `uiState` actif (partagé avec WhileSubscribed) pendant le test. */
     private fun TestScope.collectState() =
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+    @Test
+    fun `duplicates are imported only if the user agrees`() = runTest {
+        collectState()
+        val duplicate = DuplicateFile(uri("a"), "Buzz", "Buzzer")
+        repository.duplicates = listOf(duplicate)
+
+        viewModel.messageFlow.test {
+            viewModel.onImport(listOf(duplicate.uri, uri("b")))
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.Imported(1, 0))
+            assertThat(viewModel.uiState.value.duplicates).containsExactly(duplicate)
+
+            viewModel.onImportDuplicates()
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.Imported(1, 0))
+            assertThat(viewModel.uiState.value.duplicates).isEmpty()
+        }
+    }
+
+    @Test
+    fun `ignoring the duplicates imports nothing`() = runTest {
+        collectState()
+        val duplicate = DuplicateFile(uri("a"), "Buzz", "Buzzer")
+        repository.duplicates = listOf(duplicate)
+
+        viewModel.messageFlow.test {
+            viewModel.onImport(listOf(duplicate.uri))
+            viewModel.onIgnoreDuplicates()
+            assertThat(viewModel.uiState.value.duplicates).isEmpty()
+            expectNoEvents()
+        }
+    }
+
+    private fun uri(name: String) = Uri.parse("content://test/$name")
 
     @Test
     fun `lists clips newest first by default`() = runTest {

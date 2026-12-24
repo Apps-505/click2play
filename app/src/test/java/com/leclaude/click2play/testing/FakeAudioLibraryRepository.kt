@@ -4,6 +4,7 @@ import android.net.Uri
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.domain.repository.ImportResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,13 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
 
     override fun fileOf(clip: AudioClip) = File(clip.fileName)
 
-    override suspend fun import(uris: List<Uri>) = ImportResult(imported = uris.size, failed = 0)
+    /** Fichiers dont le contenu est déjà dans la bibliothèque. */
+    var duplicates: List<DuplicateFile> = emptyList()
+
+    override suspend fun import(uris: List<Uri>, allowDuplicates: Boolean): ImportResult {
+        val found = if (allowDuplicates) emptyList() else duplicates.filter { it.uri in uris }
+        return ImportResult(imported = uris.size - found.size, failed = 0, duplicates = found)
+    }
 
     override suspend fun rename(id: Long, newName: String) = clips.update { list ->
         list.map { if (it.id == id) it.copy(displayName = newName) else it }

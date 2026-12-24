@@ -1,6 +1,7 @@
 package com.leclaude.click2play.screenshot
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.R
 import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.domain.model.WidgetIcon
+import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
 import com.leclaude.click2play.feature.trim.TrimScreen
@@ -35,6 +37,7 @@ import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
 import com.leclaude.click2play.testing.clip
 import com.leclaude.click2play.testing.testPhoto
 import com.leclaude.click2play.ui.components.DiscardChangesDialog
+import com.leclaude.click2play.ui.components.DuplicatesDialog
 import com.leclaude.click2play.ui.components.ThemeModeButton
 import com.leclaude.click2play.ui.components.ThemeModeItems
 import com.leclaude.click2play.ui.components.WidgetPreview
@@ -146,12 +149,24 @@ class ScreenshotTest {
         )
     }
 
-    @Test
-    fun discardChanges() {
-        composeRule.setContent {
-            Click2PlayTheme(darkTheme = false) { DiscardChangesDialog(onStay = {}, onDiscard = {}) }
-        }
+    private fun captureDialog(content: @Composable () -> Unit) {
+        composeRule.setContent { Click2PlayTheme(darkTheme = false) { content() } }
         composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    @Test
+    fun discardChanges() = captureDialog { DiscardChangesDialog(onStay = {}, onDiscard = {}) }
+
+    @Test
+    fun duplicates() = captureDialog {
+        DuplicatesDialog(
+            duplicates = listOf(
+                DuplicateFile(Uri.EMPTY, "Buzzer", "Buzzer"),
+                DuplicateFile(Uri.EMPTY, "sonnerie_2024", "Applaudissements"),
+            ),
+            onIgnore = {},
+            onImport = {},
+        )
     }
 
     @Test
