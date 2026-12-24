@@ -72,7 +72,7 @@ Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 |---|---|---|
 | Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, en clair et en sombre ; choix clair ou sombre, aperçus du widget, widget tel qu'envoyé au lanceur, logo |
-| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 ; forme d'onde et découpage avec les décodeurs d'Android |
+| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 ; forme d'onde et découpage avec les décodeurs d'Android ; fluidité du cercle sur un widget posé |
 | Version release | `releasetest` | Application réduite par R8 : le widget posé sort de l'image de chargement |
 
 Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR. Un commit d'agent (vide au besoin) lance ensuite la CI et débloque la PR.

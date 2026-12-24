@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+
+- Widget : le cercle de progression avance de façon plus fluide, jusqu'à 20 fois par seconde au lieu de 2.
+
 ## [1.3.0] - 2026-12-24
 
 ### Modifié

@@ -230,11 +230,12 @@ class PlaybackService : Service() {
     /** Fait avancer le cercle du widget tant que le son avance, écran allumé seulement. */
     private fun trackProgress(widgetId: Int) {
         val power = getSystemService(PowerManager::class.java)
+        val intervalMs = WidgetProgress.intervalMs(queue.items)
         progressJob?.cancel()
         progressJob =
             scope.launch {
                 while (isActive) {
-                    delay(PROGRESS_INTERVAL_MS)
+                    delay(intervalMs)
                     if (!power.isInteractive) continue
                     // Rien pendant le chargement d'un fichier ou une coupure passagère du son.
                     val position = runCatching { player?.takeIf { it.isPlaying }?.currentPosition }.getOrNull()
@@ -419,7 +420,6 @@ class PlaybackService : Service() {
         private const val TAG = "PlaybackService"
         private const val CHANNEL_ID = "playback"
         private const val NO_WIDGET = -1
-        private const val PROGRESS_INTERVAL_MS = 500L
 
         const val NOTIFICATION_ID = 1
         const val ACTION_TAP = "com.leclaude.click2play.action.TAP"
