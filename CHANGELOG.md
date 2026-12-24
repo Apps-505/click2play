@@ -5,22 +5,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
-### Ajouté
-
-- « À propos », par l'icône ⓘ en haut à droite des onglets : version, licences et lien vers la politique de confidentialité (`PRIVACY.md`).
-- `LICENSE` : tous droits réservés, le repo restant public pour être consulté. Décision du propriétaire du 2026-12-24.
-- Import : si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même. Une seule question pour tous les doublons.
-- Confirmation avant de quitter les réglages d'un widget ou le découpage sans enregistrer, si quelque chose a changé.
-
-### Corrigé
-
-- Écouter un son dans l'application met en pause la musique des autres applications et le widget en cours de lecture, au lieu de s'y mélanger. La musique reprend ensuite, le widget reste en pause.
-
-### Modifié
-
-- Nettoyage hebdomadaire des branches terminées, commun aux repos d'Apps-505. Aucun effet sur l'application.
-- Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
-
 ## [1.2.0] - 2026-12-24
 
 ### Sécurité
@@ -29,6 +13,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - La clé de signature des versions de test n'est plus dans le dépôt, devenu public : elle est rangée dans les Secrets GitHub.
 
 ### Modifié
+- Nettoyage hebdomadaire des branches terminées, commun aux repos d'Apps-505. Aucun effet sur l'application.
+- Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
 - Guide : effet d'une liste modifiée pendant la lecture corrigé, sauvegarde d'Android expliquée.
 - Nouveau logo : un bouton de lecture qui émet du son, sur fond bleu-violet, repris dans la notification (ADR 0014).
 - Couleurs de l'interface et des nouveaux widgets accordées au logo ; l'interface ne suit plus les couleurs du fond d'écran. Les widgets déjà posés gardent leur couleur.
@@ -56,13 +42,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Moteur ktlint 2.0.0, version fixée dans le catalogue de versions, comme dans papayo-reloaded.
 
 ### Ajouté
-- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Celles qui restent à appliquer y sont listées.
+- « À propos », par l'icône ⓘ en haut à droite des onglets : version, licences et lien vers la politique de confidentialité (`PRIVACY.md`).
+- `LICENSE` : tous droits réservés, le repo restant public pour être consulté. Décision du propriétaire du 2026-12-24.
+- Import : si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même. Une seule question pour tous les doublons.
+- Confirmation avant de quitter les réglages d'un widget ou le découpage sans enregistrer, si quelque chose a changé.
+- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code.
 - Bouton en haut à droite de l'application pour choisir l'affichage : comme le téléphone, clair ou sombre (ADR 0015).
 - Cercle blanc autour du widget pendant la lecture : il indique l'avancée dans toute la liste de fichiers, se fige en pause et disparaît une seconde après la fin (ADR 0013).
 - `AGENTS.md` et `CLAUDE.md` : les agents lisent les règles communes des projets Apps-505 (`RULES.md` du repo `standards`).
 - Hook de démarrage Claude Code : les règles communes (`RULES.md` du repo standards) sont chargées à chaque session, avec un avertissement si elles sont inaccessibles.
 
 ### Corrigé
+- Écouter un son dans l'application met en pause la musique des autres applications et le widget en cours de lecture, au lieu de s'y mélanger. La musique reprend ensuite, le widget reste en pause.
 - Débrancher ou déconnecter le casque met le widget en pause, au lieu de continuer sur le haut-parleur.
 - Un appui pendant un appel ne fait plus perdre la position d'un widget en pause, et ne relance plus le son par-dessus l'appel.
 - Retirer un widget de l'écran d'accueil arrête sa lecture ; s'il était en pause, sa notification disparaît.
