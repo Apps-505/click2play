@@ -2,19 +2,27 @@ package com.leclaude.click2play.screenshot
 
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.leclaude.click2play.R
+import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
@@ -25,6 +33,8 @@ import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
 import com.leclaude.click2play.testing.clip
 import com.leclaude.click2play.testing.testPhoto
+import com.leclaude.click2play.ui.components.ThemeModeButton
+import com.leclaude.click2play.ui.components.ThemeModeItems
 import com.leclaude.click2play.ui.components.WidgetPreview
 import com.leclaude.click2play.ui.theme.Click2PlayTheme
 import org.junit.Rule
@@ -56,9 +66,9 @@ class ScreenshotTest {
             clip(3, "Éclat de rire", importedAt = 1_734_200_000_000, durationMs = 2_700),
         )
 
-    private fun capture(content: @Composable () -> Unit) {
+    private fun capture(darkTheme: Boolean = false, content: @Composable () -> Unit) {
         composeRule.setContent {
-            Click2PlayTheme(darkTheme = false) {
+            Click2PlayTheme(darkTheme = darkTheme) {
                 Surface { content() }
             }
         }
@@ -66,7 +76,13 @@ class ScreenshotTest {
     }
 
     @Test
-    fun library() = capture {
+    fun library() = capture { LibrarySample() }
+
+    @Test
+    fun libraryDark() = capture(darkTheme = true) { LibrarySample() }
+
+    @Composable
+    private fun LibrarySample() {
         LibraryScreen(
             state = LibraryUiState(isLoading = false, clips = clips, isLibraryEmpty = false, playingClipId = 2),
             contentPadding = PaddingValues(0.dp),
@@ -105,7 +121,13 @@ class ScreenshotTest {
     }
 
     @Test
-    fun trim() = capture {
+    fun trim() = capture { TrimSample() }
+
+    @Test
+    fun trimDark() = capture(darkTheme = true) { TrimSample() }
+
+    @Composable
+    private fun TrimSample() {
         TrimScreen(
             state = TrimUiState(
                 clip = clips[0],
@@ -123,7 +145,13 @@ class ScreenshotTest {
     }
 
     @Test
-    fun widgetConfig() = capture {
+    fun widgetConfig() = capture { WidgetConfigSample() }
+
+    @Test
+    fun widgetConfigDark() = capture(darkTheme = true) { WidgetConfigSample() }
+
+    @Composable
+    private fun WidgetConfigSample() {
         WidgetConfigScreen(
             state = WidgetConfigUiState(
                 isLoading = false,
@@ -150,5 +178,25 @@ class ScreenshotTest {
             onRemoveEntry = {},
             onMoveEntry = { _, _ -> },
         )
+    }
+
+    /** Bouton clair/sombre dans la barre du haut, puis ses choix ouverts. */
+    @Test
+    fun themeMode() = capture { ThemeModeSample(ThemeMode.SYSTEM) }
+
+    @Test
+    fun themeModeDark() = capture(darkTheme = true) { ThemeModeSample(ThemeMode.DARK) }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun ThemeModeSample(mode: ThemeMode) {
+        Column {
+            TopAppBar(
+                title = { Text(stringResource(R.string.tab_library)) },
+                actions = { ThemeModeButton(mode, onSelect = {}) },
+                windowInsets = WindowInsets(0),
+            )
+            ThemeModeItems(mode, onSelect = {})
+        }
     }
 }

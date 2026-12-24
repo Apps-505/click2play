@@ -53,6 +53,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Moteur ktlint 2.0.0, version fixée dans le catalogue de versions, comme dans papayo-reloaded.
 
 ### Ajouté
+- Bouton en haut à droite de l'application pour choisir l'affichage : comme le téléphone, clair ou sombre (ADR 0015).
 - Cercle blanc autour du widget pendant la lecture : il indique l'avancée dans toute la liste de fichiers, se fige en pause et disparaît une seconde après la fin (ADR 0013).
 - `AGENTS.md` et `CLAUDE.md` : les agents lisent les règles communes des projets Apps-505 (`RULES.md` du repo `standards`).
 - Hook de démarrage Claude Code : les règles communes (`RULES.md` du repo standards) sont chargées à chaque session, avec un avertissement si elles sont inaccessibles.
