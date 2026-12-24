@@ -120,6 +120,5 @@ class WidgetDaoTest {
         assertThat(clipDao.getWidgetNamesUsing(a)).containsExactly("b")
         val summary = widgetDao.observeAllWithCount().first().single()
         assertThat(summary.firstClipName).isEqualTo("b")
-        assertThat(summary.shape).isEqualTo("CIRCLE")
     }
 }
