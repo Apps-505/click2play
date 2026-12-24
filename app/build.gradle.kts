@@ -21,6 +21,9 @@ val debugKeystorePath: String? = System.getenv("DEBUG_KEYSTORE_PATH")
 // En leur absence, la version release n'est pas signée.
 val releaseKeystorePath: String? = System.getenv("RELEASE_KEYSTORE_PATH")
 
+// Tests sur émulateur de la version release (module releasetest) : signée avec la clé de test, pour s'installer.
+val testSignedRelease: Boolean = providers.gradleProperty("testSignedRelease").isPresent
+
 android {
     namespace = "com.leclaude.click2play"
     compileSdk {
@@ -71,6 +74,8 @@ android {
         release {
             if (releaseKeystorePath != null) {
                 signingConfig = signingConfigs.getByName("release")
+            } else if (testSignedRelease) {
+                signingConfig = signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true

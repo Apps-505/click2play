@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Corrigé
+
+- Widgets bloqués sur l'image de chargement dans la version release : R8 retirait un constructeur dont WorkManager a besoin pour les dessiner. La CI pose désormais un widget de la version release sur un émulateur.
+
 ## [1.2.0] - 2026-12-24
 
 ### Sécurité

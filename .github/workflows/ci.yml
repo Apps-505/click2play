@@ -103,4 +103,15 @@ jobs:
 
       - uses: Apps-505/standards/.github/actions/preparer-gradle@main
 
+      # Base de données, puis version release (R8) : le code retiré à tort par R8 ne se voit que là.
       - uses: Apps-505/standards/.github/actions/tests-emulateur@main
+        with:
+          commande: >-
+            ./gradlew --continue connectedDebugAndroidTest
+            :releasetest:connectedReleaseAndroidTest -PtestSignedRelease
+          resultats: .
+          rapports: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+            releasetest/build/reports/androidTests/
+            releasetest/build/outputs/androidTest-results/

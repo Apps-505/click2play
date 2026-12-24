@@ -1,0 +1,8 @@
+com.leclaude.click2play.releasetest-pngs-0 /home/user/click2play/releasetest/build/generated/res/pngs/release
+com.leclaude.click2play.releasetest-updated_navigation_xml-1 /home/user/click2play/releasetest/build/generated/updated_navigation_xml/release
+com.leclaude.click2play.releasetest-packageReleaseResources-2 /home/user/click2play/releasetest/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.leclaude.click2play.releasetest-packageReleaseResources-3 /home/user/click2play/releasetest/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.leclaude.click2play.releasetest-release-4 /home/user/click2play/releasetest/build/intermediates/merged_res/release/mergeReleaseResources
+com.leclaude.click2play.releasetest-main-5 /home/user/click2play/releasetest/src/main/res
+com.leclaude.click2play.releasetest-release-6 /home/user/click2play/releasetest/src/release/res
+gradleHome-0 /root/.gradle
