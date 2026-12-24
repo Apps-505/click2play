@@ -27,7 +27,7 @@ Les données restent sur le téléphone jusqu'à ce que vous les supprimiez : un
 
 ## Contact
 
-Question ou demande : aurelien.moret@gmail.com
+Question ou demande : apps505@proton.me
 
 ## Modifications
 
@@ -62,7 +62,7 @@ Data stays on your phone until you delete it: a sound from the library, a widget
 
 ## Contact
 
-Questions or requests: aurelien.moret@gmail.com
+Questions or requests: apps505@proton.me
 
 ## Changes
 
