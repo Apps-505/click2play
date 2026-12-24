@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+
+- Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
+
 ## [1.2.0] - 2026-12-24
 
 ### Sécurité
