@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Ajouté
+
+- `docs/REGLES.md` : règles fonctionnelles validées par le propriétaire, qui font foi en cas d'écart avec le code. Six d'entre elles restent à appliquer dans l'application.
+
+### Modifié
+
+- Guide : effet d'une liste modifiée pendant la lecture corrigé, sauvegarde d'Android expliquée.
+
 ## [1.2.0] - 2026-12-24
 
 ### Sécurité

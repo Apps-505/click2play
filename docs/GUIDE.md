@@ -80,7 +80,7 @@ La position de pause est oubliée si Android ferme l'application en arrière-pla
 - Appui long sur le widget → **Reconfigurer** (crayon), sur les lanceurs qui le proposent ;
 - ou onglet **Widgets** de l'application → appui sur le widget.
 
-Si vous modifiez la liste de fichiers, le prochain appui recommence au début.
+Si vous modifiez la liste de fichiers, la lecture recommence au début au prochain appui. Si le widget est en train de jouer, il continue avec l'ancienne liste : un premier appui le met en pause, le suivant lance la nouvelle liste depuis le début.
 
 ## 7. Questions fréquentes
 
@@ -89,3 +89,5 @@ Si vous modifiez la liste de fichiers, le prochain appui recommence au début.
 **Le nom ne s'affiche pas sur le widget.** Il apparaît quand le widget est assez grand : agrandissez-le d'une case en hauteur.
 
 **Un widget affiche « Appuyer pour configurer ».** C'est un widget restauré sur un nouveau téléphone : touchez-le pour le configurer de nouveau.
+
+**Mes sons sont-ils sauvegardés ?** Seulement par la sauvegarde automatique d'Android, si elle est activée sur votre téléphone. En ligne, elle est limitée à 25 Mo par application : une grande bibliothèque n'y tient pas. Gardez vos fichiers d'origine.

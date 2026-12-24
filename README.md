@@ -42,7 +42,7 @@ En ligne de commande :
 CI=true ./gradlew assembleDebug      # comme la CI : les avertissements du compilateur sont bloquants
 ```
 
-Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md).
+Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md), les règles que l'application doit suivre dans [docs/REGLES.md](docs/REGLES.md).
 
 ## Modifier un widget
 
