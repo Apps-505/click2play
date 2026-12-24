@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Ajouté
+
+- Confirmation avant de quitter les réglages d'un widget ou le découpage sans enregistrer, si quelque chose a changé.
+
 ### Corrigé
 
 - Écouter un son dans l'application met en pause la musique des autres applications et le widget en cours de lecture, au lieu de s'y mélanger. La musique reprend ensuite, le widget reste en pause.

@@ -37,7 +37,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Nom de l'extrait : « Nom (2) », ou le premier numéro libre. Découper « Nom (2) » donne « Nom (3) », pas « Nom (2) (2) ».
 - Le format d'origine est conservé si Android sait l'écrire (AAC, Opus, Vorbis, WAV) ; sinon, dont MP3 et FLAC, l'extrait est en M4A. Sans réencodage, la coupe est précise à 20 ms environ ([ADR 0003](adr/0003-format-du-decoupage.md)).
 - Si la forme d'onde ne peut pas s'afficher, un message le dit ; les boutons −/+ restent utilisables.
-- ⏳ Quitter sans enregistrer demande une confirmation si la sélection a changé.
+- Quitter sans enregistrer demande une confirmation si la sélection a changé.
 
 ## 3. Réglages d'un widget
 
@@ -51,7 +51,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 | Fichiers audio | aucun | Lus dans l'ordre choisi ; un même fichier peut y être plusieurs fois |
 
 - Des fichiers peuvent être importés depuis cet écran : ils rejoignent la bibliothèque et restent à ajouter à la liste.
-- ⏳ Quitter sans enregistrer demande une confirmation si un réglage a changé.
+- Quitter sans enregistrer demande une confirmation si un réglage a changé.
 - À la pose, quitter sans enregistrer n'ajoute pas le widget.
 - L'onglet *Widgets* ne montre que les widgets posés sur l'écran d'accueil, par ordre alphabétique.
 - Retirer un widget de l'écran d'accueil efface ses réglages ; ses fichiers restent dans la bibliothèque.
@@ -148,4 +148,3 @@ Règles décidées le 2026-12-24, que le code n'applique pas encore. Retirer la 
 | Règle | Comportement actuel |
 |---|---|
 | Fichier déjà présent à l'import (§ 1) | Importé sans avertissement |
-| Quitter sans enregistrer (§ 2 et 3) | Les changements sont abandonnés sans confirmation |

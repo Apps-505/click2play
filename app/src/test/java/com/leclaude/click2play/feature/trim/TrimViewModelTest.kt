@@ -67,6 +67,16 @@ class TrimViewModelTest {
     }
 
     @Test
+    fun `only a modified selection is a change`() = runTest {
+        val viewModel = viewModel()
+        assertThat(viewModel.state.value.hasChanges).isFalse()
+        viewModel.onStartChange(200)
+        assertThat(viewModel.state.value.hasChanges).isTrue()
+        viewModel.onStartChange(0)
+        assertThat(viewModel.state.value.hasChanges).isFalse()
+    }
+
+    @Test
     fun `preview plays the selection and stops at its end`() = runTest {
         val viewModel = viewModel()
         viewModel.onStartChange(200)

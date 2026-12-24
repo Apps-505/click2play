@@ -38,6 +38,10 @@ data class TrimUiState(
     val isSaving: Boolean = false,
 ) {
     val selectionMs: Long get() = endMs - startMs
+
+    /** Vrai si la sélection ne couvre plus tout le fichier : quitter la ferait perdre. */
+    val hasChanges: Boolean get() = clip != null && (startMs != 0L || endMs != clip.durationMs)
+
     val canSave: Boolean get() = clip != null && !isSaving && selectionMs >= TrimSelection.MIN_SELECTION_MS
 
     // FloatArray n'implémente pas equals structurel : comparaison par référence suffisante ici.

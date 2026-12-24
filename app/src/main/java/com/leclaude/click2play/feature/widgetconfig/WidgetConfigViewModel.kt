@@ -35,6 +35,14 @@ import java.io.File
  */
 data class PlaylistEntry(val key: Long, val clip: AudioClip)
 
+/** Réglages à l'ouverture de l'écran, pour savoir s'ils ont changé. */
+data class WidgetConfigDraft(
+    val name: String = "",
+    val icon: WidgetIcon = WidgetIcon.AppIcon,
+    val backgroundColorArgb: Int = ColorUtils.DEFAULT_BACKGROUND,
+    val clipIds: List<Long> = emptyList(),
+)
+
 /** État de l'écran de configuration d'un widget. */
 data class WidgetConfigUiState(
     val isLoading: Boolean = true,
@@ -44,7 +52,13 @@ data class WidgetConfigUiState(
     val backgroundColorArgb: Int = ColorUtils.DEFAULT_BACKGROUND,
     val playlist: List<PlaylistEntry> = emptyList(),
     val isBusy: Boolean = false,
+    val initial: WidgetConfigDraft = WidgetConfigDraft(),
 ) {
+    /** Vrai si quitter ferait perdre un réglage ; un changement annulé à la main n'en est pas un. */
+    val hasChanges: Boolean
+        get() = !isLoading &&
+            WidgetConfigDraft(name.trim(), icon, backgroundColorArgb, playlist.map { it.clip.id }) != initial
+
     /** Le nom est facultatif : seule une playlist non vide est exigée. */
     val canSave: Boolean get() = !isLoading && !isBusy && playlist.isNotEmpty()
 }
@@ -109,6 +123,12 @@ constructor(
                         icon = existing.icon,
                         backgroundColorArgb = existing.backgroundColorArgb,
                         playlist = existing.playlist.map { PlaylistEntry(nextKey++, it) },
+                        initial = WidgetConfigDraft(
+                            name = existing.name.trim(),
+                            icon = existing.icon,
+                            backgroundColorArgb = existing.backgroundColorArgb,
+                            clipIds = existing.playlist.map { it.id },
+                        ),
                     )
                 }
         }

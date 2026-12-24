@@ -106,4 +106,10 @@
     <string name="theme_system">Same as phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <!-- Leaving a screen without saving -->
+    <string name="discard_title">Leave without saving?</string>
+    <string name="discard_message">Your changes will be lost.</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_stay">Keep editing</string>
 </resources>
