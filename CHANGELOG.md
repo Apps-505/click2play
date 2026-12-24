@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Corrigé
+
+- Widget : le son et le cercle ne marquent plus de pause entre deux fichiers. Le suivant est préparé à l'avance.
+
 ## [1.4.0] - 2026-12-24
 
 ### Modifié

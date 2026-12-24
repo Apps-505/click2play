@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.leclaude.click2play.R
+import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
@@ -35,6 +36,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaPlayer
 import org.robolectric.shadows.util.DataSource
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Lecture d'un widget de bout en bout, avec le lecteur et le focus audio simulés par Robolectric. */
@@ -61,12 +63,19 @@ class PlaybackServiceTest {
     @Before
     fun setUp() {
         val clip = clip(1, durationMs = DURATION_MS)
-        ShadowMediaPlayer.addMediaInfo(
-            DataSource.toDataSource(File(clip.fileName).absolutePath),
-            ShadowMediaPlayer.MediaInfo(DURATION_MS.toInt(), 0),
+        val slowClip = clip(2, durationMs = DURATION_MS)
+        val unreadable = clip(3, durationMs = DURATION_MS)
+        addMedia(clip, preparationMs = 0)
+        addMedia(slowClip, preparationMs = SLOW_PREPARATION_MS)
+        ShadowMediaPlayer.addException(source(unreadable), IOException("test"))
+        val playlists = mapOf(
+            WIDGET to listOf(clip),
+            OTHER_WIDGET to listOf(clip),
+            CHAINED_WIDGET to listOf(clip, slowClip),
+            UNREADABLE_WIDGET to listOf(clip, unreadable, slowClip),
         )
-        val widgets = listOf(WIDGET, OTHER_WIDGET).map {
-            WidgetSettings(it, "Widget $it", WidgetIcon.AppIcon, 0, listOf(clip))
+        val widgets = playlists.map { (id, playlist) ->
+            WidgetSettings(id, "Widget $id", WidgetIcon.AppIcon, 0, playlist)
         }
         startKoin {
             modules(
@@ -80,6 +89,13 @@ class PlaybackServiceTest {
                 },
             )
         }
+    }
+
+    private fun source(clip: AudioClip) = DataSource.toDataSource(File(clip.fileName).absolutePath)
+
+    private fun addMedia(clip: AudioClip, preparationMs: Long) {
+        val info = ShadowMediaPlayer.MediaInfo(DURATION_MS.toInt(), preparationMs.toInt())
+        ShadowMediaPlayer.addMediaInfo(source(clip), info)
     }
 
     @After
@@ -117,6 +133,38 @@ class PlaybackServiceTest {
         tap()
         waitMs(1_000)
         assertThat(memory.get(WIDGET)?.positionMs).isAtLeast(1_000)
+    }
+
+    @Test
+    fun `the next file is ready before the current one ends`() {
+        tap(CHAINED_WIDGET)
+        waitMs(DURATION_MS + SLOW_PREPARATION_MS / 2)
+
+        // Sans préparation à l'avance, le cercle attendrait encore à la moitié.
+        assertThat(store[CHAINED_WIDGET]?.step).isGreaterThan(WidgetProgress.STEPS / 2)
+        assertThat(store[CHAINED_WIDGET]?.isPlaying).isTrue()
+
+        waitMs(DURATION_MS)
+        assertThat(shadowOf(service!!.get()).isStoppedBySelf).isTrue()
+    }
+
+    @Test
+    fun `an unreadable file in the middle is skipped`() {
+        tap(UNREADABLE_WIDGET)
+        waitMs(DURATION_MS + SLOW_PREPARATION_MS * 2)
+
+        assertThat(store[UNREADABLE_WIDGET]?.step).isGreaterThan(WidgetProgress.STEPS * 2 / 3)
+        assertThat(store[UNREADABLE_WIDGET]?.isPlaying).isTrue()
+    }
+
+    @Test
+    fun `pausing after a change of file keeps the position in the new file`() {
+        tap(CHAINED_WIDGET)
+        waitMs(DURATION_MS + SLOW_PREPARATION_MS / 2)
+        tap(CHAINED_WIDGET)
+
+        assertThat(memory.get(CHAINED_WIDGET)?.index).isEqualTo(1)
+        assertThat(memory.get(CHAINED_WIDGET)?.positionMs).isGreaterThan(0)
     }
 
     @Test
@@ -247,6 +295,9 @@ class PlaybackServiceTest {
     private companion object {
         const val WIDGET = 7
         const val OTHER_WIDGET = 8
+        const val CHAINED_WIDGET = 9
+        const val UNREADABLE_WIDGET = 10
+        const val SLOW_PREPARATION_MS = 5_000L
         const val DURATION_MS = 60_000L
     }
 }

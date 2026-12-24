@@ -19,6 +19,9 @@ class PlaybackQueue<T> {
     /** Fichier en cours, ou `null` si la lecture est terminée ou arrêtée. */
     val current: T? get() = items.getOrNull(index)
 
+    /** Fichier qui suivra, ou `null` si [current] est le dernier. */
+    val upcoming: T? get() = if (isActive) items.getOrNull(index + 1) else null
+
     val isActive: Boolean get() = current != null
 
     /** Remplace la file par la playlist de [widgetId] et se place sur le premier fichier. */
