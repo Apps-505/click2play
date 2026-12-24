@@ -47,7 +47,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 |---|---|---|
 | Nom | vide | Facultatif. Sans nom, le widget est désigné dans l'application et la notification par son premier fichier |
 | Icône | symbole ▶ | Ou une image du téléphone, copiée dans l'application |
-| Couleur de fond | bleu | 16 couleurs proposées, ou une couleur libre |
+| Couleur de fond | bleu-violet, comme le logo | 16 couleurs proposées, ou une couleur libre |
 | Fichiers audio | aucun | Lus dans l'ordre choisi ; un même fichier peut y être plusieurs fois |
 
 - Des fichiers peuvent être importés depuis cet écran : ils rejoignent la bibliothèque et restent à ajouter à la liste.
@@ -133,6 +133,11 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Sur un nouveau téléphone, la bibliothèque est restaurée ; les widgets sont à configurer de nouveau.
 - Mettre l'application à jour conserve les sons et les widgets.
 - Textes en français et en anglais, selon la langue du téléphone.
+
+## 10. Logo et couleurs de l'application
+
+- Logo : un bouton de lecture qui émet du son, blanc sur un dégradé bleu-violet, repris dans la notification ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)). Son contour (rond, carré arrondi…) est choisi par le lanceur du téléphone.
+- Interface en bleu-violet, claire ou sombre selon le réglage du téléphone. Elle ne suit pas les couleurs du fond d'écran.
 
 ## Reste à faire
 

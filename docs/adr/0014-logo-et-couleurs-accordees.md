@@ -17,6 +17,7 @@ Le premier logo, un ▶ dans un cercle blanc sur fond bleu, ressemblait à un wi
 
 ## Conséquences
 
+- Le contour du logo dépend du lanceur (rond, carré arrondi…) : le dessin reste au centre pour n'être jamais coupé.
 - Même apparence sur tous les téléphones, en clair comme en sombre.
 - L'interface ne s'adapte plus au fond d'écran.
 - Le logo, lui, suit toujours le réglage « icônes à thème » d'Android.
