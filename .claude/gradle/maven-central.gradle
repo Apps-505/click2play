@@ -1,0 +1,30 @@
+// Dans une session cloud de Claude Code, Maven Central répond par moments 404 ou 429 (requêtes trop nombreuses).
+// Ce script d'initialisation Gradle le remplace par son miroir hébergé sur Google Cloud, et le garde en secours pour
+// un module que le miroir n'a pas encore. Installé par le hook .claude/hooks/maven-central.sh, jamais en CI : les APK
+// publiés ne dépendent que des dépôts déclarés par le projet.
+// Référence : dossier copies/ du repo standards ; ne pas modifier la copie d'une appli.
+def miroir = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def adresses = ['https://repo.maven.apache.org/maven2', 'https://repo1.maven.org/maven2']
+
+def utiliserMiroir = { depots ->
+    def centraux = depots.withType(MavenArtifactRepository).findAll { d -> adresses.any { d.url.toString().startsWith(it) } }
+    if (centraux.isEmpty()) return
+    centraux.each { it.url = miroir }
+    depots.maven {
+        name = 'MavenCentralSecours'
+        url = adresses.last()
+    }
+}
+
+settingsEvaluated { reglages ->
+    utiliserMiroir(reglages.pluginManagement.repositories)
+    utiliserMiroir(reglages.dependencyResolutionManagement.repositories)
+}
+
+// Robolectric télécharge lui-même les images d'Android, sans passer par les dépôts de Gradle.
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.id', 'miroir'
+        systemProperty 'robolectric.dependency.repo.url', miroir
+    }
+}

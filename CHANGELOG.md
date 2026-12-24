@@ -17,6 +17,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Modifié
 
+- Sessions cloud : bibliothèques téléchargées par un miroir de Maven Central, qui refuse par moments les requêtes (hook commun). Aucun effet sur l'application.
 - Guide : effet d'une liste modifiée pendant la lecture corrigé, sauvegarde d'Android expliquée.
 
 ## [1.2.0] - 2026-12-24
