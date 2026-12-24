@@ -15,19 +15,8 @@ class RemovedWidgetStopper(
     private val progress: ProgressReporter,
     private val focus: AudioFocusController,
 ) {
-    /** Lecture en cours dans [PlaybackService]. */
-    interface ActivePlayback {
-        /** Widget en cours de chargement ou de lecture, ou `null`. */
-        val widgetId: Int?
-
-        fun stop()
-    }
-
-    /** `null` quand aucun service n'est actif (ex. pendant une pause). */
-    var activePlayback: ActivePlayback? = null
-
     fun onRemoved(widgetIds: Collection<Int>) {
-        activePlayback?.takeIf { it.widgetId in widgetIds }?.stop()
+        memory.activePlayback?.takeIf { it.widgetId in widgetIds }?.stop()
         if (memory.pausedWidgetId in widgetIds) {
             // Le focus gardé pendant la pause est rendu : la musique des autres applications reprend.
             memory.pausedWidgetId = null

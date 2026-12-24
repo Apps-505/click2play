@@ -20,7 +20,7 @@ Règles validées par le propriétaire le 2026-12-24. Celles marquées ⏳ ne so
 - Tri par date d'import (par défaut, du plus récent au plus ancien) ou par nom (de A à Z). Choisir de nouveau le même critère inverse l'ordre.
 - Recherche et tri ne sont pas conservés à la fermeture de l'application.
 - Écoute d'un fichier : une seule à la fois ; elle s'arrête quand on quitte l'écran, découpe ou supprime ce fichier.
-- ⏳ Pendant cette écoute, comme pendant celle d'un extrait à découper, les autres applications et le widget en cours de lecture sont en pause. Après l'écoute, les autres applications reprennent ; le widget reste en pause jusqu'au prochain appui.
+- Pendant cette écoute, comme pendant celle d'un extrait à découper, les autres applications et le widget en cours de lecture sont en pause. Après l'écoute, les autres applications reprennent ; le widget reste en pause jusqu'au prochain appui.
 
 ### Renommer et supprimer
 
@@ -147,6 +147,5 @@ Règles décidées le 2026-12-24, que le code n'applique pas encore. Retirer la 
 
 | Règle | Comportement actuel |
 |---|---|
-| Écoute dans l'application (§ 1) | Le son se mélange à celui des autres applications et des widgets |
 | Fichier déjà présent à l'import (§ 1) | Importé sans avertissement |
 | Quitter sans enregistrer (§ 2 et 3) | Les changements sont abandonnés sans confirmation |

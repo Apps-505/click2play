@@ -16,6 +16,7 @@ import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
+import com.leclaude.click2play.media.preview.DefaultPreviewPlayer
 import com.leclaude.click2play.testing.FakeAudioLibraryRepository
 import com.leclaude.click2play.testing.FakeWidgetRepository
 import com.leclaude.click2play.testing.clip
@@ -203,6 +204,44 @@ class PlaybackServiceTest {
         assertThat(store[OTHER_WIDGET]?.isPlaying).isTrue()
         assertThat(focus.held).isTrue()
         assertThat(notificationText()).isEqualTo(context.getString(R.string.notification_playing))
+    }
+
+    @Test
+    fun `listening to a sound in the app pauses the widget for good`() {
+        tap()
+        waitMs(1_000)
+        val preview = DefaultPreviewPlayer(context, memory)
+
+        preview.play("key", library.fileOf(clip(1)))
+        assertThat(memory.pausedWidgetId).isEqualTo(WIDGET)
+        assertThat(memory.get(WIDGET)?.positionMs).isAtLeast(1_000)
+        assertThat(preview.playing.value).isEqualTo("key")
+
+        preview.stop()
+        waitMs(1_000)
+        assertThat(store[WIDGET]?.isPlaying).isFalse()
+        assertThat(notificationText()).isEqualTo(context.getString(R.string.notification_paused))
+    }
+
+    @Test
+    fun `another sound stops the preview`() {
+        val preview = DefaultPreviewPlayer(context, memory)
+        preview.play("key", library.fileOf(clip(1)))
+
+        changeFocus(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+
+        assertThat(preview.playing.value).isNull()
+        assertThat(shadowOf(audioManager).lastAbandonedAudioFocusRequest).isNotNull()
+    }
+
+    @Test
+    fun `the preview does not start during a call`() {
+        shadowOf(audioManager).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        val preview = DefaultPreviewPlayer(context, memory)
+
+        preview.play("key", library.fileOf(clip(1)))
+
+        assertThat(preview.playing.value).isNull()
     }
 
     private companion object {

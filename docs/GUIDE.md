@@ -26,6 +26,7 @@ Dans la bibliothèque :
 | Action | Comment |
 |---|---|
 | Écouter | Bouton ▶ à gauche du fichier (■ pour arrêter) |
+| Écouter pendant une musique | La musique se met en pause, puis reprend. Un widget en cours de lecture se met en pause et y reste : touchez-le pour reprendre |
 | Rechercher | Champ *Rechercher* en haut ; les accents et majuscules sont ignorés |
 | Trier | Icône de tri : par nom ou par date d'import. Choisir de nouveau le même critère inverse l'ordre |
 | Renommer | Menu ⋮ → *Renommer* |
