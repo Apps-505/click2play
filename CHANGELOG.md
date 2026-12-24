@@ -42,7 +42,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Moteur ktlint 2.0.0, version fixée dans le catalogue de versions, comme dans papayo-reloaded.
 
 ### Ajouté
-- « À propos », par l'icône ⓘ en haut à droite des onglets : version, licences et lien vers la politique de confidentialité (`PRIVACY.md`).
+- « À propos », par l'icône ⓘ en haut à droite des onglets : version, licences et lien vers la politique de confidentialité (`PRIVACY.md`), avec une adresse de contact dédiée aux applis.
 - `LICENSE` : tous droits réservés, le repo restant public pour être consulté. Décision du propriétaire du 2026-12-24.
 - Import : si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même. Une seule question pour tous les doublons.
 - Confirmation avant de quitter les réglages d'un widget ou le découpage sans enregistrer, si quelque chose a changé.
