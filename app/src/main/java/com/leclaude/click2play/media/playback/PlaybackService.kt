@@ -11,19 +11,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
-import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.R
-import com.leclaude.click2play.core.util.releaseQuietly
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRepository
@@ -64,7 +61,7 @@ class PlaybackService : Service() {
     private val queue = PlaybackQueue<AudioClip>()
     private var loadJob: Job? = null
     private var progressJob: Job? = null
-    private var player: MediaPlayer? = null
+    private val tracks by lazy { TrackPlayer(focus.attributes, ::onTrackEnded) }
     private var pausedByFocusLoss = false
     private var currentName: String? = null
 
@@ -72,7 +69,7 @@ class PlaybackService : Service() {
     private var activeWidgetId: Int? = null
     private var lastStartId = 0
 
-    /** Incrémenté à chaque changement de lecture, pour ignorer les rappels périmés. */
+    /** Incrémenté à chaque changement de lecture, pour ignorer un chargement périmé. */
     private var generation = 0
 
     /** Vrai après une pause : le focus audio est gardé quand le service s'arrête. */
@@ -86,14 +83,11 @@ class PlaybackService : Service() {
             }
 
             override fun onFocusPaused() {
-                player?.takeIf { it.isPlaying }?.let {
-                    it.pause()
-                    pausedByFocusLoss = true
-                }
+                if (tracks.pause()) pausedByFocusLoss = true
             }
 
             override fun onFocusResumed() {
-                if (pausedByFocusLoss) player?.start()
+                if (pausedByFocusLoss) tracks.resume()
                 pausedByFocusLoss = false
             }
         }
@@ -212,7 +206,7 @@ class PlaybackService : Service() {
                 val startMs = saved?.positionMs ?: 0
                 progress.report(widgetId, playlist, queue.index, startMs, isPlaying = true)
                 trackProgress(widgetId)
-                playCurrent(gen, startMs)
+                playCurrent(startMs)
             }
     }
 
@@ -238,7 +232,7 @@ class PlaybackService : Service() {
                     delay(intervalMs)
                     if (!power.isInteractive) continue
                     // Rien pendant le chargement d'un fichier ou une coupure passagère du son.
-                    val position = runCatching { player?.takeIf { it.isPlaying }?.currentPosition }.getOrNull()
+                    val position = if (tracks.isPlaying) tracks.positionMs else null
                     if (position != null) {
                         progress.report(widgetId, queue.items, queue.index, position, isPlaying = true)
                     }
@@ -246,37 +240,13 @@ class PlaybackService : Service() {
             }
     }
 
-    @Suppress("TooGenericExceptionCaught")
-    private fun playCurrent(gen: Int, startMs: Int) {
+    private fun playCurrent(startMs: Int) {
         val clip = queue.current ?: return stopPlayback()
-        releasePlayer()
-        val file = libraryRepository.fileOf(clip)
-        val mp = MediaPlayer()
-        player = mp
-        try {
-            mp.setAudioAttributes(focus.attributes)
-            mp.setDataSource(file.absolutePath)
-            mp.setOnPreparedListener {
-                if (gen != generation) return@setOnPreparedListener
-                if (startMs > 0) it.seekTo(startMs.toLong(), MediaPlayer.SEEK_CLOSEST)
-                it.start()
-            }
-            mp.setOnCompletionListener { onTrackEnded(gen) }
-            mp.setOnErrorListener { _, what, extra ->
-                Log.w(TAG, "Playback error $what/$extra on ${file.name}")
-                onTrackEnded(gen)
-                true
-            }
-            mp.prepareAsync()
-        } catch (e: Exception) {
-            // Frontière : MediaPlayer peut lever plusieurs types d'exceptions ; un fichier illisible est sauté.
-            Log.w(TAG, "Cannot play ${file.name}", e)
-            onTrackEnded(gen)
-        }
+        pausedByFocusLoss = false
+        tracks.play(libraryRepository.fileOf(clip), startMs, queue.upcoming?.let(libraryRepository::fileOf))
     }
 
-    private fun onTrackEnded(gen: Int) {
-        if (gen != generation) return
+    private fun onTrackEnded() {
         val widgetId = queue.appWidgetId
         val playlist = queue.items
         if (queue.next() == null) {
@@ -287,14 +257,14 @@ class PlaybackService : Service() {
             }
             stopPlayback()
         } else {
-            playCurrent(gen, startMs = 0)
+            playCurrent(startMs = 0)
         }
     }
 
     /** Mémorise la position du widget en cours et y fige son cercle, sans arrêter la lecture. */
     private fun saveCurrentPosition() {
         val widgetId = queue.appWidgetId ?: return
-        val position = runCatching { player?.currentPosition }.getOrNull() ?: 0
+        val position = tracks.positionMs ?: 0
         memory.save(widgetId, SavedPosition(queue.items.map { it.id }, queue.index, position))
         progress.report(widgetId, queue.items, queue.index, position, isPlaying = false)
     }
@@ -342,14 +312,7 @@ class PlaybackService : Service() {
 
     private fun releasePlayer() {
         pausedByFocusLoss = false
-        player?.run {
-            setOnCompletionListener(null)
-            setOnErrorListener(null)
-            setOnPreparedListener(null)
-            releaseQuietly { stop() }
-            release()
-        }
-        player = null
+        tracks.release()
     }
 
     private fun goForeground(widgetName: String?) {
@@ -417,7 +380,6 @@ class PlaybackService : Service() {
     }
 
     companion object {
-        private const val TAG = "PlaybackService"
         private const val CHANNEL_ID = "playback"
         private const val NO_WIDGET = -1
 

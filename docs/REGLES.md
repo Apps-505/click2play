@@ -82,7 +82,7 @@ Règles validées par le propriétaire le 2026-12-24.
 
 ### Déroulement
 
-- Les fichiers s'enchaînent dans l'ordre, une seule fois : pas de lecture en boucle.
+- Les fichiers s'enchaînent dans l'ordre, sans attente entre deux, une seule fois : pas de lecture en boucle.
 - Un fichier illisible est sauté, sans message.
 - Débrancher ou déconnecter le casque met la lecture en pause.
 

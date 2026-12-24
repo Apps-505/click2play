@@ -90,7 +90,8 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 - **Écoute dans l'application** (`DefaultPreviewPlayer`) : met en pause le widget en cours de lecture par `PlaybackMemory.activePlayback`, puis demande son propre focus transitoire, rendu à la fin. Un widget en pause garde le sien dessous. Toute perte du focus arrête l'écoute.
 - **Notification** obligatoire pendant la lecture : nom du widget (ou du premier fichier) et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
 - **Progression** ([ADR 0013](adr/0013-cercle-de-progression.md)) : une fois par pas (50 à 500 ms selon la durée de la playlist), écran allumé et son en cours, le service transmet sa position à `ProgressReporter`. Celui-ci la convertit en demi-degrés de la durée totale de la playlist (`WidgetProgress.at`), la range dans `WidgetProgressStore` (singleton en mémoire) et redessine le widget seulement si elle a changé. Il travaille dans la portée de l'application, car le service s'arrête avant le dernier dessin (pause, cercle complet gardé 1 s en fin de liste).
-- Un compteur de *génération* invalide les rappels `MediaPlayer` d'une lecture remplacée.
+- **Enchaînement** (`TrackPlayer`) : le fichier suivant est préparé dès le début du fichier en cours, puis confié à Android (`setNextMediaPlayer`), qui le lance sans attente. S'il n'est pas prêt ou illisible, il est rouvert à son tour, et sauté en cas d'échec.
+- Un compteur de *génération* invalide le chargement d'une lecture remplacée.
 
 ## Découpage
 

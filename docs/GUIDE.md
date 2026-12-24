@@ -70,7 +70,7 @@ Un **cercle blanc** se dessine autour du widget pendant la lecture. Il part du h
 
 | Moment | Cercle |
 |---|---|
-| Lecture | Avance environ deux fois par seconde, écran allumé |
+| Lecture | Avance de façon continue, écran allumé |
 | Pause, ou lecture d'un autre widget | Reste figé, puis repart du même point |
 | Double appui | Repart de zéro |
 | Fin de la liste | Complet pendant une seconde, puis disparaît |
