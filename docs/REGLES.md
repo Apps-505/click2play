@@ -148,6 +148,6 @@ Règles validées par le propriétaire le 2026-12-24.
 ## 10. Logo et couleurs de l'application
 
 - Logo : un bouton de lecture qui émet du son, blanc sur un dégradé bleu-violet, repris dans la notification ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)). Son contour (rond, carré arrondi…) est choisi par le lanceur du téléphone.
-- Interface chaleureuse ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)) : fond crème (brun très foncé en affichage sombre), cartes arrondies, commandes en bleu-violet, action principale en orange. Elle ne suit pas les couleurs du fond d'écran.
+- Interface chaleureuse ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md), [ADR 0018](adr/0018-fond-teinte.md)) : fond bleu-violet très pâle (brun très foncé en affichage sombre), cartes arrondies, commandes en bleu-violet, action principale en orange. Elle ne suit pas les couleurs du fond d'écran.
 - Affichage clair ou sombre, choisi par le bouton en haut à droite des onglets *Sons* et *Widgets* ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : *Comme le téléphone* (par défaut), *Clair* ou *Sombre*.
 - Le choix s'applique tout de suite à tous les écrans de l'application, réglages d'un widget compris, et il est conservé à la fermeture. Il ne change ni les widgets de l'écran d'accueil ni la notification.
