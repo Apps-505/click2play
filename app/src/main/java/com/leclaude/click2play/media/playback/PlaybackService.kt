@@ -230,15 +230,20 @@ class PlaybackService : Service() {
     private fun trackProgress(widgetId: Int, playlist: List<AudioClip>) {
         val power = getSystemService(PowerManager::class.java)
         val intervalMs = WidgetProgress.intervalMs(playlist)
+        val smooth = SmoothPosition()
         progressJob?.cancel()
         progressJob =
             scope.launch {
                 while (isActive) {
                     delay(intervalMs)
-                    if (!power.isInteractive) continue
-                    // Rien pendant le chargement d'un fichier ou une coupure passagère du son.
                     val position = if (player.isPlaying) player.position else null
-                    if (position != null) progress.report(widgetId, playlist, position, isPlaying = true)
+                    if (position == null) {
+                        // Chargement d'un fichier ou coupure passagère du son : le cercle attend.
+                        smooth.hold()
+                    } else if (power.isInteractive) {
+                        val playedMs = WidgetProgress.playedMs(playlist, position)
+                        progress.reportPlaying(widgetId, playlist, smooth.next(SystemClock.elapsedRealtime(), playedMs))
+                    }
                 }
             }
     }

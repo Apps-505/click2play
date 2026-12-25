@@ -27,21 +27,26 @@ data class WidgetProgress(val clipIds: List<Long>, val step: Int, val isPlaying:
         fun intervalMs(playlist: List<AudioClip>): Long =
             (playlist.sumOf { it.durationMs } / STEPS).coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
 
-        /**
-         * Progression à la position [position] de [playlist].
-         * Un fichier sauté (illisible) compte comme lu.
-         */
-        fun at(playlist: List<AudioClip>, position: TrackPosition, isPlaying: Boolean): WidgetProgress {
-            val totalMs = playlist.sumOf { it.durationMs }
+        /** Durée de [playlist] déjà lue à la position [position]. Un fichier sauté (illisible) compte comme lu. */
+        fun playedMs(playlist: List<AudioClip>, position: TrackPosition): Long {
             val storedMs = playlist.getOrNull(position.index)?.durationMs ?: 0
             // La durée enregistrée peut différer de la durée réelle. En gardant la proportion lue du fichier,
             // le cercle ne saute pas au fichier suivant.
             val realMs = position.durationMs?.takeIf { it > 0 } ?: storedMs
             val inTrackMs = if (realMs > 0) position.positionMs * storedMs / realMs else 0
-            val playedMs = playlist.take(position.index).sumOf { it.durationMs } + inTrackMs.coerceIn(0, storedMs)
-            val step = if (totalMs > 0) (playedMs * STEPS / totalMs).toInt() else 0
+            return playlist.take(position.index).sumOf { it.durationMs } + inTrackMs.coerceIn(0, storedMs)
+        }
+
+        /** Progression après [playedMs] de lecture de [playlist]. */
+        fun after(playlist: List<AudioClip>, playedMs: Long, isPlaying: Boolean): WidgetProgress {
+            val totalMs = playlist.sumOf { it.durationMs }
+            val step = if (totalMs > 0) (playedMs.coerceIn(0, totalMs) * STEPS / totalMs).toInt() else 0
             return WidgetProgress(playlist.map { it.id }, step, isPlaying)
         }
+
+        /** Progression à la position [position] de [playlist]. */
+        fun at(playlist: List<AudioClip>, position: TrackPosition, isPlaying: Boolean): WidgetProgress =
+            after(playlist, playedMs(playlist, position), isPlaying)
     }
 }
 

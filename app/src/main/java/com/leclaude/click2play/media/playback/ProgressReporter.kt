@@ -22,6 +22,10 @@ class ProgressReporter(
     fun report(widgetId: Int, playlist: List<AudioClip>, position: TrackPosition, isPlaying: Boolean) =
         show(widgetId, WidgetProgress.at(playlist, position, isPlaying))
 
+    /** Lecture en cours, après [playedMs] de [playlist]. */
+    fun reportPlaying(widgetId: Int, playlist: List<AudioClip>, playedMs: Long) =
+        show(widgetId, WidgetProgress.after(playlist, playedMs, isPlaying = true))
+
     /** Fin de la liste : le cercle reste complet [COMPLETE_HOLD_MS], puis disparaît. */
     fun complete(widgetId: Int, playlist: List<AudioClip>) {
         val complete = WidgetProgress(playlist.map { it.id }, WidgetProgress.STEPS, isPlaying = false)

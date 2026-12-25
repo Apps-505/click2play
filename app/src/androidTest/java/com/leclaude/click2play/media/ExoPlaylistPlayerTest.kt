@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.leclaude.click2play.media.playback.ExoPlaylistPlayer
+import com.leclaude.click2play.media.playback.SmoothPosition
 import com.leclaude.click2play.media.playback.TrackPosition
 import com.leclaude.click2play.media.trim.WavHeader
 import org.junit.After
@@ -70,6 +71,12 @@ class ExoPlaylistPlayerTest {
             .that(abs(worst.offsetMs - reference))
             .isLessThan(MAX_DRIFT_MS)
         for ((before, after) in steady.zipWithNext()) assertThat(after.playedMs).isAtLeast(before.playedMs)
+
+        // Ce que montre le cercle : la même position, lissée.
+        val smooth = SmoothPosition()
+        val shown = steady.map { Sample(it.clockMs, smooth.next(it.clockMs, it.playedMs)) }
+        val leap = shown.zipWithNext { before, after -> abs(after.offsetMs - before.offsetMs) }.max()
+        assertWithMessage("leap of the circle").that(leap).isLessThan(MAX_LEAP_MS)
     }
 
     private fun sample(position: TrackPosition) =
@@ -145,7 +152,11 @@ class ExoPlaylistPlayerTest {
         const val MAX_SAMPLES = 1_000
         const val MIN_SAMPLES = 30
 
-        /** Le lecteur d'Android sautait de 500 ms à chaque fichier. */
-        const val MAX_DRIFT_MS = 150L
+        /**
+         * Le lecteur d'Android sautait de 500 ms à chaque fichier. L'émulateur donne la position par paliers :
+         * jusqu'à 175 ms d'écart, même avec un seul fichier.
+         */
+        const val MAX_DRIFT_MS = 300L
+        const val MAX_LEAP_MS = 50L
     }
 }
