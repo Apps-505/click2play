@@ -20,6 +20,7 @@ import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.media.playback.ProgressReporter
+import com.leclaude.click2play.media.playback.TrackPosition
 import com.leclaude.click2play.media.playback.WidgetProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -116,7 +117,7 @@ class ProgressCircleTest {
     }
 
     private fun report(playlist: List<AudioClip>, positionMs: Int) = instrumentation.runOnMainSync {
-        reporter.report(widgetId, playlist, index = 0, positionMs = positionMs, isPlaying = true)
+        reporter.report(widgetId, playlist, TrackPosition(index = 0, positionMs), isPlaying = true)
     }
 
     private fun circleStep(view: AppWidgetHostView): Int? {

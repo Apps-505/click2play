@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class SavedPositionTest {
-    private val saved = SavedPosition(clipIds = listOf(1, 2, 3), index = 1, positionMs = 4_200)
+    private val saved = SavedPosition(clipIds = listOf(1, 2, 3), TrackPosition(index = 1, positionMs = 4_200))
 
     @Test
     fun `position applies when the playlist is unchanged`() {
@@ -21,7 +21,7 @@ class SavedPositionTest {
     fun `memory keeps one position per widget`() {
         val memory = PlaybackMemory()
         memory.save(1, saved)
-        memory.save(2, saved.copy(index = 0))
+        memory.save(2, saved.copy(position = TrackPosition(index = 0, positionMs = 0)))
         memory.clear(2)
         assertThat(memory.get(1)).isEqualTo(saved)
         assertThat(memory.get(2)).isNull()

@@ -11,7 +11,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.leclaude.click2play.R
-import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
@@ -19,6 +18,7 @@ import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.media.preview.DefaultPreviewPlayer
 import com.leclaude.click2play.testing.FakeAudioLibraryRepository
+import com.leclaude.click2play.testing.FakePlaylistPlayer
 import com.leclaude.click2play.testing.FakeWidgetRepository
 import com.leclaude.click2play.testing.clip
 import kotlinx.coroutines.MainScope
@@ -36,10 +36,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaPlayer
 import org.robolectric.shadows.util.DataSource
 import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** Lecture d'un widget de bout en bout, avec le lecteur et le focus audio simulés par Robolectric. */
+/** Lecture d'un widget de bout en bout, avec un lecteur simulé et le focus audio de Robolectric. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], application = Application::class)
 class PlaybackServiceTest {
@@ -63,16 +62,14 @@ class PlaybackServiceTest {
     @Before
     fun setUp() {
         val clip = clip(1, durationMs = DURATION_MS)
-        val slowClip = clip(2, durationMs = DURATION_MS)
-        val unreadable = clip(3, durationMs = DURATION_MS)
-        addMedia(clip, preparationMs = 0)
-        addMedia(slowClip, preparationMs = SLOW_PREPARATION_MS)
-        ShadowMediaPlayer.addException(source(unreadable), IOException("test"))
+        val otherClip = clip(2, durationMs = DURATION_MS)
+        // Pour l'écoute dans l'application, qui garde le lecteur d'Android.
+        val source = DataSource.toDataSource(File(clip.fileName).absolutePath)
+        ShadowMediaPlayer.addMediaInfo(source, ShadowMediaPlayer.MediaInfo(DURATION_MS.toInt(), 0))
         val playlists = mapOf(
             WIDGET to listOf(clip),
             OTHER_WIDGET to listOf(clip),
-            CHAINED_WIDGET to listOf(clip, slowClip),
-            UNREADABLE_WIDGET to listOf(clip, unreadable, slowClip),
+            CHAINED_WIDGET to listOf(clip, otherClip),
         )
         val widgets = playlists.map { (id, playlist) ->
             WidgetSettings(id, "Widget $id", WidgetIcon.AppIcon, 0, playlist)
@@ -86,16 +83,10 @@ class PlaybackServiceTest {
                     single { focus }
                     single { progress }
                     single { stopper }
+                    factory<PlaylistPlayer> { FakePlaylistPlayer(DURATION_MS) }
                 },
             )
         }
-    }
-
-    private fun source(clip: AudioClip) = DataSource.toDataSource(File(clip.fileName).absolutePath)
-
-    private fun addMedia(clip: AudioClip, preparationMs: Long) {
-        val info = ShadowMediaPlayer.MediaInfo(DURATION_MS.toInt(), preparationMs.toInt())
-        ShadowMediaPlayer.addMediaInfo(source(clip), info)
     }
 
     @After
@@ -132,39 +123,29 @@ class PlaybackServiceTest {
         waitMs(1_000)
         tap()
         waitMs(1_000)
-        assertThat(memory.get(WIDGET)?.positionMs).isAtLeast(1_000)
+        assertThat(memory.get(WIDGET)?.position?.positionMs).isAtLeast(1_000)
     }
 
     @Test
-    fun `the next file is ready before the current one ends`() {
+    fun `the circle keeps moving in the second file, then the service stops`() {
         tap(CHAINED_WIDGET)
-        waitMs(DURATION_MS + SLOW_PREPARATION_MS / 2)
-
-        // Sans préparation à l'avance, le cercle attendrait encore à la moitié.
+        waitMs(DURATION_MS + DURATION_MS / 2)
         assertThat(store[CHAINED_WIDGET]?.step).isGreaterThan(WidgetProgress.STEPS / 2)
         assertThat(store[CHAINED_WIDGET]?.isPlaying).isTrue()
 
-        waitMs(DURATION_MS)
+        waitMs(DURATION_MS / 2)
         assertThat(shadowOf(service!!.get()).isStoppedBySelf).isTrue()
-    }
-
-    @Test
-    fun `an unreadable file in the middle is skipped`() {
-        tap(UNREADABLE_WIDGET)
-        waitMs(DURATION_MS + SLOW_PREPARATION_MS * 2)
-
-        assertThat(store[UNREADABLE_WIDGET]?.step).isGreaterThan(WidgetProgress.STEPS * 2 / 3)
-        assertThat(store[UNREADABLE_WIDGET]?.isPlaying).isTrue()
+        assertThat(memory.get(CHAINED_WIDGET)).isNull()
     }
 
     @Test
     fun `pausing after a change of file keeps the position in the new file`() {
         tap(CHAINED_WIDGET)
-        waitMs(DURATION_MS + SLOW_PREPARATION_MS / 2)
+        waitMs(DURATION_MS + 1_000)
         tap(CHAINED_WIDGET)
 
-        assertThat(memory.get(CHAINED_WIDGET)?.index).isEqualTo(1)
-        assertThat(memory.get(CHAINED_WIDGET)?.positionMs).isGreaterThan(0)
+        assertThat(memory.get(CHAINED_WIDGET)?.position?.index).isEqualTo(1)
+        assertThat(memory.get(CHAINED_WIDGET)?.position?.positionMs).isGreaterThan(0)
     }
 
     @Test
@@ -175,7 +156,7 @@ class PlaybackServiceTest {
         context.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
         waitMs(0)
 
-        assertThat(memory.get(WIDGET)?.positionMs).isAtLeast(1_000)
+        assertThat(memory.get(WIDGET)?.position?.positionMs).isAtLeast(1_000)
         assertThat(memory.pausedWidgetId).isEqualTo(WIDGET)
         assertThat(notificationText()).isEqualTo(context.getString(R.string.notification_paused))
     }
@@ -262,7 +243,7 @@ class PlaybackServiceTest {
 
         preview.play("key", library.fileOf(clip(1)))
         assertThat(memory.pausedWidgetId).isEqualTo(WIDGET)
-        assertThat(memory.get(WIDGET)?.positionMs).isAtLeast(1_000)
+        assertThat(memory.get(WIDGET)?.position?.positionMs).isAtLeast(1_000)
         assertThat(preview.playing.value).isEqualTo("key")
 
         preview.stop()
@@ -296,8 +277,6 @@ class PlaybackServiceTest {
         const val WIDGET = 7
         const val OTHER_WIDGET = 8
         const val CHAINED_WIDGET = 9
-        const val UNREADABLE_WIDGET = 10
-        const val SLOW_PREPARATION_MS = 5_000L
         const val DURATION_MS = 60_000L
     }
 }

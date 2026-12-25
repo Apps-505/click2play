@@ -108,7 +108,7 @@ Règles validées par le propriétaire le 2026-12-24.
 
 ## 6. Cercle de progression
 
-- Cercle blanc autour du widget, qui part du haut, dans le sens des aiguilles d'une montre ([ADR 0013](adr/0013-cercle-de-progression.md)).
+- Cercle blanc et fin (4 % de la largeur du widget), posé sur un anneau sombre un peu plus large, autour du widget. Il part du haut, dans le sens des aiguilles d'une montre ([ADR 0013](adr/0013-cercle-de-progression.md)).
 - Il mesure l'avancée dans la **durée totale de la liste**, pas dans le fichier en cours. Un fichier sauté compte comme lu.
 
 | Moment | Cercle |

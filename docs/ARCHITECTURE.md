@@ -11,7 +11,7 @@ L'application suit l'architecture recommandée par Google (*Guide to app archite
                 │ interfaces du domaine           │ appui
                 ▼                                 ▼
  ┌────────── domain ───────────┐     ┌──── PlaybackService ────┐
- │ AudioLibraryRepository       │◄────│ PlaybackQueue           │
+ │ AudioLibraryRepository       │◄────│ PlaylistPlayer          │
  │ WidgetRepository             │     │ AudioFocusController    │
  │ règles pures (tri, nommage)  │     └─────────────────────────┘
  └──────────────┬──────────────┘
@@ -94,7 +94,7 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 - **Écoute dans l'application** (`DefaultPreviewPlayer`) : met en pause le widget en cours de lecture par `PlaybackMemory.activePlayback`, puis demande son propre focus transitoire, rendu à la fin. Un widget en pause garde le sien dessous. Toute perte du focus arrête l'écoute.
 - **Notification** obligatoire pendant la lecture : nom du widget (ou du premier fichier) et bouton *Arrêter*. Sur Android 13+, l'autorisation de notification est demandée au premier lancement ; sans elle, la lecture fonctionne mais la notification est masquée.
 - **Progression** ([ADR 0013](adr/0013-cercle-de-progression.md)) : une fois par pas (50 à 500 ms selon la durée de la playlist), écran allumé et son en cours, le service transmet sa position à `ProgressReporter`. Celui-ci la convertit en demi-degrés de la durée totale de la playlist (`WidgetProgress.at`), la range dans `WidgetProgressStore` (singleton en mémoire) et redessine le widget seulement si elle a changé. Il travaille dans la portée de l'application, car le service s'arrête avant le dernier dessin (pause, cercle complet gardé 1 s en fin de liste).
-- **Enchaînement** (`TrackPlayer`) : le fichier suivant est préparé dès le début du fichier en cours, puis confié à Android (`setNextMediaPlayer`), qui le lance sans attente. S'il n'est pas prêt ou illisible, il est rouvert à son tour, et sauté en cas d'échec.
+- **Enchaînement** (`PlaylistPlayer`, `ExoPlaylistPlayer`, [ADR 0017](adr/0017-lecture-avec-exoplayer.md)) : ExoPlayer reçoit toute la playlist et prépare le fichier suivant à l'avance. Une seule sortie audio sert pour toute la liste : les fichiers sont ramenés en stéréo, à la fréquence du premier (`SteadyFormatProcessors.kt`). Un fichier illisible est sauté. L'écoute et la découpe dans l'application gardent `MediaPlayer`.
 - Un compteur de *génération* invalide le chargement d'une lecture remplacée.
 
 ## Découpage
@@ -128,7 +128,7 @@ Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2)
 - Le nom est facultatif. S'il est renseigné, il s'affiche sous le rond, qui rétrécit d'autant, quand le widget mesure au moins 100 dp de haut. Constantes : `WidgetLayout`. Il est blanc et ombré comme les noms du lanceur, car il est posé sur le fond d'écran (`layout/widget_label.xml`, Glance ne sachant pas ombrer un texte). Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
 - L'icône par défaut est en noir ou en blanc selon la couleur de fond, pour rester lisible (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
 - Réglages validés par le propriétaire le 2026-12-23 : double appui 400 ms, nom affiché dès 100 dp, extrait d'au moins 100 ms, marge de la forme d'onde 28 dp, icônes réduites à 256 px, couleur automatique de l'icône par défaut.
-- Cercle de progression : `ProgressBar` native (`layout/widget_progress.xml`) posée sur le rond, blanche sur un anneau sombre semi-transparent. Une progression figée n'est plus affichée si la playlist a changé (`WidgetProgress.appliesTo`).
+- Cercle de progression : `ProgressBar` native (`layout/widget_progress.xml`) posée sur le rond, blanche (4 % de la largeur) sur un anneau sombre semi-transparent (6,5 %). Une progression figée n'est plus affichée si la playlist a changé (`WidgetProgress.appliesTo`).
 - Le widget observe la configuration en base et la progression (`Flow`), il se met donc à jour seul pendant qu'une session Glance est active ; `WidgetRefresher.refresh` force le redessin après un enregistrement.
 - `widgetFeatures="reconfigurable"` active l'option *Reconfigurer* des lanceurs Android 12+.
 - Un widget sans configuration (ex. restauré sur un nouvel appareil) affiche « Appuyer pour configurer ».

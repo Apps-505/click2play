@@ -47,6 +47,8 @@ import org.koin.android.ext.android.inject
  * La progression affichée autour des widgets est transmise à [ProgressReporter].
  */
 class PlaybackService : Service() {
+    private data class Playing(val widgetId: Int, val playlist: List<AudioClip>)
+
     private val widgetRepository: WidgetRepository by inject()
 
     private val libraryRepository: AudioLibraryRepository by inject()
@@ -57,11 +59,14 @@ class PlaybackService : Service() {
 
     private val progress: ProgressReporter by inject()
 
+    private val player: PlaylistPlayer by inject()
+
     private val scope: CoroutineScope = MainScope()
-    private val queue = PlaybackQueue<AudioClip>()
+
+    /** Playlist confiée au lecteur (`null` à l'arrêt et pendant le chargement). */
+    private var playing: Playing? = null
     private var loadJob: Job? = null
     private var progressJob: Job? = null
-    private val tracks by lazy { TrackPlayer(focus.attributes, ::onTrackEnded) }
     private var pausedByFocusLoss = false
     private var currentName: String? = null
 
@@ -83,11 +88,11 @@ class PlaybackService : Service() {
             }
 
             override fun onFocusPaused() {
-                if (tracks.pause()) pausedByFocusLoss = true
+                if (player.pause()) pausedByFocusLoss = true
             }
 
             override fun onFocusResumed() {
-                if (pausedByFocusLoss) tracks.resume()
+                if (pausedByFocusLoss) player.resume()
                 pausedByFocusLoss = false
             }
         }
@@ -113,6 +118,7 @@ class PlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        player.onEnded = ::onPlaylistEnded
         focus.listener = focusListener
         memory.activePlayback = activePlayback
         ContextCompat.registerReceiver(
@@ -161,7 +167,7 @@ class PlaybackService : Service() {
                 stopPlayback()
             }
 
-            else -> if (!queue.isActive) stopSelf(startId)
+            else -> if (playing == null) stopSelf(startId)
         }
         return START_NOT_STICKY
     }
@@ -175,9 +181,8 @@ class PlaybackService : Service() {
         loadJob?.cancel()
         progressJob?.cancel()
         // Un autre widget jouait : on garde sa position pour une reprise ultérieure.
-        if (queue.appWidgetId != null && queue.appWidgetId != widgetId) saveCurrentPosition()
-        releasePlayer()
-        queue.clear()
+        if (playing?.widgetId != widgetId) saveCurrentPosition()
+        stopPlayer()
         if (activeWidgetId != widgetId) currentName = null
         activeWidgetId = widgetId
         memory.pausedWidgetId = null
@@ -201,12 +206,12 @@ class PlaybackService : Service() {
                 }
                 val saved = if (restart) null else resumable
                 memory.clear(widgetId)
-                queue.startAt(widgetId, playlist, saved?.index ?: 0)
                 goForeground(currentName)
-                val startMs = saved?.positionMs ?: 0
-                progress.report(widgetId, playlist, queue.index, startMs, isPlaying = true)
-                trackProgress(widgetId)
-                playCurrent(startMs)
+                val start = saved?.position ?: TrackPosition(index = 0, positionMs = 0)
+                playing = Playing(widgetId, playlist)
+                progress.report(widgetId, playlist, start, isPlaying = true)
+                player.play(playlist.map(libraryRepository::fileOf), start.index, start.positionMs)
+                trackProgress(widgetId, playlist)
             }
     }
 
@@ -222,9 +227,9 @@ class PlaybackService : Service() {
     }
 
     /** Fait avancer le cercle du widget tant que le son avance, écran allumé seulement. */
-    private fun trackProgress(widgetId: Int) {
+    private fun trackProgress(widgetId: Int, playlist: List<AudioClip>) {
         val power = getSystemService(PowerManager::class.java)
-        val intervalMs = WidgetProgress.intervalMs(queue.items)
+        val intervalMs = WidgetProgress.intervalMs(playlist)
         progressJob?.cancel()
         progressJob =
             scope.launch {
@@ -232,41 +237,27 @@ class PlaybackService : Service() {
                     delay(intervalMs)
                     if (!power.isInteractive) continue
                     // Rien pendant le chargement d'un fichier ou une coupure passagère du son.
-                    val position = if (tracks.isPlaying) tracks.positionMs else null
-                    if (position != null) {
-                        progress.report(widgetId, queue.items, queue.index, position, isPlaying = true)
-                    }
+                    val position = if (player.isPlaying) player.position else null
+                    if (position != null) progress.report(widgetId, playlist, position, isPlaying = true)
                 }
             }
     }
 
-    private fun playCurrent(startMs: Int) {
-        val clip = queue.current ?: return stopPlayback()
-        pausedByFocusLoss = false
-        tracks.play(libraryRepository.fileOf(clip), startMs, queue.upcoming?.let(libraryRepository::fileOf))
-    }
-
-    private fun onTrackEnded() {
-        val widgetId = queue.appWidgetId
-        val playlist = queue.items
-        if (queue.next() == null) {
-            // Liste terminée : le prochain appui repartira du début.
-            widgetId?.let {
-                memory.clear(it)
-                progress.complete(it, playlist)
-            }
-            stopPlayback()
-        } else {
-            playCurrent(startMs = 0)
+    /** Liste terminée : le prochain appui repartira du début. */
+    private fun onPlaylistEnded() {
+        playing?.let { (widgetId, playlist) ->
+            memory.clear(widgetId)
+            progress.complete(widgetId, playlist)
         }
+        stopPlayback()
     }
 
     /** Mémorise la position du widget en cours et y fige son cercle, sans arrêter la lecture. */
     private fun saveCurrentPosition() {
-        val widgetId = queue.appWidgetId ?: return
-        val position = tracks.positionMs ?: 0
-        memory.save(widgetId, SavedPosition(queue.items.map { it.id }, queue.index, position))
-        progress.report(widgetId, queue.items, queue.index, position, isPlaying = false)
+        val (widgetId, playlist) = playing ?: return
+        val position = player.position ?: return
+        memory.save(widgetId, SavedPosition(playlist.map { it.id }, position))
+        progress.report(widgetId, playlist, position, isPlaying = false)
     }
 
     /** Met en pause : position mémorisée, notification « En pause » conservée, service arrêté. */
@@ -276,13 +267,12 @@ class PlaybackService : Service() {
             stopPlayback()
             return
         }
-        // Pendant le chargement, la file est vide : la position mémorisée précédente reste valable.
+        // Pendant le chargement, rien n'est encore lu : la position mémorisée précédente reste valable.
         saveCurrentPosition()
         generation++
         loadJob?.cancel()
         progressJob?.cancel()
-        releasePlayer()
-        queue.clear()
+        stopPlayer()
         activeWidgetId = null
         memory.pausedWidgetId = widgetId
         // Le focus est gardé : la musique des autres applications reste en pause.
@@ -299,8 +289,7 @@ class PlaybackService : Service() {
         generation++
         loadJob?.cancel()
         progressJob?.cancel()
-        releasePlayer()
-        queue.clear()
+        stopPlayer()
         activeWidgetId = null
         memory.pausedWidgetId = null
         focus.abandon()
@@ -310,9 +299,10 @@ class PlaybackService : Service() {
         stopSelf(lastStartId)
     }
 
-    private fun releasePlayer() {
+    private fun stopPlayer() {
         pausedByFocusLoss = false
-        tracks.release()
+        playing = null
+        player.stop()
     }
 
     private fun goForeground(widgetName: String?) {
@@ -368,7 +358,7 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         generation++
-        releasePlayer()
+        player.release()
         // Service détruit par Android en pleine lecture : la position est perdue, le cercle aussi.
         activeWidgetId?.let(progress::clear)
         unregisterReceiver(noisyReceiver)
