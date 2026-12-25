@@ -62,6 +62,17 @@ class WidgetConfigViewModelTest {
     }
 
     @Test
+    fun `an emoji replaces the symbol and is a change`() = runTest {
+        val viewModel = viewModel(WidgetSettings(WIDGET, "", WidgetIcon.AppIcon, 1, clips))
+        viewModel.onEmojiSelected("bell")
+        assertThat(viewModel.state.value.icon).isEqualTo(WidgetIcon.Emoji("bell"))
+        assertThat(viewModel.hasChanges).isTrue()
+
+        viewModel.onUseAppIcon()
+        assertThat(viewModel.hasChanges).isFalse()
+    }
+
+    @Test
     fun `reordering the files is a change`() = runTest {
         val viewModel = viewModel(WidgetSettings(WIDGET, "", WidgetIcon.AppIcon, 1, clips))
         val (first, second) = viewModel.state.value.playlist.map { it.key }

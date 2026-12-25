@@ -21,11 +21,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -64,6 +64,8 @@ import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.ui.components.DuplicatesDialog
+import com.leclaude.click2play.ui.components.EmojiPickerDialog
+import com.leclaude.click2play.ui.components.EmojiTile
 import com.leclaude.click2play.ui.components.WidgetPreview
 import com.leclaude.click2play.ui.components.leaveGuard
 import sh.calvin.reorderable.ReorderableItem
@@ -129,6 +131,7 @@ fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onS
         onSave = viewModel::onSave,
         onNameChange = viewModel::onNameChange,
         onUseAppIcon = viewModel::onUseAppIcon,
+        onEmojiSelected = viewModel::onEmojiSelected,
         onPickIcon = { iconPicker.launch(arrayOf("image/*")) },
         onColorChange = viewModel::onColorChange,
         onAddClips = viewModel::onAddClips,
@@ -153,6 +156,7 @@ fun WidgetConfigScreen(
     onSave: () -> Unit,
     onNameChange: (String) -> Unit,
     onUseAppIcon: () -> Unit,
+    onEmojiSelected: (String) -> Unit,
     onPickIcon: () -> Unit,
     onColorChange: (Int) -> Unit,
     onAddClips: (List<AudioClip>) -> Unit,
@@ -162,6 +166,7 @@ fun WidgetConfigScreen(
 ) {
     var showAudioPicker by remember { mutableStateOf(false) }
     var showColorPicker by remember { mutableStateOf(false) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val reorderState =
         rememberReorderableLazyListState(listState) { from, to ->
@@ -178,12 +183,12 @@ fun WidgetConfigScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_cancel))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_cancel))
                     }
                 },
                 actions = {
                     TextButton(onClick = onSave, enabled = state.canSave) {
-                        Icon(Icons.Default.Check, contentDescription = null)
+                        Icon(Icons.Rounded.Check, contentDescription = null)
                         Text(stringResource(R.string.action_save), Modifier.padding(start = 4.dp))
                     }
                 },
@@ -204,6 +209,7 @@ fun WidgetConfigScreen(
                     iconFile = iconFile(state.icon),
                     onNameChange = onNameChange,
                     onUseAppIcon = onUseAppIcon,
+                    onPickEmoji = { showEmojiPicker = true },
                     onPickIcon = onPickIcon,
                     onColorChange = onColorChange,
                     onCustomColor = { showColorPicker = true },
@@ -220,7 +226,7 @@ fun WidgetConfigScreen(
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedButton(onClick = { showAudioPicker = true }) {
-                        Icon(Icons.Default.Add, contentDescription = null)
+                        Icon(Icons.Rounded.Add, contentDescription = null)
                         Text(stringResource(R.string.config_add_files), Modifier.padding(start = 4.dp))
                     }
                 }
@@ -236,15 +242,23 @@ fun WidgetConfigScreen(
                 ReorderableItem(reorderState, key = entry.key) { isDragging ->
                     Surface(tonalElevation = if (isDragging) 6.dp else 0.dp) {
                         ListItem(
-                            leadingContent = { Text("${index + 1}.", style = MaterialTheme.typography.labelLarge) },
+                            leadingContent = {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("${index + 1}.", style = MaterialTheme.typography.labelLarge)
+                                    EmojiTile(entry.clip.emoji, size = 40.dp)
+                                }
+                            },
                             supportingContent = { Text(DurationFormat.short(entry.clip.durationMs)) },
                             trailingContent = {
                                 Row {
                                     IconButton(onClick = { onRemoveEntry(entry.key) }) {
-                                        Icon(Icons.Default.Close, stringResource(R.string.action_remove))
+                                        Icon(Icons.Rounded.Close, stringResource(R.string.action_remove))
                                     }
                                     IconButton(modifier = Modifier.draggableHandle(), onClick = {}) {
-                                        Icon(Icons.Default.DragHandle, stringResource(R.string.action_reorder))
+                                        Icon(Icons.Rounded.DragHandle, stringResource(R.string.action_reorder))
                                     }
                                 }
                             },
@@ -268,6 +282,16 @@ fun WidgetConfigScreen(
             onImport = onImportAudio,
         )
     }
+    if (showEmojiPicker) {
+        EmojiPickerDialog(
+            selectedId = (state.icon as? WidgetIcon.Emoji)?.id,
+            onDismiss = { showEmojiPicker = false },
+            onSelect = {
+                onEmojiSelected(it)
+                showEmojiPicker = false
+            },
+        )
+    }
     if (showColorPicker) {
         ColorPickerDialog(
             initialArgb = state.backgroundColorArgb,
@@ -287,6 +311,7 @@ private fun AppearanceSection(
     iconFile: File?,
     onNameChange: (String) -> Unit,
     onUseAppIcon: () -> Unit,
+    onPickEmoji: () -> Unit,
     onPickIcon: () -> Unit,
     onColorChange: (Int) -> Unit,
     onCustomColor: () -> Unit,
@@ -298,6 +323,7 @@ private fun AppearanceSection(
                     name = state.name,
                     backgroundArgb = state.backgroundColorArgb,
                     iconFile = iconFile,
+                    emojiId = (state.icon as? WidgetIcon.Emoji)?.id,
                     size = 88.dp,
                 )
                 OutlinedTextField(
@@ -311,11 +337,16 @@ private fun AppearanceSection(
             }
 
             Text(stringResource(R.string.config_icon), style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = state.icon is WidgetIcon.AppIcon,
                     onClick = onUseAppIcon,
                     label = { Text(stringResource(R.string.config_icon_app)) },
+                )
+                FilterChip(
+                    selected = state.icon is WidgetIcon.Emoji,
+                    onClick = onPickEmoji,
+                    label = { Text(stringResource(R.string.config_icon_emoji)) },
                 )
                 FilterChip(
                     selected = state.icon is WidgetIcon.Custom,
@@ -356,7 +387,7 @@ private fun AppearanceSection(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        Icons.Default.Palette,
+                        Icons.Rounded.Palette,
                         contentDescription = stringResource(R.string.config_custom_color),
                         tint = if (isCustom) {
                             Color(
@@ -385,7 +416,7 @@ private fun ColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(Icons.Default.Check, contentDescription = null, tint = Color(ColorUtils.contentColorFor(argb)))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color(ColorUtils.contentColorFor(argb)))
         }
     }
 }

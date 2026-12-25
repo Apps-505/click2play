@@ -1,0 +1,14 @@
+{
+  "name": "click2play-emojis",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Génère les emojis (Fluent Emoji Flat) et leur catalogue ; voir README.md",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "devDependencies": {
+    "emojibase-data": "18.0.0",
+    "svg2vectordrawable": "2.9.1"
+  }
+}

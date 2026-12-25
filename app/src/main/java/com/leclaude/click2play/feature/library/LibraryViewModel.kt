@@ -118,6 +118,10 @@ constructor(
         }
     }
 
+    fun onEmojiSelected(clip: AudioClip, emojiId: String) {
+        viewModelScope.launch { repository.setEmoji(clip.id, emojiId) }
+    }
+
     fun onRename(clip: AudioClip, newName: String) {
         if (newName.isBlank()) return
         viewModelScope.launch { repository.rename(clip.id, newName) }

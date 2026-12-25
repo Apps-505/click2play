@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FF008463"
+        android:pathData="M15.98 2c0.55 0 1 0.45 1 1v4.41c0 0.55-0.45 1-1 1s-1-0.45-1-1V3c0-0.55 0.45-1 1-1Z"/>
+    <path
+        android:fillColor="#FFF8312F"
+        android:pathData="M18.18 29.01l5.27-5.97c5.67-6.43 1.1-16.55-7.47-16.55-8.58 0-13.14 10.12-7.47 16.55l5.27 5.97c1.17 1.32 3.23 1.32 4.4 0Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M9.62 13.24c-0.51 0-0.93 0.42-0.93 0.93v0.93c0 0.51 0.42 0.93 0.93 0.93s0.93-0.42 0.93-0.93v-0.93c0-0.52-0.42-0.93-0.93-0.93Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M11.87 19.07c0-0.51 0.42-0.93 0.93-0.93 0.52 0 0.93 0.42 0.93 0.93V20c0 0.51-0.42 0.93-0.93 0.93s-0.93-0.42-0.93-0.93v-0.93Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M18.24 19.07c0-0.51 0.42-0.93 0.93-0.93 0.52 0 0.93 0.42 0.93 0.93V20c0 0.51-0.42 0.93-0.93 0.93s-0.93-0.42-0.93-0.93v-0.93Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M15.06 14.17c0-0.51 0.42-0.93 0.93-0.93 0.5 0 0.93 0.41 0.93 0.93v0.93c0 0.51-0.42 0.93-0.93 0.93s-0.93-0.42-0.93-0.93v-0.93Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M15.99 22.69c-0.51 0-0.93 0.42-0.93 0.93v0.93c0 0.51 0.42 0.93 0.93 0.93 0.5 0 0.93-0.42 0.93-0.93v-0.93c0-0.51-0.42-0.93-0.93-0.93Z"/>
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M21.44 14.17c0-0.51 0.42-0.93 0.93-0.93 0.5 0 0.93 0.41 0.93 0.93v0.93c0 0.51-0.42 0.93-0.93 0.93s-0.93-0.42-0.93-0.93v-0.93Z"/>
+    <path
+        android:fillColor="#FF00D26A"
+        android:pathData="M6.14 11.44h5.54c1.75 0 3.3-0.82 4.3-2.1 1 1.28 2.55 2.1 4.29 2.1h5.54c0-3-2.43-5.44-5.44-5.44h-8.8c-3 0-5.43 2.44-5.43 5.44Z"/>
+</vector>

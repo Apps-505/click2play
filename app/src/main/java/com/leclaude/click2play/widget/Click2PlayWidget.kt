@@ -15,6 +15,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.action.actionStartService
 import androidx.glance.appwidget.provideContent
 import com.leclaude.click2play.core.di.IoDispatcher
+import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
@@ -58,6 +59,7 @@ class Click2PlayWidget :
                             icon = (it.icon as? WidgetIcon.Custom)?.let { icon ->
                                 BitmapFactory.decodeFile(repository.fileOf(icon).absolutePath)
                             },
+                            emoji = (it.icon as? WidgetIcon.Emoji)?.let { icon -> Emojis.find(icon.id) },
                         )
                     }
                 }.flowOn(ioDispatcher)

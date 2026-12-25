@@ -15,6 +15,7 @@ import com.leclaude.click2play.media.decoder.AudioInspector
 import com.leclaude.click2play.media.decoder.PcmDecoder
 import com.leclaude.click2play.media.trim.AudioTrimmer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -85,6 +86,30 @@ class ImportDuplicatesTest {
         assertThat(result.duplicates).isEqualTo(emptyList<DuplicateFile>())
         assertThat(libraryNames()).hasSize(2)
     }
+
+    @Test
+    fun `each imported sound gets its own emoji`() = runBlocking<Unit> {
+        repository.import(listOf(source("A.mp3", "a"), source("B.mp3", "b"), source("C.mp3", "c")))
+        assertThat(emojis().toSet()).hasSize(3)
+        assertThat(emojis()).doesNotContain(null)
+    }
+
+    @Test
+    fun `older sounds without emoji get one and the others keep theirs`() = runBlocking<Unit> {
+        repository.import(listOf(source("A.mp3", "a")))
+        val dao = database.audioClipDao()
+        val recent = dao.observeAll().first().single()
+        dao.insert(recent.copy(id = 0, displayName = "Old", emoji = null))
+
+        repository.assignMissingEmojis()
+
+        val byName = dao.observeAll().first().associateBy { it.displayName }
+        assertThat(byName.getValue(recent.displayName).emoji).isEqualTo(recent.emoji)
+        assertThat(byName.getValue("Old").emoji).isNotNull()
+        assertThat(byName.getValue("Old").emoji).isNotEqualTo(recent.emoji)
+    }
+
+    private suspend fun emojis() = database.audioClipDao().observeAll().first().map { it.emoji }
 
     /** Tout fichier est un son d'une seconde. */
     @Implements(MediaMetadataRetriever::class)

@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Navigation -->
-    <string name="tab_library">Bibliothèque</string>
+    <string name="tab_library">Sons</string>
     <string name="tab_widgets">Widgets</string>
+
+    <string name="title_library">Mes sons</string>
+    <string name="title_widgets">Mes widgets</string>
 
     <!-- Actions communes -->
     <string name="action_ok">OK</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_delete">Supprimer</string>
-    <string name="action_import">Importer</string>
+    <string name="action_import">Ajouter un son</string>
     <string name="action_sort">Trier</string>
     <string name="action_stop">Arrêter</string>
     <string name="action_preview">Écouter</string>
     <string name="action_more">Plus d\'options</string>
     <string name="action_rename">Renommer</string>
+    <string name="action_change_emoji">Changer d\'emoji</string>
     <string name="action_trim">Découper</string>
     <string name="action_back">Retour</string>
     <string name="action_edit">Modifier</string>
@@ -24,45 +28,47 @@
     <string name="action_clear">Effacer</string>
 
     <!-- Bibliothèque -->
-    <string name="library_empty">Aucun fichier audio pour l\'instant.\nAppuyez sur Importer pour ajouter des fichiers du téléphone.</string>
-    <string name="library_no_result">Aucun fichier ne correspond à la recherche.</string>
-    <string name="library_search_hint">Rechercher</string>
+    <string name="library_empty_title">Aucun son pour l\'instant</string>
+    <string name="library_empty">Un rire, un jingle, une voix… à choisir sur le téléphone.</string>
+    <string name="library_no_result">Aucun son ne correspond à la recherche.</string>
+    <string name="library_search_hint">Rechercher un son</string>
     <string name="sort_by_name">Nom</string>
-    <string name="sort_by_date">Date d\'import</string>
+    <string name="sort_by_date">Date d\'ajout</string>
     <plurals name="import_success">
-        <item quantity="one">%d fichier importé</item>
-        <item quantity="other">%d fichiers importés</item>
-        <item quantity="many">%d fichiers importés</item>
+        <item quantity="one">%d son ajouté</item>
+        <item quantity="other">%d sons ajoutés</item>
+        <item quantity="many">%d sons ajoutés</item>
     </plurals>
     <plurals name="import_failed">
         <item quantity="one">%d fichier illisible</item>
         <item quantity="other">%d fichiers illisibles</item>
         <item quantity="many">%d fichiers illisibles</item>
     </plurals>
-    <string name="delete_confirm_title">Supprimer ce fichier ?</string>
+    <string name="delete_confirm_title">Supprimer ce son ?</string>
     <string name="delete_confirm_message">« %1$s » sera définitivement supprimé de l\'application.</string>
-    <string name="delete_blocked_title">Fichier utilisé</string>
-    <string name="delete_blocked_message">« %1$s » ne peut pas être supprimé car il est utilisé par : %2$s. Retirez-le d\'abord de ces widgets.</string>
+    <string name="delete_blocked_title">Son utilisé</string>
+    <string name="delete_blocked_message">« %1$s » ne peut pas être supprimé car il est utilisé par : %2$s. Il faut d\'abord le retirer de ces widgets.</string>
 
     <!-- Découpage -->
-    <string name="trim_instructions">Faites glisser les poignées pour choisir le début et la fin, puis ajustez avec les boutons − et +. La sélection est enregistrée comme nouveau fichier ; l\'original est conservé.</string>
+    <string name="trim_instructions">Glisser les poignées pour choisir le début et la fin, puis ajuster avec les boutons − et +. L\'extrait devient un nouveau son ; l\'original est conservé.</string>
     <string name="trim_waveform_description">Forme d\'onde avec poignées de début et de fin</string>
-    <string name="trim_waveform_failed">Impossible d\'afficher la forme d\'onde de ce fichier.</string>
+    <string name="trim_waveform_failed">Impossible d\'afficher la forme d\'onde de ce son.</string>
     <string name="trim_start">Début</string>
     <string name="trim_length">Durée</string>
     <string name="trim_end">Fin</string>
     <string name="trim_play_selection">Écouter la sélection</string>
-    <string name="trim_save_copy">Enregistrer en nouveau fichier</string>
-    <string name="trim_name_title">Nom du nouveau fichier</string>
+    <string name="trim_save_copy">Enregistrer en nouveau son</string>
+    <string name="trim_name_title">Nom du nouveau son</string>
     <string name="trim_saved">« %1$s » créé</string>
-    <string name="trim_failed">Impossible de découper ce fichier.</string>
+    <string name="trim_failed">Impossible de découper ce son.</string>
 
     <!-- Widgets -->
-    <string name="widgets_empty">Aucun widget pour l\'instant.\nAjoutez un widget Click2Play depuis l\'écran d\'accueil : appui long sur un espace vide, puis Widgets.</string>
+    <string name="widgets_empty_title">Aucun widget pour l\'instant</string>
+    <string name="widgets_empty">Sur l\'écran d\'accueil : appui long sur un espace vide, puis Widgets, puis Click2Play.</string>
     <plurals name="widget_clip_count">
-        <item quantity="one">%d fichier audio</item>
-        <item quantity="other">%d fichiers audio</item>
-        <item quantity="many">%d fichiers audio</item>
+        <item quantity="one">%d son</item>
+        <item quantity="other">%d sons</item>
+        <item quantity="many">%d sons</item>
     </plurals>
 
     <!-- Configuration d'un widget -->
@@ -70,14 +76,15 @@
     <string name="config_title_edit">Modifier le widget</string>
     <string name="config_icon">Icône</string>
     <string name="config_icon_app">Symbole ▶</string>
+    <string name="config_icon_emoji">Emoji…</string>
     <string name="config_icon_custom">Mon image…</string>
     <string name="config_icon_change">Changer d\'image…</string>
     <string name="config_background">Couleur de fond</string>
     <string name="config_custom_color">Couleur personnalisée</string>
-    <string name="config_playlist_title">Fichiers audio (lus dans l\'ordre)</string>
-    <string name="config_playlist_empty">Ajoutez au moins un fichier audio.</string>
-    <string name="config_add_files">Ajouter des fichiers</string>
-    <string name="config_import_from_files">Importer depuis le téléphone</string>
+    <string name="config_playlist_title">Sons (lus dans l\'ordre)</string>
+    <string name="config_playlist_empty">Il faut au moins un son.</string>
+    <string name="config_add_files">Ajouter des sons</string>
+    <string name="config_import_from_files">Ajouter depuis le téléphone</string>
     <plurals name="config_add_n">
         <item quantity="one">Ajouter %d</item>
         <item quantity="other">Ajouter %d</item>
@@ -89,9 +96,20 @@
     <string name="color_saturation">Saturation</string>
     <string name="color_brightness">Luminosité</string>
 
+    <!-- Choix d'un emoji -->
+    <string name="emoji_title">Choisir un emoji</string>
+    <string name="emoji_search_hint">Rire, chien, cloche…</string>
+    <string name="emoji_no_result">Aucun emoji ne correspond.</string>
+    <string name="emoji_faces">Visages</string>
+    <string name="emoji_activities">Fêtes et sports</string>
+    <string name="emoji_nature">Nature</string>
+    <string name="emoji_food">Nourriture</string>
+    <string name="emoji_travel">Voyages</string>
+    <string name="emoji_objects">Objets</string>
+
     <!-- Widget de l'écran d'accueil -->
     <string name="widget_label">Click2Play</string>
-    <string name="widget_description">Lit une liste de fichiers audio à l\'appui</string>
+    <string name="widget_description">Lit un ou plusieurs sons à l\'appui</string>
     <string name="widget_not_configured">Appuyer pour configurer</string>
 
     <!-- Notification de lecture -->
@@ -112,7 +130,7 @@
 
     <!-- Quitter un écran sans enregistrer -->
     <string name="discard_title">Quitter sans enregistrer ?</string>
-    <string name="discard_message">Vos changements seront perdus.</string>
+    <string name="discard_message">Les changements seront perdus.</string>
     <string name="action_discard">Quitter</string>
     <string name="action_stay">Continuer</string>
 
@@ -123,13 +141,13 @@
         <item quantity="many">%d sons déjà dans la bibliothèque</item>
     </plurals>
     <string name="duplicates_renamed">%1$s (même son que « %2$s »)</string>
-    <string name="duplicates_import">Importer quand même</string>
+    <string name="duplicates_import">Ajouter quand même</string>
     <string name="duplicates_ignore">Ignorer</string>
 
     <!-- À propos -->
     <string name="about">À propos</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_licenses_title">Licences</string>
-    <string name="about_licenses">Click2Play : tous droits réservés\nKotlin, AndroidX, Koin et Reorderable : licence Apache 2.0</string>
+    <string name="about_licenses">Click2Play : tous droits réservés\nKotlin, AndroidX, Koin et Reorderable : licence Apache 2.0\nEmojis Fluent Emoji (Microsoft) et emojibase : licence MIT\nPolice Space Grotesk : licence SIL Open Font 1.1</string>
     <string name="about_privacy">Confidentialité</string>
 </resources>

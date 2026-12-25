@@ -11,12 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -37,7 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -105,7 +106,7 @@ fun TrimScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
+                            Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
                         )
                     }
@@ -160,7 +161,10 @@ fun TrimScreen(
                     modifier = Modifier.weight(1f),
                 ) {
                     val playing = state.playheadMs != null
-                    Icon(if (playing) Icons.Default.Stop else Icons.Default.PlayArrow, contentDescription = null)
+                    Icon(
+                        if (playing) rememberVectorPainter(Icons.Rounded.Stop) else painterResource(R.drawable.ic_play),
+                        contentDescription = null,
+                    )
                     Spacer(Modifier.size(8.dp))
                     Text(stringResource(if (playing) R.string.action_stop else R.string.trim_play_selection))
                 }
@@ -168,7 +172,7 @@ fun TrimScreen(
                     if (state.isSaving) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(Icons.Default.Save, contentDescription = stringResource(R.string.trim_save_copy))
+                        Icon(Icons.Rounded.Save, contentDescription = stringResource(R.string.trim_save_copy))
                     }
                 }
             }
@@ -183,10 +187,10 @@ private fun AdjustableTime(label: String, ms: Long, enabled: Boolean, onNudge: (
         LabeledTime(label, ms)
         Row {
             OutlinedIconButton(onClick = { onNudge(-TrimViewModel.NUDGE_STEP_MS) }, enabled = enabled) {
-                Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.trim_nudge_earlier))
+                Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.trim_nudge_earlier))
             }
             OutlinedIconButton(onClick = { onNudge(TrimViewModel.NUDGE_STEP_MS) }, enabled = enabled) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.trim_nudge_later))
+                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.trim_nudge_later))
             }
         }
     }

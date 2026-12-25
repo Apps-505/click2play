@@ -75,6 +75,14 @@ class LibraryViewModelTest {
         }
     }
 
+    @Test
+    fun `the chosen emoji is shown`() = runTest {
+        collectState()
+        viewModel.onEmojiSelected(clip(1), "bell")
+
+        assertThat(viewModel.uiState.value.clips.single { it.id == 1L }.emoji).isEqualTo("bell")
+    }
+
     private fun uri(name: String) = Uri.parse("content://test/$name")
 
     @Test

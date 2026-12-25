@@ -13,6 +13,7 @@ package com.leclaude.click2play.domain.model
  * @property durationMs durée en millisecondes.
  * @property sizeBytes taille du fichier en octets.
  * @property importedAtEpochMs date d'import (horodatage Unix en ms).
+ * @property emoji identifiant d'un emoji du catalogue ; `null` tant qu'il n'est pas attribué.
  */
 data class AudioClip(
     val id: Long,
@@ -22,4 +23,5 @@ data class AudioClip(
     val durationMs: Long,
     val sizeBytes: Long,
     val importedAtEpochMs: Long,
+    val emoji: String? = null,
 )

@@ -103,6 +103,25 @@ class WidgetDaoTest {
     }
 
     @Test
+    fun soundsWithoutEmojiAreFoundThenUpdated() = runTest {
+        val a = insertClip("a")
+        val b = insertClip("b")
+        clipDao.setEmoji(a, "bell")
+
+        assertThat(clipDao.getIdsWithoutEmoji()).containsExactly(b)
+        assertThat(clipDao.getUsedEmojis()).containsExactly("bell")
+    }
+
+    @Test
+    fun widgetEmojiIsKept() = runTest {
+        val a = insertClip("a")
+        widgetDao.replace(widget(7).copy(iconEmoji = "dog_face"), listOf(a))
+
+        assertThat(widgetDao.get(7)?.iconEmoji).isEqualTo("dog_face")
+        assertThat(widgetDao.observeAllWithCount().first().single().iconEmoji).isEqualTo("dog_face")
+    }
+
+    @Test
     fun orphanWidgetsAreFound() = runTest {
         val a = insertClip("a")
         widgetDao.replace(widget(1), listOf(a))

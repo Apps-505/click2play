@@ -50,6 +50,12 @@ interface AudioLibraryRepository {
 
     suspend fun rename(id: Long, newName: String)
 
+    /** Change l'emoji d'un son ; [emojiId] vient du catalogue. */
+    suspend fun setEmoji(id: Long, emojiId: String)
+
+    /** Donne un emoji au hasard aux sons qui n'en ont pas (importés avant la 1.5.0). */
+    suspend fun assignMissingEmojis()
+
     /** Supprime un fichier, sauf s'il est utilisé par au moins un widget. */
     suspend fun delete(id: Long): DeleteResult
 
@@ -58,7 +64,7 @@ interface AudioLibraryRepository {
 
     /**
      * Crée un nouveau clip à partir de la portion [startMs]–[endMs] de [sourceId].
-     * L'original est conservé.
+     * L'original est conservé, et son emoji repris.
      *
      * @param name nom du nouveau clip, non vide ; voir [suggestCopyName].
      * @return le clip créé.

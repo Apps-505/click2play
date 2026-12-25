@@ -142,6 +142,8 @@ constructor(
 
     fun onUseAppIcon() = _state.update { it.copy(icon = WidgetIcon.AppIcon) }
 
+    fun onEmojiSelected(emojiId: String) = _state.update { it.copy(icon = WidgetIcon.Emoji(emojiId)) }
+
     @Suppress("TooGenericExceptionCaught")
     fun onIconPicked(uri: Uri?) {
         uri ?: return

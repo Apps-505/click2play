@@ -86,6 +86,11 @@ android {
         }
     }
 
+    sourceSets {
+        // Emojis générés (tools/emojis), à part des autres ressources.
+        getByName("main") { res.directories.add("src/main/res-emoji") }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -107,6 +112,8 @@ android {
         abortOnError = true
         checkDependencies = false
         // Mises à jour de bibliothèques : gérées par Dependabot, pas par le lint.
+        // Dessins longs des emojis générés : voir lint.xml.
+        lintConfig = file("lint.xml")
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 }

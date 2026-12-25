@@ -3,6 +3,7 @@ package com.leclaude.click2play.data.repository
 import android.net.Uri
 import android.util.Log
 import com.leclaude.click2play.core.di.IoDispatcher
+import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.data.local.dao.AudioClipDao
 import com.leclaude.click2play.data.local.entity.AudioClipEntity
 import com.leclaude.click2play.data.local.toDomain
@@ -88,6 +89,7 @@ constructor(
                 durationMs = info.durationMs,
                 sizeBytes = file.length(),
                 importedAtEpochMs = System.currentTimeMillis(),
+                emoji = Emojis.random(used = dao.getUsedEmojis().toSet()),
             ),
         )
         return null
@@ -101,6 +103,20 @@ constructor(
         val name = newName.trim()
         require(name.isNotEmpty()) { "Name must not be blank" }
         dao.rename(id, name)
+    }
+
+    override suspend fun setEmoji(id: Long, emojiId: String) {
+        requireNotNull(Emojis.find(emojiId)) { "Unknown emoji $emojiId" }
+        dao.setEmoji(id, emojiId)
+    }
+
+    override suspend fun assignMissingEmojis() {
+        val used = dao.getUsedEmojis().toMutableSet()
+        for (id in dao.getIdsWithoutEmoji()) {
+            val emoji = Emojis.random(used)
+            used += emoji
+            dao.setEmoji(id, emoji)
+        }
     }
 
     override suspend fun delete(id: Long): DeleteResult = withContext(io) {
@@ -142,6 +158,7 @@ constructor(
                     durationMs = info.durationMs,
                     sizeBytes = file.length(),
                     importedAtEpochMs = System.currentTimeMillis(),
+                    emoji = source.emoji,
                 )
             entity.copy(id = dao.insert(entity)).toDomain()
         }

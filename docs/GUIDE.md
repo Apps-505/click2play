@@ -12,26 +12,29 @@ Les versions suivantes s'installent par-dessus, sans perdre vos sons ni vos widg
 
 ### Affichage clair ou sombre
 
-L'icône en haut à droite des onglets *Bibliothèque* et *Widgets* ouvre trois choix : **Comme le téléphone** (au départ), **Clair** ou **Sombre**. L'application garde votre choix ; les widgets de l'écran d'accueil ne changent pas.
+L'icône en haut à droite des onglets *Sons* et *Widgets* ouvre trois choix : **Comme le téléphone** (au départ), **Clair** ou **Sombre**. L'application garde votre choix ; les widgets de l'écran d'accueil ne changent pas.
 
-## 2. Importer des sons
+## 2. Ajouter des sons
 
-1. Onglet **Bibliothèque** → **Importer**.
+1. Onglet **Sons** → **Ajouter un son**.
 2. Choisissez un ou plusieurs fichiers audio (MP3, M4A, OGG, WAV, FLAC…).
 
 Les fichiers sont copiés dans l'application : vous pouvez supprimer ou déplacer les originaux.
 
-Si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'importer quand même ou l'ignorer. Les autres fichiers sont déjà importés.
+Si un son est déjà dans la bibliothèque, même sous un autre nom, l'application demande s'il faut l'ajouter quand même ou l'ignorer. Les autres fichiers sont déjà ajoutés.
 
-Dans la bibliothèque :
+Chaque son reçoit un emoji au hasard, pour le repérer d'un coup d'œil.
+
+Dans l'onglet *Sons* :
 
 | Action | Comment |
 |---|---|
-| Écouter | Bouton ▶ à gauche du fichier (■ pour arrêter) |
+| Écouter | Bouton ▶ à droite du son (■ pour arrêter) |
 | Écouter pendant une musique | La musique se met en pause, puis reprend. Un widget en cours de lecture se met en pause et y reste : touchez-le pour reprendre |
-| Rechercher | Champ *Rechercher* en haut ; les accents et majuscules sont ignorés |
-| Trier | Icône de tri : par nom ou par date d'import. Choisir de nouveau le même critère inverse l'ordre |
+| Rechercher | Champ *Rechercher un son* en haut ; les accents et majuscules sont ignorés |
+| Trier | Icône de tri : par nom ou par date d'ajout. Choisir de nouveau le même critère inverse l'ordre |
 | Renommer | Menu ⋮ → *Renommer* |
+| Changer l'emoji | Touchez l'emoji, ou menu ⋮ → *Changer d'emoji*. Choisissez une catégorie ou cherchez un mot : rire, chien, cloche… |
 | Découper | Menu ⋮ → *Découper* (voir ci-dessous) |
 | Supprimer | Menu ⋮ → *Supprimer*. Impossible si le fichier est utilisé par un widget : retirez-le d'abord de ces widgets |
 
@@ -50,9 +53,9 @@ Si vous quittez sans enregistrer, l'application demande confirmation dès que la
 1. Sur l'écran d'accueil, appui long sur un espace vide → **Widgets** → **Click2Play**, puis posez le widget.
 2. L'écran de configuration s'ouvre :
    - **Nom** (facultatif) : affiché sous le widget s'il est assez grand ;
-   - **Icône** : le symbole ▶ ou une de vos images, qui remplit alors tout le rond (ses coins sont coupés) ;
+   - **Icône** : le symbole ▶, un **emoji** (par catégorie ou par recherche), ou une de vos images, qui remplit alors tout le rond (ses coins sont coupés) ;
    - **Couleur de fond** : une des couleurs proposées, ou la palette pour une couleur personnalisée ; un nouveau widget est bleu-violet, comme le logo. Avec une image, elle n'apparaît que sous ses parties transparentes ;
-   - **Fichiers audio** : *Ajouter des fichiers*, puis touchez chaque fichier autant de fois que vous voulez l'entendre. Réordonnez avec la poignée ≡, retirez avec ✕.
+   - **Sons** : *Ajouter des sons*, puis touchez chaque son autant de fois que vous voulez l'entendre. Réordonnez avec la poignée ≡, retirez avec ✕.
 3. **Enregistrer**.
 
 Le widget est toujours rond. Il peut être redimensionné comme les autres (appui long, puis poignées du lanceur) : le rond prend la plus grande taille possible.

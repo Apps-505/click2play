@@ -58,12 +58,16 @@ Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewMode
 - `widgets.shape` n'est plus lue depuis que tous les widgets sont ronds ([ADR 0012](adr/0012-widget-toujours-rond.md)) ; elle est gardée pour ne pas migrer la base.
 - Les doublons sont naturels : chaque élément a sa propre clé.
 
+- `audio_clips.emoji` et `widgets.icon_emoji` contiennent l'identifiant d'un emoji du catalogue. Les sons sans emoji (importés avant la version 3) en reçoivent un au lancement (`assignMissingEmojis`, appelé par `Click2PlayApplication`), et non dans la migration, qui ne connaît pas le catalogue.
+- L'icône d'un widget est, dans cet ordre : `icon_file_name`, `icon_emoji`, sinon le symbole de lecture.
+
 ### Versions du schéma
 
 | Version | Changement | Migration |
 |---|---|---|
 | 1 | Schéma initial | — |
 | 2 | Colonne `widgets.shape` (`ROUNDED_SQUARE` par défaut) | `MIGRATION_1_2`, testée par `MigrationTest` |
+| 3 | Colonnes `audio_clips.emoji` et `widgets.icon_emoji` (vides) | `MIGRATION_2_3`, testée par `MigrationTest` |
 
 ### Fichiers
 
@@ -111,9 +115,16 @@ En copie sans réencodage, la découpe se fait à la trame compressée près (en
 
 Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2) », « Nom (3) »…
 
+## Emojis
+
+- Catalogue ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)) : 1 021 images vectorielles dans `res-emoji/drawable` et `core/emoji/EmojiCatalog.kt`, générés par [`tools/emojis`](../tools/emojis/README.md). Ne pas les modifier à la main.
+- `Emojis` donne la recherche (français et anglais, noms avant mots-clés) et le tirage au hasard.
+- Un identifiant est enregistré en base : ne jamais le renommer ni le retirer. Un identifiant inconnu affiche les notes de musique pour un son, le symbole ▶ pour un widget.
+- `EmojiPickerDialog` sert aux sons et aux widgets ; `EmojiTile` affiche l'emoji d'un son sur une couleur pastel tirée de son identifiant.
+
 ## Widget
 
-- **Glance** (`Click2PlayWidget`, contenu dans `WidgetContent`) avec `SizeMode.Exact`. Toujours un cercle inscrit dans la place disponible ([ADR 0012](adr/0012-widget-toujours-rond.md)). Une image personnalisée le remplit (`ContentScale.Crop`) ; le symbole de lecture par défaut a une marge de 17 % du diamètre.
+- **Glance** (`Click2PlayWidget`, contenu dans `WidgetContent`) avec `SizeMode.Exact`. Toujours un cercle inscrit dans la place disponible ([ADR 0012](adr/0012-widget-toujours-rond.md)). Une image personnalisée le remplit (`ContentScale.Crop`) ; le symbole de lecture par défaut a une marge de 17 % du diamètre, un emoji de 21 % pour ne pas toucher le cercle de progression.
 - Le nom est facultatif. S'il est renseigné, il s'affiche sous le rond, qui rétrécit d'autant, quand le widget mesure au moins 100 dp de haut. Constantes : `WidgetLayout`. Il est blanc et ombré comme les noms du lanceur, car il est posé sur le fond d'écran (`layout/widget_label.xml`, Glance ne sachant pas ombrer un texte). Dans l'application, un widget sans nom est désigné par le nom de son premier fichier (`WidgetNaming`).
 - L'icône par défaut est en noir ou en blanc selon la couleur de fond, pour rester lisible (`ColorUtils.contentColorFor`). Une icône personnalisée n'est pas teintée.
 - Réglages validés par le propriétaire le 2026-12-23 : double appui 400 ms, nom affiché dès 100 dp, extrait d'au moins 100 ms, marge de la forme d'onde 28 dp, icônes réduites à 256 px, couleur automatique de l'icône par défaut.
@@ -125,7 +136,7 @@ Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2)
 ## Logo et couleurs
 
 - Logo ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)) : icône adaptative (`mipmap-anydpi/ic_launcher.xml`), fond dégradé `ic_launcher_background`, dessin `ic_launcher_foreground` qui sert aussi aux « icônes à thème » d'Android. `ic_notification` reprend le même dessin, agrandi et sans transparence.
-- Thème (`ui/theme/Theme.kt`) : couleurs fixes accordées au logo, claires ou sombres. Les couleurs dynamiques d'Android ne sont pas utilisées.
+- Thème (`ui/theme/Theme.kt`) : couleurs fixes, chaudes et accordées au logo, claires ou sombres ; formes arrondies ; titres en Space Grotesk ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)). L'orange (`tertiary`) est réservé à l'action principale et à l'arrêt d'un son ; tous les textes ont un contraste d'au moins 4,5. Les couleurs dynamiques d'Android ne sont pas utilisées.
 - Clair ou sombre ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : `SettingsRepository` expose le `ThemeMode` choisi. Chaque activité affiche son contenu par `setThemedContent`, qui applique ce choix au thème et aux barres du système. Le bouton est `ThemeModeButton`.
 - `ColorUtils.DEFAULT_BACKGROUND` (nouveau widget) et `widget_default_background` (aperçu du sélecteur) doivent rester identiques.
 

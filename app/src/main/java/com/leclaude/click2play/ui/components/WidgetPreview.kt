@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leclaude.click2play.R
 import com.leclaude.click2play.core.di.IoDispatcher
+import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.widget.WidgetLayout
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,6 +48,7 @@ import java.io.File
  * @param iconFile image personnalisée, ou `null` pour le symbole de lecture.
  * @param size diamètre du rond.
  * @param showName affiche le nom sous le rond (s'il n'est pas vide).
+ * @param emojiId emoji affiché s'il n'y a pas d'image.
  */
 @Composable
 fun WidgetPreview(
@@ -56,8 +58,9 @@ fun WidgetPreview(
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
     showName: Boolean = true,
+    emojiId: String? = null,
 ) {
-    WidgetPreview(name, backgroundArgb, iconFile?.let { rememberBitmap(it) }, modifier, size, showName)
+    WidgetPreview(name, backgroundArgb, iconFile?.let { rememberBitmap(it) }, modifier, size, showName, emojiId)
 }
 
 /** Variante avec l'image déjà chargée. */
@@ -69,7 +72,9 @@ fun WidgetPreview(
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
     showName: Boolean = true,
+    emojiId: String? = null,
 ) {
+    val emoji = emojiId?.let(Emojis::find)
     Column(modifier = modifier.width(size), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(size).clip(CircleShape).background(Color(backgroundArgb))) {
             if (icon != null) {
@@ -78,6 +83,12 @@ fun WidgetPreview(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
+                )
+            } else if (emoji != null) {
+                Image(
+                    painter = painterResource(emoji.drawable),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().padding(size * WidgetLayout.EMOJI_PADDING_RATIO),
                 )
             } else {
                 Image(
