@@ -79,6 +79,34 @@ class TrackPlayerTest {
         assertWithMessage("playlist finished").that(finished.await(TIMEOUT_S, TimeUnit.SECONDS)).isTrue()
     }
 
+    @Test
+    fun measureTheGap() {
+        val rates = listOf(44_100, 44_100, 22_050, 48_000)
+        files = rates.mapIndexed { i, r ->
+            File(folder, "m$i.wav").apply {
+                writeBytes(WavHeader.build(r, channelCount = 1, dataSizeBytes = r * 2L) + ByteArray(r * 2))
+            }
+        }
+        instrumentation.runOnMainSync { playCurrent() }
+        val log = mutableListOf<String>()
+        var first = 0L
+        var last = -1
+        while (finished.count > 0) {
+            var line: Pair<Long, Int>? = null
+            instrumentation.runOnMainSync {
+                val p = player.positionMs
+                if (p != null && player.isPlaying) line = SystemClock.elapsedRealtime() to index * 1_000 + p
+            }
+            line?.let { (now, pos) ->
+                if (first == 0L && pos > 0) first = now - pos
+                if (first > 0 && pos != last) log += "${now - first}:$pos:${now - first - pos}"
+                last = pos
+            }
+            SystemClock.sleep(POLL_MS)
+        }
+        throw AssertionError("MESURE " + log.joinToString(" "))
+    }
+
     private fun silence(): ByteArray {
         val data = ByteArray(SAMPLE_RATE * 2)
         return WavHeader.build(SAMPLE_RATE, channelCount = 1, dataSizeBytes = data.size.toLong()) + data
