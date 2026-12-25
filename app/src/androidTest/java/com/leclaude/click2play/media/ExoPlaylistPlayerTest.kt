@@ -72,6 +72,44 @@ class ExoPlaylistPlayerTest {
         for ((before, after) in steady.zipWithNext()) assertThat(after.playedMs).isAtLeast(before.playedMs)
     }
 
+    private fun measure(name: String, files: List<File>) {
+        val end = CountDownLatch(1)
+        onMain {
+            player.onEnded = end::countDown
+            player.play(files, startIndex = 0, startMs = 0)
+        }
+        val out = mutableListOf<String>()
+        var origin = 0L
+        while (end.count > 0 && out.size < MAX_SAMPLES) {
+            onMain {
+                val p = player.position
+                if (player.isPlaying && p != null) {
+                    val now = SystemClock.elapsedRealtime()
+                    if (origin == 0L) origin = now
+                    out += "${now - origin}:${p.index}:${p.positionMs}"
+                }
+            }
+            SystemClock.sleep(POLL_MS)
+        }
+        results += "MESURE $name " + out.joinToString(" ")
+    }
+
+    private val results = mutableListOf<String>()
+
+    @Test
+    fun measureAll() {
+        val long = File(folder, "long.wav")
+        val data = ByteArray(44_100 * 2 * 5)
+        long.writeBytes(WavHeader.build(44_100, 1, dataSizeBytes = data.size.toLong()) + data)
+        repeat(2) {
+            measure("temoin$it", listOf(long))
+            measure("pareils$it", List(5) { sound(44_100, 1) })
+            measure("canaux$it", List(5) { i -> sound(44_100, 1 + i % 2) })
+            measure("frequences$it", List(5) { i -> sound(if (i % 2 == 0) 44_100 else 48_000, 2) })
+        }
+        throw AssertionError(results.joinToString("\n"))
+    }
+
     private fun sample(position: TrackPosition) =
         Sample(SystemClock.elapsedRealtime(), position.index * SOUND_MS + position.positionMs)
 
