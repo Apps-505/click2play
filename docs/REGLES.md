@@ -4,7 +4,7 @@ Référence vivante de ce que Click2Play doit faire. Toute évolution de règle 
 
 Règles validées par le propriétaire le 2026-12-24.
 
-## 1. Bibliothèque
+## 1. Bibliothèque (onglet *Sons*)
 
 ### Import
 
@@ -14,10 +14,18 @@ Règles validées par le propriétaire le 2026-12-24.
 - Nom affiché : celui du fichier, sans son extension.
 - Doublon : un fichier de contenu identique est déjà dans la bibliothèque, même sous un autre nom. Les nouveaux fichiers sont importés, puis une seule question porte sur tous les doublons : les importer quand même ou les ignorer. Deux sons différents de même nom ne sont pas des doublons.
 
+### Emoji d'un son
+
+- Chaque son a un emoji, tiré au hasard à l'import parmi les animaux, les plantes, les fêtes et les sports ; un emoji déjà utilisé n'est pas repris tant qu'il en reste.
+- Il se change à tout moment, parmi tous les emojis de l'application ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)). Deux sons peuvent alors avoir le même.
+- Un extrait découpé reprend l'emoji de l'original.
+- Les sons importés avant la version 1.5.0 en reçoivent un au premier lancement.
+- L'emoji d'un son ne change pas l'icône des widgets.
+
 ### Liste
 
 - Recherche dans le nom, sans tenir compte des majuscules, des accents ni des espaces au début et à la fin.
-- Tri par date d'import (par défaut, du plus récent au plus ancien) ou par nom (de A à Z). Choisir de nouveau le même critère inverse l'ordre.
+- Tri par date d'ajout (par défaut, du plus récent au plus ancien) ou par nom (de A à Z). Choisir de nouveau le même critère inverse l'ordre.
 - Recherche et tri ne sont pas conservés à la fermeture de l'application.
 - Écoute d'un fichier : une seule à la fois ; elle s'arrête quand on quitte l'écran, découpe ou supprime ce fichier.
 - Pendant cette écoute, comme pendant celle d'un extrait à découper, les autres applications et le widget en cours de lecture sont en pause. Après l'écoute, les autres applications reprennent ; le widget reste en pause jusqu'au prochain appui.
@@ -46,7 +54,7 @@ Règles validées par le propriétaire le 2026-12-24.
 | Réglage | Par défaut | Règles |
 |---|---|---|
 | Nom | vide | Facultatif. Sans nom, le widget est désigné dans l'application et la notification par son premier fichier |
-| Icône | symbole ▶ | Ou une image du téléphone, copiée dans l'application |
+| Icône | symbole ▶ | Ou un emoji de l'application, ou une image du téléphone, copiée dans l'application |
 | Couleur de fond | bleu-violet, comme le logo | 16 couleurs proposées, ou une couleur libre |
 | Fichiers audio | aucun | Lus dans l'ordre choisi ; un même fichier peut y être plusieurs fois |
 
@@ -60,6 +68,7 @@ Règles validées par le propriétaire le 2026-12-24.
 
 - Toujours rond, à la plus grande taille possible dans sa place ([ADR 0012](adr/0012-widget-toujours-rond.md)).
 - Une image remplit tout le rond, coins coupés ; la couleur de fond ne se voit que sous ses parties transparentes.
+- Un emoji garde ses couleurs, posé au centre de la couleur de fond.
 - Le symbole ▶ est noir ou blanc, selon ce qui se lit le mieux sur la couleur de fond.
 - Le nom s'affiche sous le rond, sur une ligne, si le widget mesure au moins 100 dp de haut.
 - Un widget sans réglages affiche « Appuyer pour configurer » ; un appui ouvre ses réglages.
@@ -132,13 +141,13 @@ Règles validées par le propriétaire le 2026-12-24.
 - Les sons, les images et les réglages restent sur le téléphone, sauf la sauvegarde automatique d'Android, si l'utilisateur l'a activée. L'application n'a pas d'export ni d'import.
 - Sur un nouveau téléphone, la bibliothèque est restaurée ; les widgets sont à configurer de nouveau.
 - Mettre l'application à jour conserve les sons et les widgets.
-- Textes en français et en anglais, selon la langue du téléphone.
-- **À propos**, par l'icône ⓘ en haut à droite des onglets *Bibliothèque* et *Widgets* : version, licences et politique de confidentialité ([`PRIVACY.md`](../PRIVACY.md)), ouverte dans le navigateur.
+- Textes en français et en anglais, selon la langue du téléphone. Ton neutre : ni « tu » ni « vous ».
+- **À propos**, par l'icône ⓘ en haut à droite des onglets *Sons* et *Widgets* : version, licences et politique de confidentialité ([`PRIVACY.md`](../PRIVACY.md)), ouverte dans le navigateur.
 - Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
 
 ## 10. Logo et couleurs de l'application
 
 - Logo : un bouton de lecture qui émet du son, blanc sur un dégradé bleu-violet, repris dans la notification ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)). Son contour (rond, carré arrondi…) est choisi par le lanceur du téléphone.
-- Interface en bleu-violet. Elle ne suit pas les couleurs du fond d'écran.
-- Affichage clair ou sombre, choisi par le bouton en haut à droite des onglets *Bibliothèque* et *Widgets* ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : *Comme le téléphone* (par défaut), *Clair* ou *Sombre*.
+- Interface chaleureuse ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)) : fond crème (brun très foncé en affichage sombre), cartes arrondies, commandes en bleu-violet, action principale en orange. Elle ne suit pas les couleurs du fond d'écran.
+- Affichage clair ou sombre, choisi par le bouton en haut à droite des onglets *Sons* et *Widgets* ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : *Comme le téléphone* (par défaut), *Clair* ou *Sombre*.
 - Le choix s'applique tout de suite à tous les écrans de l'application, réglages d'un widget compris, et il est conservé à la fermeture. Il ne change ni les widgets de l'écran d'accueil ni la notification.

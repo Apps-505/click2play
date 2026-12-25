@@ -3,14 +3,14 @@
 Application Android qui crée des **widgets d'écran d'accueil** lisant une liste de fichiers audio à l'appui.
 
 - Les fichiers audio sont importés depuis l'explorateur de fichiers du téléphone (sélection multiple) et **copiés** dans l'application.
-- Chaque widget est rond ; il a un nom facultatif, une icône (le symbole ▶ ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
+- Chaque widget est rond ; il a un nom facultatif, une icône (le symbole ▶, un emoji ou une image importée), une couleur de fond et une **playlist ordonnée** (doublons permis).
 - **Appuis sur un widget :**
   - à l'arrêt : reprise là où la lecture s'était arrêtée, ou lecture depuis le début ;
   - pendant la lecture : pause (la notification propose Reprendre et Arrêter) ;
   - double appui (moins de 0,4 s) : relance depuis le premier fichier ;
   - un appui sur un autre widget met le premier en pause et lance le second ; chaque widget garde sa position tant que l'application reste en mémoire.
 - Un cercle blanc autour du widget indique l'avancée de la lecture dans la playlist.
-- La bibliothèque permet de rechercher, trier (nom, date d'import), écouter, renommer, **découper** (nouveau fichier, original conservé) et supprimer (refusé si le fichier est utilisé par un widget).
+- La bibliothèque donne un emoji à chaque son et permet de rechercher, trier (nom, date d'ajout), écouter, renommer, changer l'emoji, **découper** (nouveau fichier, original conservé) et supprimer (refusé si le fichier est utilisé par un widget).
 
 ## Prérequis
 
@@ -25,7 +25,7 @@ Application Android qui crée des **widgets d'écran d'accueil** lisant une list
 
 1. Ouvrir le dossier `Click2Play` dans Android Studio et laisser la synchronisation Gradle se terminer.
 2. Lancer la configuration **app** sur un appareil ou un émulateur.
-3. Importer quelques fichiers audio dans l'onglet *Bibliothèque*.
+3. Ajouter quelques fichiers audio dans l'onglet *Sons*.
 4. Sur l'écran d'accueil : appui long sur un espace vide → *Widgets* → *Click2Play*. L'écran de configuration s'ouvre à la pose.
 
 En ligne de commande :
@@ -55,7 +55,7 @@ Le guide pour les utilisateurs est dans [docs/GUIDE.md](docs/GUIDE.md), les règ
 ```
 app/src/main/java/com/leclaude/click2play/
 ├── di/            Liste des modules Koin chargés au démarrage
-├── core/          Utilitaires transverses (injection des coroutines, formatage, couleurs)
+├── core/          Utilitaires transverses (injection des coroutines, formatage, couleurs, catalogue d'emojis)
 ├── domain/        Modèles, interfaces de dépôts, règles métier pures
 ├── data/          Room (entités, DAO), stockage de fichiers, implémentations des dépôts
 ├── media/         Décodage PCM, forme d'onde, découpage, service de lecture, aperçu
@@ -66,13 +66,15 @@ app/src/main/java/com/leclaude/click2play/
 
 Le détail des choix techniques est dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+Les emojis sont générés : voir [tools/emojis](tools/emojis/README.md).
+
 ## Tests
 
 | Type | Emplacement | Couvre |
 |---|---|---|
-| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
-| Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, en clair et en sombre ; choix clair ou sombre, aperçus du widget, widget tel qu'envoyé au lanceur, logo |
-| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migration 1 → 2 ; forme d'onde et découpage avec les décodeurs d'Android ; fluidité du cercle sur un widget posé ; enchaînement des fichiers |
+| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, catalogue d'emojis (images, recherche, tirage), ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
+| Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, onglet Widgets, choix d'un emoji, en clair et en sombre ; choix clair ou sombre, aperçus du widget, widget tel qu'envoyé au lanceur, logo |
+| Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migrations 1 → 2 et 2 → 3, emojis ; forme d'onde et découpage avec les décodeurs d'Android ; fluidité du cercle sur un widget posé ; enchaînement des fichiers |
 | Version release | `releasetest` | Application réduite par R8 : le widget posé sort de l'image de chargement |
 
 Après une modification volontaire de l'interface, mettre à jour les images avec le workflow « Captures de référence » (onglet *Actions* → *Run workflow*, sur la branche de la PR), puis vérifier chaque image dans le commentaire qu'il ajoute à la PR. Un commit d'agent (vide au besoin) lance ensuite la CI et débloque la PR.

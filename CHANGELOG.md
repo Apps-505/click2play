@@ -5,6 +5,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Ajouté
+
+- Widget : un emoji peut servir d'icône, parmi 1 021 (visages, fêtes et sports, nature, nourriture, voyages, objets), avec une recherche en français et en anglais.
+- Sons : chacun a un emoji, tiré au hasard à l'import et modifiable. Les sons déjà présents en reçoivent un.
+
+### Modifié
+
+- Application plus chaleureuse : fond crème, cartes arrondies, titres et boutons colorés, écrans vides illustrés. L'affichage sombre suit le même esprit.
+- Onglet *Widgets* : les widgets s'affichent en grand, comme sur l'écran d'accueil.
+- Le triangle de lecture a des angles arrondis, dans les widgets, l'application, le logo et la notification.
+- « Bibliothèque » devient « Sons », « Importer » devient « Ajouter un son » ; textes plus simples.
+
 ## [1.4.1] - 2026-12-24
 
 ### Corrigé

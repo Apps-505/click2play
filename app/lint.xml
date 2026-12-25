@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Emojis générés à partir de Fluent Emoji : tracés longs, qu'on ne retouche pas. -->
+    <issue id="VectorPath">
+        <ignore path="src/main/res-emoji" />
+    </issue>
+</lint>

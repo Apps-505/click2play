@@ -27,6 +27,15 @@ interface AudioClipDao {
     @Query("UPDATE audio_clips SET display_name = :name WHERE id = :id")
     suspend fun rename(id: Long, name: String)
 
+    @Query("UPDATE audio_clips SET emoji = :emoji WHERE id = :id")
+    suspend fun setEmoji(id: Long, emoji: String)
+
+    @Query("SELECT DISTINCT emoji FROM audio_clips WHERE emoji IS NOT NULL")
+    suspend fun getUsedEmojis(): List<String>
+
+    @Query("SELECT id FROM audio_clips WHERE emoji IS NULL")
+    suspend fun getIdsWithoutEmoji(): List<Long>
+
     @Delete
     suspend fun delete(clip: AudioClipEntity)
 

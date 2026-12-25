@@ -2,10 +2,10 @@ package com.leclaude.click2play.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrightnessAuto
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -48,7 +48,7 @@ fun ThemeModeItems(mode: ThemeMode, onSelect: (ThemeMode) -> Unit) {
         DropdownMenuItem(
             text = { Text(stringResource(item.labelRes)) },
             leadingIcon = { Icon(item.icon, contentDescription = null) },
-            trailingIcon = { if (item == mode) Icon(Icons.Default.Check, contentDescription = null) },
+            trailingIcon = { if (item == mode) Icon(Icons.Rounded.Check, contentDescription = null) },
             onClick = { onSelect(item) },
             modifier = Modifier.semantics { selected = item == mode },
         )
@@ -57,9 +57,9 @@ fun ThemeModeItems(mode: ThemeMode, onSelect: (ThemeMode) -> Unit) {
 
 private val ThemeMode.icon: ImageVector
     get() = when (this) {
-        ThemeMode.SYSTEM -> Icons.Default.BrightnessAuto
-        ThemeMode.LIGHT -> Icons.Default.LightMode
-        ThemeMode.DARK -> Icons.Default.DarkMode
+        ThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+        ThemeMode.LIGHT -> Icons.Rounded.LightMode
+        ThemeMode.DARK -> Icons.Rounded.DarkMode
     }
 
 private val ThemeMode.labelRes: Int

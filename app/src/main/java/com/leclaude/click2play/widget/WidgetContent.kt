@@ -30,13 +30,15 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.unit.ColorProvider
 import com.leclaude.click2play.R
+import com.leclaude.click2play.core.emoji.Emoji
 import com.leclaude.click2play.core.util.ColorUtils
 import com.leclaude.click2play.media.playback.WidgetProgress
 
 /**
  * Données d'affichage d'un widget, prêtes pour Glance.
  *
- * @property icon image de l'utilisateur, ou `null` pour le symbole de lecture.
+ * @property icon image de l'utilisateur, ou `null`.
+ * @property emoji emoji affiché s'il n'y a pas d'image ; `null` : symbole de lecture.
  * @property progressStep avancée de la lecture, de 0 à [WidgetProgress.STEPS] ; `null` : pas de cercle.
  */
 internal data class WidgetUiState(
@@ -44,6 +46,7 @@ internal data class WidgetUiState(
     val backgroundArgb: Int,
     val icon: Bitmap?,
     val progressStep: Int? = null,
+    val emoji: Emoji? = null,
 )
 
 /**
@@ -66,6 +69,7 @@ internal fun WidgetContent(state: WidgetUiState?, clickAction: Action) {
         ) {
             Disc(
                 icon = state?.icon,
+                emoji = state?.emoji,
                 progressStep = state?.progressStep,
                 backgroundArgb = state?.backgroundArgb ?: ColorUtils.DEFAULT_BACKGROUND,
                 diameter = diameter,
@@ -83,9 +87,16 @@ internal fun WidgetContent(state: WidgetUiState?, clickAction: Action) {
     }
 }
 
-/** Rond de couleur, rempli par l'image de l'utilisateur ou par le symbole de lecture, et cercle de progression. */
+/** Rond de couleur, avec l'image de l'utilisateur, un emoji ou le symbole de lecture, et cercle de progression. */
 @Composable
-private fun Disc(icon: Bitmap?, progressStep: Int?, backgroundArgb: Int, diameter: Dp, description: String) {
+private fun Disc(
+    icon: Bitmap?,
+    emoji: Emoji?,
+    progressStep: Int?,
+    backgroundArgb: Int,
+    diameter: Dp,
+    description: String,
+) {
     val round = GlanceModifier.size(diameter).cornerRadius(diameter / 2)
     Box(modifier = round.background(Color(backgroundArgb)), contentAlignment = Alignment.Center) {
         if (icon != null) {
@@ -94,6 +105,12 @@ private fun Disc(icon: Bitmap?, progressStep: Int?, backgroundArgb: Int, diamete
                 contentDescription = description,
                 contentScale = ContentScale.Crop,
                 modifier = round,
+            )
+        } else if (emoji != null) {
+            Image(
+                provider = ImageProvider(emoji.drawable),
+                contentDescription = description,
+                modifier = GlanceModifier.fillMaxSize().padding(diameter * WidgetLayout.EMOJI_PADDING_RATIO),
             )
         } else {
             Image(
@@ -132,6 +149,9 @@ object WidgetLayout {
 
     /** Marge autour du symbole de lecture, en proportion du diamètre du rond. */
     const val ICON_PADDING_RATIO = 0.17f
+
+    /** Marge autour d'un emoji : il ne touche jamais le cercle de progression. */
+    const val EMOJI_PADDING_RATIO = 0.21f
 
     fun showsLabel(label: String, widgetHeight: Dp): Boolean = label.isNotBlank() && widgetHeight >= LABEL_MIN_HEIGHT
 }

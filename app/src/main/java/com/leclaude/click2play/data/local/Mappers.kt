@@ -18,16 +18,18 @@ fun AudioClipEntity.toDomain() = AudioClip(
     durationMs = durationMs,
     sizeBytes = sizeBytes,
     importedAtEpochMs = importedAtEpochMs,
+    emoji = emoji,
 )
 
-fun iconFromFileName(fileName: String?): WidgetIcon = fileName?.let { WidgetIcon.Custom(it) } ?: WidgetIcon.AppIcon
+fun widgetIcon(fileName: String?, emoji: String?): WidgetIcon =
+    fileName?.let { WidgetIcon.Custom(it) } ?: emoji?.let { WidgetIcon.Emoji(it) } ?: WidgetIcon.AppIcon
 
 fun WidgetIcon.toFileName(): String? = (this as? WidgetIcon.Custom)?.fileName
 
 fun WidgetEntity.toDomain(playlist: List<AudioClip>) = WidgetSettings(
     appWidgetId = appWidgetId,
     name = name,
-    icon = iconFromFileName(iconFileName),
+    icon = widgetIcon(iconFileName, iconEmoji),
     backgroundColorArgb = backgroundColorArgb,
     playlist = playlist,
 )
@@ -38,12 +40,13 @@ fun WidgetSettings.toEntity() = WidgetEntity(
     iconFileName = icon.toFileName(),
     backgroundColorArgb = backgroundColorArgb,
     shape = WidgetEntity.UNUSED_SHAPE,
+    iconEmoji = (icon as? WidgetIcon.Emoji)?.id,
 )
 
 fun WidgetWithCount.toDomain() = WidgetSummary(
     appWidgetId = appWidgetId,
     name = name,
-    icon = iconFromFileName(iconFileName),
+    icon = widgetIcon(iconFileName, iconEmoji),
     backgroundColorArgb = backgroundColorArgb,
     clipCount = clipCount,
     firstClipName = firstClipName,

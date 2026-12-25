@@ -42,6 +42,12 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
         list.map { if (it.id == id) it.copy(displayName = newName) else it }
     }
 
+    override suspend fun setEmoji(id: Long, emojiId: String) = clips.update { list ->
+        list.map { if (it.id == id) it.copy(emoji = emojiId) else it }
+    }
+
+    override suspend fun assignMissingEmojis() = Unit
+
     override suspend fun delete(id: Long): DeleteResult {
         usages[id]?.takeIf { it.isNotEmpty() }?.let { return DeleteResult.InUse(it) }
         clips.update { list -> list.filterNot { it.id == id } }

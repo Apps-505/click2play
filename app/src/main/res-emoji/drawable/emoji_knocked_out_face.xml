@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FFFFB02E"
+        android:pathData="M16 30c9.33 0 14-6.27 14-14S25.33 2 16 2C6.66 2 2 8.27 2 16s4.66 14 14 14Z"/>
+    <path
+        android:fillColor="#FF402A32"
+        android:pathData="M7.3 9.3c0.38-0.4 1.02-0.4 1.4 0l1.8 1.79 1.8-1.8c0.38-0.39 1.02-0.39 1.4 0 0.4 0.4 0.4 1.03 0 1.42l-1.79 1.79 1.8 1.8c0.39 0.38 0.39 1.02 0 1.4-0.4 0.4-1.03 0.4-1.42 0l-1.79-1.79-1.8 1.8c-0.38 0.39-1.02 0.39-1.4 0-0.4-0.4-0.4-1.03 0-1.42l1.79-1.79-1.8-1.8c-0.39-0.38-0.39-1.02 0-1.4Z"/>
+    <path
+        android:fillColor="#FF402A32"
+        android:pathData="M23.3 9.3c0.38-0.4 1.02-0.4 1.4 0 0.4 0.38 0.4 1.02 0 1.4l-1.79 1.8 1.8 1.8c0.39 0.38 0.39 1.02 0 1.4-0.4 0.4-1.03 0.4-1.42 0l-1.79-1.79-1.8 1.8c-0.38 0.39-1.02 0.39-1.4 0-0.4-0.4-0.4-1.03 0-1.42l1.79-1.79-1.8-1.8c-0.39-0.38-0.39-1.02 0-1.4 0.4-0.4 1.03-0.4 1.42 0l1.79 1.79 1.8-1.8Z"/>
+    <path
+        android:fillColor="#FFBB1D80"
+        android:pathData="M12 23c0-2.2 1.8-4 4-4s4 1.8 4 4-1.8 4-4 4-4-1.8-4-4Z"/>
+</vector>

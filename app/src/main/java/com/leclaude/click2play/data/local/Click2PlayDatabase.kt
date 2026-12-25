@@ -18,7 +18,7 @@ import com.leclaude.click2play.data.local.entity.WidgetItemEntity
  */
 @Database(
     entities = [AudioClipEntity::class, WidgetEntity::class, WidgetItemEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class Click2PlayDatabase : RoomDatabase() {
@@ -39,5 +39,14 @@ val MIGRATION_1_2: Migration =
         }
     }
 
+/** Version 2 → 3 : emojis des sons (attribués au lancement suivant) et des widgets (aucun). */
+val MIGRATION_2_3: Migration =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE audio_clips ADD COLUMN emoji TEXT")
+            db.execSQL("ALTER TABLE widgets ADD COLUMN icon_emoji TEXT")
+        }
+    }
+
 /** Toutes les migrations, dans l'ordre. */
-val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)

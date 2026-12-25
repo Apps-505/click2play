@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FF9B9B9B"
+        android:pathData="M7 2H3v28h4V2Z"/>
+    <path
+        android:fillColor="#FFD3D3D3"
+        android:pathData="M2.9 10h5.19c0.5 0 0.9-0.42 0.9-0.92V6.9C9 6.41 8.6 6 8.1 6h-5.2C2.4 6 2 6.4 2 6.91V9.1C2 9.59 2.4 10 2.9 10Zm0 13h5.19c0.5 0 0.9-0.42 0.9-0.91V19.9C9 19.41 8.6 19 8.1 19h-5.2C2.4 19 2 19.4 2 19.91v2.18C2 22.59 2.4 23 2.9 23Z"/>
+    <path
+        android:fillColor="#FF46A4FB"
+        android:pathData="M10.25 25h16.49c1.24 0 2.25-1.01 2.25-2.25V6.25C29 5.01 28 4 26.74 4h-16.5C9 4 8 5.01 8 6.25v16.5C8 23.99 9 25 10.25 25Z"/>
+    <path
+        android:fillColor="#FF321B41"
+        android:pathData="M13.47 21c-0.26 0-0.48-0.2-0.48-0.47v-2.05C13 18.2 13.21 18 13.47 18h1.05c0.26 0 0.48 0.21 0.48 0.48v2.05c-0.01 0.28-0.23 0.48-0.48 0.48h-1.05Zm8 0h1.05c0.26 0 0.48-0.2 0.48-0.47v-2.05C23 18.2 22.78 18 22.52 18h-1.05c-0.26 0-0.48 0.21-0.48 0.48v2.05c0 0.27 0.22 0.48 0.48 0.48Z"/>
+    <path
+        android:fillColor="#FFFFB02E"
+        android:pathData="M22.35 19h-8.71c-0.36 0-0.65-0.27-0.65-0.6V16h10v2.4c0 0.33-0.3 0.6-0.64 0.6Z"/>
+    <path
+        android:fillColor="#FFF4F4F4"
+        android:pathData="M21.44 8h-6.9C13.7 8 13 8.73 13 9.64V16h10V9.64C23 8.73 22.3 8 21.44 8Z"/>
+    <path
+        android:fillColor="#FF321B41"
+        android:pathData="M12.6 15h-0.22c-0.2 0-0.38-0.2-0.39-0.47v-2.06c0-0.26 0.18-0.47 0.4-0.47h0.21c0.22 0 0.4 0.22 0.4 0.47v2.06C13 14.8 12.8 15 12.6 15Zm11 0h-0.22C23.16 15 23 14.8 23 14.53v-2.06c0-0.26 0.18-0.47 0.4-0.47h0.21c0.22 0 0.4 0.22 0.4 0.47v2.06C24 14.79 23.8 15 23.6 15Z"/>
+    <path
+        android:fillColor="#FF26C9FC"
+        android:pathData="M21.57 15h-7.13C14.2 15 14 14.75 14 14.45V10h8v4.45c0 0.3-0.19 0.55-0.43 0.55Z"/>
+    <path
+        android:fillColor="#FFE6E6E6"
+        android:pathData="M15.25 17h5.5c0.14 0 0.25-0.1 0.25-0.25 0-0.14-0.11-0.25-0.25-0.25h-5.5c-0.14 0-0.25 0.11-0.25 0.25S15.11 17 15.25 17Zm1 1h3.5c0.14 0 0.25-0.11 0.25-0.25s-0.11-0.25-0.25-0.25h-3.5c-0.14 0-0.25 0.11-0.25 0.25S16.11 18 16.25 18Z"/>
+    <path
+        android:fillColor="#FFFFF478"
+        android:pathData="M23 17v1.4c0 0.3-0.25 0.55-0.56 0.6-0.25-0.03-0.45-0.24-0.45-0.5v-1c0-0.28 0.23-0.5 0.5-0.5h0.5Zm-10 1.4c0 0.3 0.23 0.55 0.54 0.6 0.26-0.03 0.45-0.24 0.45-0.5v-1c0-0.28-0.22-0.5-0.5-0.5H13v1.4Z"/>
+    <path
+        android:fillColor="#FF321B41"
+        android:pathData="M22 10h-8V9.33C14 9.15 14.2 9 14.44 9h7.12C21.8 9 22 9.15 22 9.33V10Z"/>
+</vector>

@@ -21,6 +21,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.MainActivity
+import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.media.playback.WidgetProgress
 import com.leclaude.click2play.testing.testPhoto
 import com.leclaude.click2play.widget.WidgetContent
@@ -70,6 +71,23 @@ class HomeWidgetScreenshotTest {
             Sample(WidgetUiState("Photo", YELLOW, testPhoto(), HALF), width = 100, height = 110),
         ),
     )
+
+    @Test
+    fun homeWidgetsEmoji() = capture(
+        listOf(
+            Sample(emojiState("Rire", PURPLE, "rolling_on_the_floor_laughing"), width = 70, height = 86),
+            Sample(emojiState("Foot", PURPLE, "soccer_ball", HALF), width = 70, height = 86),
+            Sample(emojiState("Rire", PURPLE, "rolling_on_the_floor_laughing"), width = 100, height = 110),
+        ),
+        listOf(
+            Sample(emojiState("", YELLOW, "party_popper"), width = 110, height = 70),
+            Sample(emojiState("Chien", YELLOW, "dog_face", HALF), width = 100, height = 110),
+            Sample(emojiState("", Color.WHITE, "bell"), width = 70, height = 86),
+        ),
+    )
+
+    private fun emojiState(name: String, color: Int, emojiId: String, progressStep: Int? = null) =
+        WidgetUiState(name, color, icon = null, progressStep, Emojis.find(emojiId))
 
     private fun capture(vararg rows: List<Sample>) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()

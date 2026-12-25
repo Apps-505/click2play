@@ -6,6 +6,13 @@ sealed interface WidgetIcon {
     data object AppIcon : WidgetIcon
 
     /**
+     * Emoji fourni par l'application, posé sur la couleur de fond.
+     *
+     * @property id identifiant dans le catalogue ; il ne change jamais.
+     */
+    data class Emoji(val id: String) : WidgetIcon
+
+    /**
      * Image importée par l'utilisateur.
      *
      * @property fileName nom du fichier image dans le stockage privé.

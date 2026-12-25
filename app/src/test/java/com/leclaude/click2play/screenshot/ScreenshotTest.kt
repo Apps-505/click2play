@@ -26,6 +26,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.R
 import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.domain.model.WidgetIcon
+import com.leclaude.click2play.domain.model.WidgetSummary
 import com.leclaude.click2play.domain.repository.DuplicateFile
 import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
@@ -34,12 +35,15 @@ import com.leclaude.click2play.feature.trim.TrimUiState
 import com.leclaude.click2play.feature.widgetconfig.PlaylistEntry
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
+import com.leclaude.click2play.feature.widgets.WidgetsScreen
+import com.leclaude.click2play.feature.widgets.WidgetsUiState
 import com.leclaude.click2play.testing.clip
 import com.leclaude.click2play.testing.testPhoto
 import com.leclaude.click2play.ui.components.AboutButton
 import com.leclaude.click2play.ui.components.AboutDialog
 import com.leclaude.click2play.ui.components.DiscardChangesDialog
 import com.leclaude.click2play.ui.components.DuplicatesDialog
+import com.leclaude.click2play.ui.components.EmojiPickerContent
 import com.leclaude.click2play.ui.components.ThemeModeButton
 import com.leclaude.click2play.ui.components.ThemeModeItems
 import com.leclaude.click2play.ui.components.WidgetPreview
@@ -68,9 +72,15 @@ class ScreenshotTest {
 
     private val clips =
         listOf(
-            clip(1, "Applaudissements", importedAt = 1_734_000_000_000, durationMs = 4_200),
-            clip(2, "Buzzer", importedAt = 1_734_100_000_000, durationMs = 1_100),
-            clip(3, "Éclat de rire", importedAt = 1_734_200_000_000, durationMs = 2_700),
+            clip(1, "Applaudissements", importedAt = 1_734_000_000_000, durationMs = 4_200, emoji = "party_popper"),
+            clip(2, "Buzzer", importedAt = 1_734_100_000_000, durationMs = 1_100, emoji = "bell"),
+            clip(
+                3,
+                "Éclat de rire",
+                importedAt = 1_734_200_000_000,
+                durationMs = 2_700,
+                emoji = "rolling_on_the_floor_laughing",
+            ),
         )
 
     private fun capture(darkTheme: Boolean = false, content: @Composable () -> Unit) {
@@ -97,6 +107,7 @@ class ScreenshotTest {
             onSearchChange = {},
             onSortSelected = {},
             onTogglePreview = {},
+            onEmojiSelected = { _, _ -> },
             onRename = { _, _ -> },
             onTrim = {},
             onDelete = {},
@@ -112,17 +123,53 @@ class ScreenshotTest {
             onSearchChange = {},
             onSortSelected = {},
             onTogglePreview = {},
+            onEmojiSelected = { _, _ -> },
             onRename = { _, _ -> },
             onTrim = {},
             onDelete = {},
         )
     }
 
+    /** Textes plus longs qu'en anglais. */
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun libraryFrench() = capture { LibrarySample() }
+
+    @Test
+    fun widgets() = capture { WidgetsSample(widgets) }
+
+    @Test
+    fun widgetsDark() = capture(darkTheme = true) { WidgetsSample(widgets) }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun widgetsEmptyFrench() = capture { WidgetsSample(emptyList()) }
+
+    private val widgets = listOf(
+        widget(1, "Rires", WidgetIcon.Emoji("rolling_on_the_floor_laughing"), 0xFFFDD835, clipCount = 3),
+        widget(2, "", WidgetIcon.AppIcon, 0xFF3949AB, clipCount = 1),
+        widget(3, "Un nom beaucoup trop long", WidgetIcon.Emoji("soccer_ball"), 0xFF43A047, clipCount = 12),
+    )
+
+    private fun widget(id: Int, name: String, icon: WidgetIcon, color: Long, clipCount: Int) = WidgetSummary(
+        appWidgetId = id,
+        name = name,
+        icon = icon,
+        backgroundColorArgb = color.toInt(),
+        clipCount = clipCount,
+        firstClipName = "Buzzer",
+    )
+
+    @Composable
+    private fun WidgetsSample(widgets: List<WidgetSummary>) {
+        WidgetsScreen(WidgetsUiState(widgets), PaddingValues(0.dp), iconFile = { null }, onEditWidget = {})
+    }
+
     @Test
     fun widgetPreviews() = capture {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             WidgetPreview("Jingles", 0xFF8E24AA.toInt(), icon = null, size = 96.dp)
-            WidgetPreview("", 0xFFFDD835.toInt(), icon = null, size = 96.dp)
+            WidgetPreview("", 0xFFFDD835.toInt(), icon = null, size = 96.dp, emojiId = "bell")
             WidgetPreview("Photo", 0xFF1E88E5.toInt(), icon = testPhoto().asImageBitmap(), size = 96.dp)
         }
     }
@@ -186,13 +233,13 @@ class ScreenshotTest {
     fun widgetConfigDark() = capture(darkTheme = true) { WidgetConfigSample() }
 
     @Composable
-    private fun WidgetConfigSample() {
+    private fun WidgetConfigSample(icon: WidgetIcon = WidgetIcon.AppIcon) {
         WidgetConfigScreen(
             state = WidgetConfigUiState(
                 isLoading = false,
                 isNew = false,
                 name = "Jingles",
-                icon = WidgetIcon.AppIcon,
+                icon = icon,
                 playlist = listOf(
                     PlaylistEntry(1, clips[1]),
                     PlaylistEntry(2, clips[0]),
@@ -206,6 +253,7 @@ class ScreenshotTest {
             onSave = {},
             onNameChange = {},
             onUseAppIcon = {},
+            onEmojiSelected = {},
             onPickIcon = {},
             onColorChange = {},
             onAddClips = {},
@@ -213,6 +261,23 @@ class ScreenshotTest {
             onRemoveEntry = {},
             onMoveEntry = { _, _ -> },
         )
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun widgetConfigFrench() = capture { WidgetConfigSample(WidgetIcon.Emoji("soccer_ball")) }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun emojiPickerFrench() = capture { EmojiPickerSample(selectedId = "dog_face") }
+
+    @Test
+    fun emojiPickerDark() = capture(darkTheme = true) { EmojiPickerSample(selectedId = null) }
+
+    /** Contenu de la fenêtre seul : un champ de texte dans une fenêtre empêche la capture. */
+    @Composable
+    private fun EmojiPickerSample(selectedId: String?) {
+        EmojiPickerContent(selectedId, onSelect = {}, modifier = Modifier.padding(24.dp))
     }
 
     /** Bouton clair/sombre dans la barre du haut, puis ses choix ouverts. */
@@ -227,7 +292,7 @@ class ScreenshotTest {
     private fun ThemeModeSample(mode: ThemeMode) {
         Column {
             TopAppBar(
-                title = { Text(stringResource(R.string.tab_library)) },
+                title = { Text(stringResource(R.string.title_library)) },
                 actions = {
                     ThemeModeButton(mode, onSelect = {})
                     AboutButton()

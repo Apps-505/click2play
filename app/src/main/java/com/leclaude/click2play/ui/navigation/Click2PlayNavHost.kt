@@ -1,8 +1,8 @@
 package com.leclaude.click2play.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,13 +40,13 @@ import com.leclaude.click2play.ui.components.ThemeModeButton
 import kotlinx.coroutines.launch
 
 /** Onglets de la barre de navigation inférieure. */
-private enum class TopLevel(val route: String, val labelRes: Int, val icon: ImageVector) {
-    LIBRARY(Destinations.LIBRARY, R.string.tab_library, Icons.Default.LibraryMusic),
-    WIDGETS(Destinations.WIDGETS, R.string.tab_widgets, Icons.Default.Widgets),
+private enum class TopLevel(val route: String, val labelRes: Int, val titleRes: Int, val icon: ImageVector) {
+    LIBRARY(Destinations.LIBRARY, R.string.tab_library, R.string.title_library, Icons.Rounded.LibraryMusic),
+    WIDGETS(Destinations.WIDGETS, R.string.tab_widgets, R.string.title_widgets, Icons.Rounded.Widgets),
 }
 
 /**
- * Graphe de navigation : deux onglets (Bibliothèque, Widgets) et l'écran de découpage.
+ * Graphe de navigation : deux onglets (Sons, Widgets) et l'écran de découpage.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +68,7 @@ fun Click2PlayNavHost(
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text(stringResource(tab.labelRes)) },
+                            title = { Text(stringResource(tab.titleRes)) },
                             actions = {
                                 ThemeModeButton(themeMode, onThemeModeChange)
                                 AboutButton()

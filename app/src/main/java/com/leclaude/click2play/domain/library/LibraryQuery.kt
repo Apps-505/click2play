@@ -1,5 +1,6 @@
 package com.leclaude.click2play.domain.library
 
+import com.leclaude.click2play.core.util.normalizedForSearch
 import com.leclaude.click2play.domain.model.AudioClip
 import java.text.Collator
 import java.util.Locale
@@ -22,13 +23,13 @@ data class LibraryQuery(
     /** Applique la recherche puis le tri à [clips]. */
     fun apply(clips: List<AudioClip>, locale: Locale = Locale.getDefault()): List<AudioClip> {
         val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
-        val needle = search.trim().normalized()
+        val needle = search.trim().normalizedForSearch()
         val filtered =
             if (needle.isEmpty()) {
                 clips
             } else {
                 clips.filter {
-                    it.displayName.normalized().contains(needle)
+                    it.displayName.normalizedForSearch().contains(needle)
                 }
             }
         val comparator: Comparator<AudioClip> =
@@ -37,13 +38,5 @@ data class LibraryQuery(
                 SortField.IMPORT_DATE -> compareBy { it.importedAtEpochMs }
             }
         return filtered.sortedWith(if (ascending) comparator else comparator.reversed())
-    }
-
-    private fun String.normalized(): String = java.text.Normalizer
-        .normalize(lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
-        .replace(DIACRITICS, "")
-
-    private companion object {
-        val DIACRITICS = Regex("\\p{Mn}+")
     }
 }

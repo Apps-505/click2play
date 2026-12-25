@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FF1C1C1C"
+        android:pathData="M2 15c0-3.31 2.7-6 6-6h16c3.3 0 6 2.69 6 6 0 3.3-2.7 6-6 6H8c-3.3 0-6-2.7-6-6Z"/>
+    <path
+        android:fillColor="#FFF8312F"
+        android:pathData="M24 18c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/>
+    <path
+        android:fillColor="#FFFFB02E"
+        android:pathData="M16 18c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/>
+    <path
+        android:fillColor="#FF00D26A"
+        android:pathData="M8 18c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/>
+    <path
+        android:fillColor="#FFFF8687"
+        android:pathData="M25 15c0.55 0 1-0.45 1-1s-0.45-1-1-1-1 0.45-1 1 0.45 1 1 1Z"/>
+    <path
+        android:fillColor="#FFFCD53F"
+        android:pathData="M17 15c0.55 0 1-0.45 1-1s-0.45-1-1-1-1 0.45-1 1 0.45 1 1 1Z"/>
+    <path
+        android:fillColor="#FF00F397"
+        android:pathData="M9 15c0.55 0 1-0.45 1-1s-0.45-1-1-1-1 0.45-1 1 0.45 1 1 1Z"/>
+    <path
+        android:fillColor="#FF636363"
+        android:pathData="M4.35 13.36C4.2 13.67 4.45 14 4.8 14c0.22 0 0.42-0.14 0.52-0.34C5.8 12.67 6.82 12 8 12c1.18 0 2.2 0.67 2.68 1.66 0.1 0.2 0.3 0.34 0.52 0.34 0.34 0 0.6-0.33 0.45-0.64C11.03 11.97 9.63 11 8 11s-3.03 0.97-3.65 2.36Z"/>
+    <path
+        android:fillColor="#FF636363"
+        android:pathData="M12.35 13.36C12.2 13.67 12.45 14 12.8 14c0.22 0 0.42-0.14 0.52-0.34C13.8 12.67 14.82 12 16 12c1.18 0 2.2 0.67 2.68 1.66 0.1 0.2 0.3 0.34 0.52 0.34 0.34 0 0.6-0.33 0.45-0.64C19.03 11.97 17.63 11 16 11s-3.03 0.97-3.65 2.36Z"/>
+    <path
+        android:fillColor="#FF636363"
+        android:pathData="M20.8 14c-0.34 0-0.6-0.33-0.45-0.64C20.97 11.97 22.37 11 24 11s3.03 0.97 3.65 2.36C27.8 13.67 27.55 14 27.2 14c-0.22 0-0.42-0.14-0.52-0.34C26.2 12.67 25.18 12 24 12c-1.18 0-2.2 0.67-2.68 1.66-0.1 0.2-0.3 0.34-0.52 0.34Z"/>
+</vector>

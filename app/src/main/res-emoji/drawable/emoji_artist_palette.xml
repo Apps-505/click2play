@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FFFBB8AB"
+        android:pathData="M22 5.85C15.28 2.43 7.33 3.75 3.7 9.74 0.1 15.72 2.4 23.68 8.87 27.52c3.18 1.88 8.31 3.8 10.4 1.24 2.04-2.51-0.97-4.1-0.27-5.5 1.13-2.24 6.2 0.7 9.51-2.92C32.25 16.26 28.52 9.19 22 5.85ZM24 19c-1.75 0-3-1.27-3-3s1.25-3 3-3 3 1.27 3 3-1.25 3-3 3Z"/>
+    <path
+        android:fillColor="#FF8D65C5"
+        android:pathData="M14.25 11c1.24 0 2.25-1 2.25-2.25 0-1.24-1-2.25-2.25-2.25-1.24 0-2.25 1-2.25 2.25C12 9.99 13 11 14.25 11Z"/>
+    <path
+        android:fillColor="#FFF70A8D"
+        android:pathData="M8.25 15c1.24 0 2.25-1 2.25-2.25 0-1.24-1-2.25-2.25-2.25-1.24 0-2.25 1-2.25 2.25C6 13.99 7 15 8.25 15Z"/>
+    <path
+        android:fillColor="#FF00D26A"
+        android:pathData="M8.25 22c1.24 0 2.25-1 2.25-2.25 0-1.24-1-2.25-2.25-2.25-1.24 0-2.25 1-2.25 2.25C6 20.99 7 22 8.25 22Z"/>
+    <path
+        android:fillColor="#FF3F5FFF"
+        android:pathData="M13.75 26.5c1.24 0 2.25-1 2.25-2.25 0-1.24-1-2.25-2.25-2.25-1.24 0-2.25 1-2.25 2.25 0 1.24 1 2.25 2.25 2.25Z"/>
+</vector>

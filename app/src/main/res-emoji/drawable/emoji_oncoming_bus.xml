@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="#FF321B41"
+        android:pathData="M5.94 29h2.12C8.58 29 9 28.58 9 28.06v-4.11C9 23.43 8.58 23 8.05 23H5.94C5.42 23 5 23.43 5 23.95v4.11C5 28.58 5.42 29 5.94 29Zm18.01 0h2.11c0.52 0 0.94-0.42 0.93-0.94v-4.11c0-0.52-0.42-0.94-0.94-0.94h-2.11c-0.52 0-0.94 0.42-0.94 0.94v4.11c0 0.52 0.42 0.94 0.95 0.94Z"/>
+    <path
+        android:fillColor="#FFF9C23C"
+        android:pathData="M25.58 26H6.42C5.64 26 5 25.37 5 24.58V19c2-0.5 10.22-1.42 11-1.42 2.6 0 5.5 0.42 11 1.42v5.58c0 0.79-0.64 1.42-1.42 1.42Z"/>
+    <path
+        android:fillColor="#FF321B41"
+        android:pathData="M3.22 16C3.65 16 4 15.65 4 15.22V15h2v-2H4v-1.22C4 11.35 3.65 11 3.22 11H2.78C2.35 11 2 11.35 2 11.78v3.44C2 15.65 2.35 16 2.78 16h0.44Zm26 0c0.43 0 0.78-0.35 0.78-0.78v-3.44c0-0.43-0.35-0.78-0.78-0.78h-0.44C28.35 11 28 11.35 28 11.78V13h-2v2h2v0.22c0 0.43 0.35 0.78 0.78 0.78h0.44Z"/>
+    <path
+        android:fillColor="#FFBEBEBE"
+        android:pathData="M23.59 3H8.41C6.52 3 5 4.47 5 6.29V19h22V6.29C27 4.47 25.48 3 23.59 3Z"/>
+    <path
+        android:fillColor="#FF00A6ED"
+        android:pathData="M24.01 18H7.99C7.44 18 7 17.55 7 17.01V9l9-1 9 1v8.01c0 0.54-0.44 0.99-0.99 0.99Z"/>
+    <path
+        android:fillColor="#FFE6E6E6"
+        android:pathData="M10.5 21h11c0.28 0 0.5-0.22 0.5-0.5S21.78 20 21.5 20h-11c-0.28 0-0.5 0.23-0.5 0.5 0 0.28 0.22 0.5 0.5 0.5Zm2 2h7c0.28 0 0.5-0.22 0.5-0.5S19.78 22 19.5 22h-7c-0.28 0-0.5 0.22-0.5 0.5s0.22 0.5 0.5 0.5Z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7 20c0.55 0 1 0.45 1 1v2c0 0.55-0.45 1-1 1H5v-4h2Zm18 4c-0.55 0-1-0.45-1-1v-2c0-0.55 0.45-1 1-1h2v4h-2Z"/>
+    <path
+        android:fillColor="#FF433B6B"
+        android:pathData="M25 9H7V6.99C7 6.44 7.44 6 7.99 6h16.03C24.56 6 25 6.44 25 6.99V9Z"/>
+</vector>
