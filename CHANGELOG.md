@@ -5,14 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
-### Modifié
-
-- Fond de l'application bleu-violet très pâle, à la place du crème (ADR 0018).
-
 ## [1.5.1] - 2026-12-25
 
 ### Modifié
 
+- Fond de l'application bleu-violet très pâle, à la place du crème (ADR 0018).
 - Widget : le cercle blanc est plus fin.
 - Widget : un fichier MIDI est sauté, le nouveau lecteur ne le lit pas.
 
