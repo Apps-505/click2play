@@ -8,7 +8,7 @@ class WidgetProgressTest {
     private val playlist = listOf(clip(1, durationMs = 1_000), clip(2, durationMs = 3_000))
 
     private fun stepAt(index: Int, positionMs: Int) =
-        WidgetProgress.at(playlist, index, positionMs, isPlaying = true).step
+        WidgetProgress.at(playlist, TrackPosition(index, positionMs), isPlaying = true).step
 
     @Test
     fun `progress covers the whole playlist`() {
@@ -26,9 +26,17 @@ class WidgetProgressTest {
     }
 
     @Test
+    fun `a real duration different from the recorded one leaves no jump between files`() {
+        fun step(positionMs: Int) =
+            WidgetProgress.at(playlist, TrackPosition(0, positionMs, durationMs = 800), isPlaying = true).step
+        assertThat(step(400)).isEqualTo(WidgetProgress.STEPS / 8)
+        assertThat(step(800)).isEqualTo(stepAt(index = 1, positionMs = 0))
+    }
+
+    @Test
     fun `unknown durations give an empty circle`() {
         val unknown = listOf(clip(1, durationMs = 0))
-        assertThat(WidgetProgress.at(unknown, 0, 500, isPlaying = true).step).isEqualTo(0)
+        assertThat(WidgetProgress.at(unknown, TrackPosition(0, 500), isPlaying = true).step).isEqualTo(0)
     }
 
     @Test
@@ -42,7 +50,7 @@ class WidgetProgressTest {
 
     @Test
     fun `a paused progress is dropped when the playlist changes`() {
-        val paused = WidgetProgress.at(playlist, 0, 500, isPlaying = false)
+        val paused = WidgetProgress.at(playlist, TrackPosition(0, 500), isPlaying = false)
         assertThat(paused.appliesTo(listOf(1, 2))).isTrue()
         assertThat(paused.appliesTo(listOf(2, 1))).isFalse()
         assertThat(paused.copy(isPlaying = true).appliesTo(listOf(2, 1))).isTrue()

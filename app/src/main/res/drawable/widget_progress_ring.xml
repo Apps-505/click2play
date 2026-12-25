@@ -4,18 +4,18 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape
-            android:innerRadiusRatio="2.5"
+            android:innerRadiusRatio="2.299"
             android:shape="ring"
-            android:thicknessRatio="10"
+            android:thicknessRatio="15.38"
             android:useLevel="false">
             <solid android:color="#99000000" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <shape
-            android:innerRadiusRatio="2.381"
+            android:innerRadiusRatio="2.235"
             android:shape="ring"
-            android:thicknessRatio="16.67"
+            android:thicknessRatio="25"
             android:useLevel="true">
             <solid android:color="#FFFFFFFF" />
         </shape>

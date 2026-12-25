@@ -34,9 +34,9 @@ class ProgressReporterTest {
     @Test
     fun `the widget is redrawn only when the circle changes`() = runTest {
         val reporter = reporter()
-        reporter.report(WIDGET, playlist, 0, positionMs = 0, isPlaying = true)
-        reporter.report(WIDGET, playlist, 0, positionMs = 20, isPlaying = true)
-        reporter.report(WIDGET, playlist, 0, positionMs = 50, isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 0), isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 20), isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 50), isPlaying = true)
         runCurrent()
         assertThat(refresher.refreshed).hasSize(2)
         assertThat(store[WIDGET]?.step).isEqualTo(1)
@@ -57,7 +57,7 @@ class ProgressReporterTest {
         val reporter = reporter()
         reporter.complete(WIDGET, playlist)
         advanceTimeBy(500)
-        reporter.report(WIDGET, playlist, 0, positionMs = 0, isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 0), isPlaying = true)
         advanceTimeBy(ProgressReporter.COMPLETE_HOLD_MS)
         assertThat(store[WIDGET]?.step).isEqualTo(0)
     }
@@ -65,8 +65,8 @@ class ProgressReporterTest {
     @Test
     fun `clearing one widget leaves the others`() = runTest {
         val reporter = reporter()
-        reporter.report(WIDGET, playlist, 0, positionMs = 0, isPlaying = false)
-        reporter.report(OTHER_WIDGET, playlist, 0, positionMs = 0, isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 0), isPlaying = false)
+        reporter.report(OTHER_WIDGET, playlist, TrackPosition(0, 0), isPlaying = true)
         reporter.clear(WIDGET)
         assertThat(store.progresses.value.keys).containsExactly(OTHER_WIDGET)
     }
@@ -75,8 +75,8 @@ class ProgressReporterTest {
     fun `a failing redraw does not stop the next ones`() = runTest {
         val failing = FakeRefresher(failing = true)
         val reporter = reporter(failing)
-        reporter.report(WIDGET, playlist, 0, positionMs = 0, isPlaying = true)
-        reporter.report(WIDGET, playlist, 0, positionMs = 18_000, isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 0), isPlaying = true)
+        reporter.report(WIDGET, playlist, TrackPosition(0, 18_000), isPlaying = true)
         runCurrent()
         assertThat(failing.refreshed).hasSize(2)
     }

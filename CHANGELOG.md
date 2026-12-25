@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+
+- Widget : le cercle blanc est plus fin.
+
+### Corrigé
+
+- Widget : plus d'à-coup ni de saut du cercle entre deux fichiers, même de formats différents. La lecture utilise un nouveau lecteur (ADR 0017).
+
 ## [1.5.0] - 2026-12-25
 
 ### Ajouté

@@ -4,13 +4,11 @@ package com.leclaude.click2play.media.playback
  * Position de reprise d'un widget.
  *
  * @property clipIds playlist au moment de la pause : si elle a changé depuis, on repart du début.
- * @property index fichier en cours dans la playlist.
- * @property positionMs position dans ce fichier.
  */
-data class SavedPosition(val clipIds: List<Long>, val index: Int, val positionMs: Int) {
+data class SavedPosition(val clipIds: List<Long>, val position: TrackPosition) {
     /** Position applicable à [currentClipIds], ou `null` si la playlist a changé. */
     fun applicableTo(currentClipIds: List<Long>): SavedPosition? =
-        takeIf { clipIds == currentClipIds && index in currentClipIds.indices }
+        takeIf { clipIds == currentClipIds && position.index in currentClipIds.indices }
 }
 
 /** Lecture en cours dans [PlaybackService]. */

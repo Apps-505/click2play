@@ -72,7 +72,7 @@ Les emojis sont générés : voir [tools/emojis](tools/emojis/README.md).
 
 | Type | Emplacement | Couvre |
 |---|---|---|
-| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, file de lecture, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, catalogue d'emojis (images, recherche, tirage), ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
+| Unitaires (JVM) | `app/src/test` | Nommage des copies et des widgets sans nom, recherche et tri, règles d'appui (pause, reprise, double appui), positions mémorisées, progression affichée, calculs PCM, forme d'onde, en-tête WAV, choix du format de découpage, bornes de sélection, contraste, catalogue d'emojis (images, recherche, tirage), ViewModels Bibliothèque et Découpage, câblage de l'injection de dépendances (Koin) |
 | Écran (Roborazzi + Robolectric) | `app/src/test/.../screenshot`, images dans `app/src/test/screenshots/` | Bibliothèque (pleine et vide), découpage, configuration d'un widget, onglet Widgets, choix d'un emoji, en clair et en sombre ; choix clair ou sombre, aperçus du widget, widget tel qu'envoyé au lanceur, logo |
 | Instrumentés | `app/src/androidTest` | Schéma Room : ordre et doublons, CASCADE, RESTRICT, widgets sans nom ; migrations 1 → 2 et 2 → 3, emojis ; forme d'onde et découpage avec les décodeurs d'Android ; fluidité du cercle sur un widget posé ; enchaînement des fichiers |
 | Version release | `releasetest` | Application réduite par R8 : le widget posé sort de l'image de chargement |
