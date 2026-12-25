@@ -92,7 +92,7 @@ Règles validées par le propriétaire le 2026-12-24.
 ### Déroulement
 
 - Les fichiers s'enchaînent dans l'ordre, sans attente entre deux, une seule fois : pas de lecture en boucle.
-- Un fichier illisible est sauté, sans message.
+- Un fichier illisible est sauté, sans message. C'est aussi le cas des fichiers MIDI, que le lecteur des widgets ne lit pas ([ADR 0017](adr/0017-lecture-avec-exoplayer.md)).
 - Débrancher ou déconnecter le casque met la lecture en pause.
 
 ### Position gardée
