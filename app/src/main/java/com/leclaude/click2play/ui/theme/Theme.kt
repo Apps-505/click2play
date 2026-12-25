@@ -18,8 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.leclaude.click2play.R
 
-// Fond crème, cartes blanches, bleu-violet du logo pour les commandes, orange pour l'action principale.
-private val LightColors = lightColorScheme(
+// Fond teinté de bleu-violet, cartes blanches, bleu-violet du logo pour les commandes, orange pour l'action principale.
+internal val LightColors = lightColorScheme(
     primary = Color(0xFF3949AB),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFDDE1FA),
@@ -32,22 +32,22 @@ private val LightColors = lightColorScheme(
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFFFDBCE),
     onTertiaryContainer = Color(0xFF4A1600),
-    background = Color(0xFFFFF9F3),
+    background = Color(0xFFF2F4FE),
     onBackground = Color(0xFF241D1A),
-    surface = Color(0xFFFFF9F3),
+    surface = Color(0xFFF2F4FE),
     onSurface = Color(0xFF241D1A),
-    surfaceVariant = Color(0xFFF3E7DC),
-    onSurfaceVariant = Color(0xFF5F4A40),
+    surfaceVariant = Color(0xFFE0E4F8),
+    onSurfaceVariant = Color(0xFF4B4E66),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFDF4EC),
-    surfaceContainer = Color(0xFFFBF0E6),
-    surfaceContainerHigh = Color(0xFFFDF4EC),
-    surfaceContainerHighest = Color(0xFFF3E7DC),
-    outline = Color(0xFF8A7468),
-    outlineVariant = Color(0xFFE3D3C6),
+    surfaceContainerLow = Color(0xFFE8EBFB),
+    surfaceContainer = Color(0xFFE8EBFB),
+    surfaceContainerHigh = Color(0xFFE8EBFB),
+    surfaceContainerHighest = Color(0xFFE0E4F8),
+    outline = Color(0xFF777A93),
+    outlineVariant = Color(0xFFCBD0EC),
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFFAEB8F5),
     onPrimary = Color(0xFF1B1F4B),
     primaryContainer = Color(0xFF3A4380),

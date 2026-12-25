@@ -21,7 +21,8 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0013](0013-cercle-de-progression.md) | Cercle de progression dessiné par une barre native | Acceptée |
 | [0014](0014-logo-et-couleurs-accordees.md) | Logo « bouton sonore » et couleurs accordées | Acceptée |
 | [0015](0015-choix-clair-ou-sombre.md) | Choix de l'affichage clair ou sombre | Acceptée |
-| [0016](0016-emojis-et-ambiance-chaleureuse.md) | Emojis fournis et ambiance chaleureuse | Acceptée |
+| [0016](0016-emojis-et-ambiance-chaleureuse.md) | Emojis fournis et ambiance chaleureuse | Acceptée (fond crème remplacé par 0018) |
 | [0017](0017-lecture-avec-exoplayer.md) | Lecture des widgets avec ExoPlayer | Acceptée |
+| [0018](0018-fond-teinte.md) | Fond à la teinte de l'application | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

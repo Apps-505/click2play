@@ -136,7 +136,7 @@ Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2)
 ## Logo et couleurs
 
 - Logo ([ADR 0014](adr/0014-logo-et-couleurs-accordees.md)) : icône adaptative (`mipmap-anydpi/ic_launcher.xml`), fond dégradé `ic_launcher_background`, dessin `ic_launcher_foreground` qui sert aussi aux « icônes à thème » d'Android. `ic_notification` reprend le même dessin, agrandi et sans transparence.
-- Thème (`ui/theme/Theme.kt`) : couleurs fixes, chaudes et accordées au logo, claires ou sombres ; formes arrondies ; titres en Space Grotesk ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md)). L'orange (`tertiary`) est réservé à l'action principale et à l'arrêt d'un son ; tous les textes ont un contraste d'au moins 4,5. Les couleurs dynamiques d'Android ne sont pas utilisées.
+- Thème (`ui/theme/Theme.kt`) : couleurs fixes, accordées au logo, claires ou sombres ; formes arrondies ; titres en Space Grotesk ([ADR 0016](adr/0016-emojis-et-ambiance-chaleureuse.md), [ADR 0018](adr/0018-fond-teinte.md)). L'orange (`tertiary`) est réservé à l'action principale et à l'arrêt d'un son ; tous les textes ont un contraste d'au moins 4,5 (`ThemeContrastTest`). Les couleurs dynamiques d'Android ne sont pas utilisées.
 - Clair ou sombre ([ADR 0015](adr/0015-choix-clair-ou-sombre.md)) : `SettingsRepository` expose le `ThemeMode` choisi. Chaque activité affiche son contenu par `setThemedContent`, qui applique ce choix au thème et aux barres du système. Le bouton est `ThemeModeButton`.
 - `ColorUtils.DEFAULT_BACKGROUND` (nouveau widget) et `widget_default_background` (aperçu du sélecteur) doivent rester identiques.
 
