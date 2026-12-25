@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.5.0] - 2026-12-25
+
 ### Ajouté
 
 - Widget : un emoji peut servir d'icône, parmi 1 021 (visages, fêtes et sports, nature, nourriture, voyages, objets), avec une recherche en français et en anglais.
@@ -126,7 +128,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.4.1...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/Apps-505/click2play/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/Apps-505/click2play/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Apps-505/click2play/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Apps-505/click2play/compare/v1.2.0...v1.3.0
