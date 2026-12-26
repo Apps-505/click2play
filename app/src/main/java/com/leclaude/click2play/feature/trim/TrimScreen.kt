@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.leclaude.click2play.R
@@ -102,7 +103,13 @@ fun TrimScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.clip?.displayName ?: stringResource(R.string.action_trim), maxLines = 1) },
+                title = {
+                    Text(
+                        state.clip?.displayName ?: stringResource(R.string.action_trim),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

@@ -102,9 +102,9 @@ class ScreenshotTest {
     fun libraryDark() = capture(darkTheme = true) { LibrarySample() }
 
     @Composable
-    private fun LibrarySample() {
+    private fun LibrarySample(sounds: List<AudioClip> = clips) {
         LibraryScreen(
-            state = LibraryUiState(isLoading = false, clips = clips, isLibraryEmpty = false, playingClipId = 2),
+            state = LibraryUiState(isLoading = false, clips = sounds, isLibraryEmpty = false, playingClipId = 2),
             contentPadding = PaddingValues(0.dp),
             onImportClick = {},
             onSearchChange = {},
@@ -184,10 +184,10 @@ class ScreenshotTest {
     fun trimDark() = capture(darkTheme = true) { TrimSample() }
 
     @Composable
-    private fun TrimSample() {
+    private fun TrimSample(clip: AudioClip = clips[0]) {
         TrimScreen(
             state = TrimUiState(
-                clip = clips[0],
+                clip = clip,
                 peaks = FloatArray(200) { i -> abs(sin(i / 9f)) * (0.3f + 0.7f * (i % 23) / 23f) },
                 startMs = 600,
                 endMs = 3_100,
@@ -284,6 +284,12 @@ class ScreenshotTest {
         clips[0].copy(displayName = "Applaudissements du public à la fin du premier concert de l'année"),
         clips[1].copy(displayName = "Applaudissements du public à la fin du second concert de l'année"),
     )
+
+    @Test
+    fun libraryLongNames() = capture { LibrarySample(longNames) }
+
+    @Test
+    fun trimLongName() = capture { TrimSample(longNames[0]) }
 
     @Test
     fun widgetConfigLongNames() = capture { WidgetConfigSample(sounds = longNames) }
