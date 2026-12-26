@@ -10,6 +10,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Onglet *Sons* et réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
 - Découpage : un nom trop long pour le titre se termine par « … ».
 
+### Projet
+
+- Réglages d'un widget : écran découpé en trois fichiers, sans changement d'affichage.
+- Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).
+
 ## [1.5.2] - 2026-12-26
 
 ### Modifié

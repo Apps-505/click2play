@@ -1,3 +1,5 @@
+import io.gitlab.arturbosch.detekt.Detekt
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -132,6 +134,24 @@ detekt {
     source.setFrom(files("src"))
     parallel = true
 }
+
+// Longueur des écrans Compose : seuil différent, donc seconde passe, lancée par « detekt ».
+val detektCompose =
+    tasks.register<Detekt>("detektCompose") {
+        description = "Limite la longueur des fonctions Compose."
+        group = "verification"
+        config.setFrom(rootProject.file("config/detekt/detekt-compose.yml"))
+        setSource(files("src"))
+        // Résultat dans la console : les rapports restent ceux de « detekt ».
+        reports {
+            html.required.set(false)
+            xml.required.set(false)
+            txt.required.set(false)
+            sarif.required.set(false)
+            md.required.set(false)
+        }
+    }
+tasks.named("detekt") { dependsOn(detektCompose) }
 
 ktlint {
     // Moteur ktlint figé dans le catalogue de versions : un même code donne toujours le même verdict.

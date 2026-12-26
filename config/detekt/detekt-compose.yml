@@ -1,0 +1,10 @@
+# Fichier commun aux applis d'Apps-505. Référence : configs/detekt-compose.yml du repo standards.
+# Ne pas le modifier ici : la CI le compare à la référence (RULES.md, § 5).
+# Seconde passe de detekt (tâche detektCompose), sans la configuration par défaut : detekt n'accepte
+# qu'un seuil par règle, et detekt.yml exempte les fonctions @Composable de sa limite de 60 lignes.
+
+complexity:
+  LongMethod:
+    active: true
+    # Signalée à partir de 100 lignes.
+    threshold: 100
