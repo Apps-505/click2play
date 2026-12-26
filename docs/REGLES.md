@@ -59,6 +59,7 @@ Règles validées par le propriétaire le 2026-12-24.
 | Couleur de fond | bleu-violet, comme le logo | 16 couleurs proposées, ou une couleur libre |
 | Fichiers audio | aucun | Lus dans l'ordre choisi ; un même fichier peut y être plusieurs fois |
 
+- Le nom d'un son s'affiche en entier, sur plusieurs lignes s'il est long, dans la liste du widget comme dans la fenêtre *Ajouter des sons*.
 - Des fichiers peuvent être importés depuis cet écran : ils rejoignent la bibliothèque et restent à ajouter à la liste.
 - Quitter sans enregistrer demande une confirmation si un réglage a changé.
 - Si Android ferme l'application en arrière-plan avant l'enregistrement, les réglages en cours sont retrouvés au retour ([ADR 0021](adr/0021-saisie-gardee-par-android.md)). Fermer soi-même l'application (écran des applications récentes) les abandonne.

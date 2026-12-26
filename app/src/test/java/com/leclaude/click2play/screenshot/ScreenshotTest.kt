@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.leclaude.click2play.R
+import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSummary
@@ -33,6 +34,7 @@ import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
 import com.leclaude.click2play.feature.trim.TrimScreen
 import com.leclaude.click2play.feature.trim.TrimUiState
+import com.leclaude.click2play.feature.widgetconfig.AudioPickerContent
 import com.leclaude.click2play.feature.widgetconfig.PlaylistEntry
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigScreen
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigUiState
@@ -243,7 +245,7 @@ class ScreenshotTest {
     fun widgetConfigDark() = capture(darkTheme = true) { WidgetConfigSample() }
 
     @Composable
-    private fun WidgetConfigSample(icon: WidgetIcon = WidgetIcon.AppIcon) {
+    private fun WidgetConfigSample(icon: WidgetIcon = WidgetIcon.AppIcon, sounds: List<AudioClip> = clips) {
         WidgetConfigScreen(
             state = WidgetConfigUiState(
                 isLoading = false,
@@ -251,12 +253,12 @@ class ScreenshotTest {
                 name = "Jingles",
                 icon = icon,
                 playlist = listOf(
-                    PlaylistEntry(1, clips[1]),
-                    PlaylistEntry(2, clips[0]),
-                    PlaylistEntry(3, clips[1]),
+                    PlaylistEntry(1, sounds[1]),
+                    PlaylistEntry(2, sounds[0]),
+                    PlaylistEntry(3, sounds[1]),
                 ),
             ),
-            library = clips,
+            library = sounds,
             snackbarHostState = SnackbarHostState(),
             iconFile = { null },
             onClose = {},
@@ -276,6 +278,21 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
     fun widgetConfigFrench() = capture { WidgetConfigSample(WidgetIcon.Emoji("soccer_ball")) }
+
+    /** Noms qui commencent pareil : ils ne se distinguent que par leur fin. */
+    private val longNames = listOf(
+        clips[0].copy(displayName = "Applaudissements du public à la fin du premier concert de l'année"),
+        clips[1].copy(displayName = "Applaudissements du public à la fin du second concert de l'année"),
+    )
+
+    @Test
+    fun widgetConfigLongNames() = capture { WidgetConfigSample(sounds = longNames) }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun audioPickerLongNamesFrenchDark() = capture(darkTheme = true) {
+        AudioPickerContent(longNames, longNames.take(1), onSelect = {}, onImport = {}, Modifier.padding(24.dp))
+    }
 
     @Test
     @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")

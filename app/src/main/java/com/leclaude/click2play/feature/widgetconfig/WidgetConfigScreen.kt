@@ -263,7 +263,7 @@ fun WidgetConfigScreen(
                                 }
                             },
                         ) {
-                            Text(entry.clip.displayName, maxLines = 1)
+                            Text(entry.clip.displayName)
                         }
                     }
                 }
