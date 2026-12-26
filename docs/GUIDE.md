@@ -96,7 +96,7 @@ La position de pause est oubliée si Android ferme l'application en arrière-pla
 - Appui long sur le widget → **Reconfigurer** (crayon), sur les lanceurs qui le proposent ;
 - ou onglet **Widgets** de l'application → appui sur le widget.
 
-Si vous quittez les réglages sans enregistrer, l'application demande confirmation dès que quelque chose a changé.
+Si vous quittez les réglages sans enregistrer, l'application demande confirmation dès que quelque chose a changé. Si Android ferme l'application pendant que vous êtes ailleurs, vos réglages en cours sont retrouvés au retour. C'est aussi le cas d'un découpage.
 
 Si vous modifiez la liste de fichiers, la lecture recommence au début au prochain appui. Si le widget est en train de jouer, il continue avec l'ancienne liste : un premier appui le met en pause, le suivant lance la nouvelle liste depuis le début.
 

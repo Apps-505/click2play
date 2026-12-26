@@ -9,10 +9,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 - Widget : le cercle de lecture n'a plus de liseré sombre. Il devient noir quand la couleur ou l'image du widget est trop claire pour le blanc (ADR 0019).
 - Widget : le symbole ▶ a la même couleur que le cercle. Il devient blanc sur les couleurs vives, comme le rouge ou le bleu, où il était noir (ADR 0020).
+- Fenêtres : « Supprimer » (un son) et « Abandonner » (des changements) sont en rouge.
 
 ### Corrigé
 
 - Widget : plus de pixels visibles autour du rond et du cercle de lecture.
+- Réglages d'un widget et découpage : ce qui n'est pas encore enregistré est retrouvé si Android ferme l'application en arrière-plan (ADR 0021).
 
 ## [1.5.1] - 2026-12-25
 

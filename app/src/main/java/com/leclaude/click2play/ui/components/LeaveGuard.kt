@@ -42,7 +42,7 @@ fun DiscardChangesDialog(onStay: () -> Unit, onDiscard: () -> Unit) {
         onDismissRequest = onStay,
         title = { Text(stringResource(R.string.discard_title)) },
         text = { Text(stringResource(R.string.discard_message)) },
-        confirmButton = { TextButton(onClick = onDiscard) { Text(stringResource(R.string.action_discard)) } },
+        confirmButton = { DestructiveTextButton(stringResource(R.string.action_discard), onDiscard) },
         dismissButton = { TextButton(onClick = onStay) { Text(stringResource(R.string.action_stay)) } },
     )
 }

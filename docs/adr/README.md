@@ -26,5 +26,6 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0018](0018-fond-teinte.md) | Fond à la teinte de l'application | Acceptée |
 | [0019](0019-couleur-du-cercle.md) | Cercle de progression blanc ou noir, sans liseré | Acceptée (complétée par 0020) |
 | [0020](0020-symbole-et-cercle-de-meme-couleur.md) | Symbole ▶ et cercle de la même couleur | Acceptée |
+| [0021](0021-saisie-gardee-par-android.md) | Saisie non enregistrée gardée par Android | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

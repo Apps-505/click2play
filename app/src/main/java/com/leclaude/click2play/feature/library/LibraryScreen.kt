@@ -67,6 +67,7 @@ import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.core.util.DurationFormat
 import com.leclaude.click2play.domain.library.SortField
 import com.leclaude.click2play.domain.model.AudioClip
+import com.leclaude.click2play.ui.components.DestructiveTextButton
 import com.leclaude.click2play.ui.components.DuplicatesDialog
 import com.leclaude.click2play.ui.components.EmojiPickerDialog
 import com.leclaude.click2play.ui.components.EmojiTile
@@ -245,21 +246,26 @@ fun LibraryScreen(
         )
     }
     deleting?.let { clip ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.delete_confirm_title)) },
-            text = { Text(stringResource(R.string.delete_confirm_message, clip.displayName)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDelete(clip)
-                    deleting = null
-                }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) }
+        DeleteClipDialog(
+            name = clip.displayName,
+            onDismiss = { deleting = null },
+            onDelete = {
+                onDelete(clip)
+                deleting = null
             },
         )
     }
+}
+
+@Composable
+internal fun DeleteClipDialog(name: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_confirm_title)) },
+        text = { Text(stringResource(R.string.delete_confirm_message, name)) },
+        confirmButton = { DestructiveTextButton(stringResource(R.string.action_delete), onDelete) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @Composable

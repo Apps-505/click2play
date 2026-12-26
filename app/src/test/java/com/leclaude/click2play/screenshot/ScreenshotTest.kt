@@ -28,6 +28,7 @@ import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSummary
 import com.leclaude.click2play.domain.repository.DuplicateFile
+import com.leclaude.click2play.feature.library.DeleteClipDialog
 import com.leclaude.click2play.feature.library.LibraryScreen
 import com.leclaude.click2play.feature.library.LibraryUiState
 import com.leclaude.click2play.feature.trim.TrimScreen
@@ -198,8 +199,8 @@ class ScreenshotTest {
         )
     }
 
-    private fun captureDialog(content: @Composable () -> Unit) {
-        composeRule.setContent { Click2PlayTheme(darkTheme = false) { content() } }
+    private fun captureDialog(darkTheme: Boolean = false, content: @Composable () -> Unit) {
+        composeRule.setContent { Click2PlayTheme(darkTheme = darkTheme) { content() } }
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
@@ -210,6 +211,15 @@ class ScreenshotTest {
 
     @Test
     fun discardChanges() = captureDialog { DiscardChangesDialog(onStay = {}, onDiscard = {}) }
+
+    @Test
+    fun deleteSound() = captureDialog { DeleteClipDialog("Applaudissements", onDismiss = {}, onDelete = {}) }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun deleteSoundFrenchDark() = captureDialog(darkTheme = true) {
+        DeleteClipDialog("Applaudissements", onDismiss = {}, onDelete = {})
+    }
 
     @Test
     fun about() = captureDialog { AboutDialog(version = "1.2.0", onDismiss = {}) }

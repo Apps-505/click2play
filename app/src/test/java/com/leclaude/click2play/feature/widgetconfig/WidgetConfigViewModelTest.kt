@@ -14,10 +14,14 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class WidgetConfigViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private object NoRefresh : WidgetRefresher {
         override suspend fun refresh(appWidgetId: Int) = Unit
@@ -27,10 +31,14 @@ class WidgetConfigViewModelTest {
 
     private val clips = listOf(clip(1), clip(2))
 
+    private val handle = SavedStateHandle(mapOf(AppWidgetManager.EXTRA_APPWIDGET_ID to WIDGET))
+    private val library = FakeAudioLibraryRepository(clips)
+
+    /** Deux appels dans un test : le second reprend l'état gardé par Android, comme après une fermeture. */
     private fun TestScope.viewModel(vararg settings: WidgetSettings) = WidgetConfigViewModel(
-        SavedStateHandle(mapOf(AppWidgetManager.EXTRA_APPWIDGET_ID to WIDGET)),
+        handle,
         FakeWidgetRepository(*settings),
-        FakeAudioLibraryRepository(clips),
+        library,
         NoRefresh,
         backgroundScope,
     )
@@ -78,6 +86,63 @@ class WidgetConfigViewModelTest {
         val (first, second) = viewModel.state.value.playlist.map { it.key }
         viewModel.onMoveEntry(first, second)
         assertThat(viewModel.hasChanges).isTrue()
+    }
+
+    @Test
+    fun `unsaved settings come back after Android closes the app`() = runTest {
+        val saved = WidgetSettings(WIDGET, "Jingles", WidgetIcon.AppIcon, 1, clips)
+        viewModel(saved).apply {
+            onNameChange("Buzzers ")
+            onColorChange(2)
+            onEmojiSelected("bell")
+            onAddClips(listOf(clips.first()))
+        }
+
+        val state = viewModel(saved).state.value
+
+        assertThat(state.name).isEqualTo("Buzzers ")
+        assertThat(state.backgroundColorArgb).isEqualTo(2)
+        assertThat(state.icon).isEqualTo(WidgetIcon.Emoji("bell"))
+        assertThat(state.playlist.map { it.clip.id }).containsExactly(1L, 2L, 1L).inOrder()
+        assertThat(state.playlist.map { it.key }).containsNoDuplicates()
+        assertThat(state.isNew).isFalse()
+        assertThat(state.hasChanges).isTrue()
+    }
+
+    @Test
+    fun `a sound deleted meanwhile does not come back`() = runTest {
+        viewModel().onAddClips(clips)
+        library.delete(1)
+
+        assertThat(viewModel().state.value.playlist.map { it.clip.id }).containsExactly(2L)
+    }
+
+    @Test
+    fun `a removed icon does not come back`() = runTest {
+        viewModel().apply {
+            onEmojiSelected("bell")
+            onUseAppIcon()
+            onNameChange("Jingles")
+        }
+
+        val state = viewModel().state.value
+
+        assertThat(state.icon).isEqualTo(WidgetIcon.AppIcon)
+        assertThat(state.name).isEqualTo("Jingles")
+    }
+
+    @Test
+    fun `an imported image comes back only if its file is still there`() = runTest {
+        val image = WidgetIcon.Custom("photo.png")
+        val widgets = FakeWidgetRepository().apply { iconsDir = folder.root }
+
+        fun open() = WidgetConfigViewModel(handle, widgets, library, NoRefresh, backgroundScope)
+        SavedWidgetDraft(handle).write(WidgetConfigDraft(icon = image))
+        val file = folder.newFile(image.fileName)
+        assertThat(open().state.value.icon).isEqualTo(image)
+
+        file.delete()
+        assertThat(open().state.value.icon).isEqualTo(WidgetIcon.AppIcon)
     }
 
     private companion object {

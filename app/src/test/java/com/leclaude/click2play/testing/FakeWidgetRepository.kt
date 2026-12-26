@@ -34,9 +34,12 @@ class FakeWidgetRepository(vararg initial: WidgetSettings) : WidgetRepository {
         all.filterKeys { it in activeAppWidgetIds }
     }
 
+    /** Dossier des images importées. */
+    var iconsDir = File("")
+
     override suspend fun importIcon(uri: Uri) = WidgetIcon.Custom("icon.png")
 
     override suspend fun deleteIconFile(icon: WidgetIcon.Custom) = Unit
 
-    override fun fileOf(icon: WidgetIcon.Custom) = File(icon.fileName)
+    override fun fileOf(icon: WidgetIcon.Custom) = File(iconsDir, icon.fileName)
 }
