@@ -25,7 +25,7 @@ internal class DiscImage private constructor(val bitmap: Bitmap, val circleArgb:
                 drawColor(backgroundArgb)
                 drawBitmap(source, 0f, 0f, null)
             }
-            return DiscImage(bitmap, ColorUtils.circleColorFor(pixelsUnderCircle(bitmap)))
+            return DiscImage(bitmap, ColorUtils.contentColorFor(pixelsUnderCircle(bitmap)))
         }
 
         /** Le rond montre le plus grand carré centré de l'image. */

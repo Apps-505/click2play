@@ -23,22 +23,17 @@ object ColorUtils {
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
-    /** Couleur de texte (noir ou blanc) la plus lisible sur le fond [backgroundArgb]. */
-    fun contentColorFor(backgroundArgb: Int): Int {
-        val l = relativeLuminance(backgroundArgb)
-        val contrastWithWhite = 1.05 / (l + 0.05)
-        val contrastWithBlack = (l + 0.05) / 0.05
-        return if (contrastWithWhite >= contrastWithBlack) WHITE else BLACK
-    }
+    /** Couleur d'un symbole ou du cercle de progression (blanc ou noir) sur le fond uni [backgroundArgb]. */
+    fun contentColorFor(backgroundArgb: Int): Int = contentColorFor(listOf(backgroundArgb))
 
     /**
-     * Couleur du cercle de progression posé sur [backgrounds], les couleurs qu'il recouvre : blanc s'il se voit
-     * assez presque partout, sinon la plus visible des deux.
+     * Couleur d'un dessin posé sur [backgrounds], les couleurs qu'il recouvre : blanc s'il se voit assez presque
+     * partout, sinon la plus visible des deux.
      */
-    fun circleColorFor(backgrounds: List<Int>): Int {
+    fun contentColorFor(backgrounds: List<Int>): Int {
         val luminances = backgrounds.map(::relativeLuminance)
 
-        // Contraste atteint sur 90 % du cercle : un petit détail ne décide pas de tout.
+        // Contraste atteint sur 90 % du dessin : un petit détail ne décide pas de tout.
         fun worstContrast(contrast: (Double) -> Double) = luminances.map(contrast).sorted()[backgrounds.size / 10]
         val white = worstContrast { 1.05 / (it + 0.05) }
         val black = worstContrast { (it + 0.05) / 0.05 }

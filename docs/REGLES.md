@@ -69,7 +69,7 @@ Règles validées par le propriétaire le 2026-12-24.
 - Toujours rond, à la plus grande taille possible dans sa place ([ADR 0012](adr/0012-widget-toujours-rond.md)).
 - Une image remplit tout le rond, coins coupés ; la couleur de fond ne se voit que sous ses parties transparentes.
 - Un emoji garde ses couleurs, posé au centre de la couleur de fond.
-- Le symbole ▶ est noir ou blanc, selon ce qui se lit le mieux sur la couleur de fond.
+- Le symbole ▶ est **blanc** s'il se voit assez (contraste d'au moins 3) sur la couleur de fond, sinon noir : toujours de la même couleur que le cercle de progression ([ADR 0020](adr/0020-symbole-et-cercle-de-meme-couleur.md)).
 - Le nom s'affiche sous le rond, sur une ligne, si le widget mesure au moins 100 dp de haut.
 - Un widget sans réglages affiche « Appuyer pour configurer » ; un appui ouvre ses réglages.
 

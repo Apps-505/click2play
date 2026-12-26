@@ -25,25 +25,18 @@ class ColorUtilsTest {
     }
 
     @Test
-    fun `text is white on dark backgrounds and black on light ones`() {
-        assertThat(ColorUtils.contentColorFor(0xFF212121.toInt())).isEqualTo(ColorUtils.WHITE)
+    fun `symbols and circle stay white while it is visible enough`() {
         assertThat(ColorUtils.contentColorFor(0xFF3949AB.toInt())).isEqualTo(ColorUtils.WHITE)
-        assertThat(ColorUtils.contentColorFor(0xFFFFFFFF.toInt())).isEqualTo(ColorUtils.BLACK)
+        assertThat(ColorUtils.contentColorFor(RED)).isEqualTo(ColorUtils.WHITE)
         assertThat(ColorUtils.contentColorFor(0xFFFDD835.toInt())).isEqualTo(ColorUtils.BLACK)
-    }
-
-    @Test
-    fun `the circle stays white while it is visible enough`() {
-        assertThat(ColorUtils.circleColorFor(listOf(RED))).isEqualTo(ColorUtils.WHITE)
-        assertThat(ColorUtils.circleColorFor(listOf(0xFFFDD835.toInt()))).isEqualTo(ColorUtils.BLACK)
-        assertThat(ColorUtils.circleColorFor(listOf(ColorUtils.WHITE))).isEqualTo(ColorUtils.BLACK)
+        assertThat(ColorUtils.contentColorFor(ColorUtils.WHITE)).isEqualTo(ColorUtils.BLACK)
     }
 
     @Test
     fun `the circle color depends on where it is the least visible, small details aside`() {
-        assertThat(ColorUtils.circleColorFor(List(80) { RED } + List(20) { ColorUtils.WHITE }))
+        assertThat(ColorUtils.contentColorFor(List(80) { RED } + List(20) { ColorUtils.WHITE }))
             .isEqualTo(ColorUtils.BLACK)
-        assertThat(ColorUtils.circleColorFor(List(95) { RED } + List(5) { ColorUtils.WHITE }))
+        assertThat(ColorUtils.contentColorFor(List(95) { RED } + List(5) { ColorUtils.WHITE }))
             .isEqualTo(ColorUtils.WHITE)
     }
 
