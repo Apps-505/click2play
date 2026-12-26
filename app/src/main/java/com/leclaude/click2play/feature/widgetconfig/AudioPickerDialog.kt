@@ -48,51 +48,11 @@ fun AudioPickerDialog(
     onImport: () -> Unit,
 ) {
     val selection = remember { mutableStateListOf<AudioClip>() }
-    var search by remember { mutableStateOf("") }
-    val visible =
-        remember(library, search) {
-            LibraryQuery(search = search, sortField = SortField.NAME, ascending = true).apply(library)
-        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.config_add_files)) },
-        text = {
-            Column {
-                SearchField(
-                    value = search,
-                    onValueChange = { search = it },
-                    placeholder = stringResource(R.string.library_search_hint),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TextButton(onClick = onImport) {
-                    Icon(Icons.Rounded.Add, contentDescription = null)
-                    Text(stringResource(R.string.config_import_from_files))
-                }
-                if (library.isEmpty()) {
-                    Text(
-                        stringResource(R.string.library_empty_title),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(visible, key = { it.id }) { clip ->
-                        val count = selection.count { it.id == clip.id }
-                        ListItem(
-                            onClick = { selection += clip },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            leadingContent = { EmojiTile(clip.emoji, size = 40.dp) },
-                            supportingContent = { Text(DurationFormat.short(clip.durationMs)) },
-                            trailingContent = {
-                                if (count > 0) Badge { Text("×$count") } else Icon(Icons.Rounded.Add, null)
-                            },
-                        ) {
-                            Text(clip.displayName, maxLines = 1)
-                        }
-                    }
-                }
-            }
-        },
+        text = { AudioPickerContent(library, selection, onSelect = { selection += it }, onImport) },
         confirmButton = {
             TextButton(onClick = { onConfirm(selection.toList()) }, enabled = selection.isNotEmpty()) {
                 Text(
@@ -113,4 +73,53 @@ fun AudioPickerDialog(
             }
         },
     )
+}
+
+@Composable
+internal fun AudioPickerContent(
+    library: List<AudioClip>,
+    selection: List<AudioClip>,
+    onSelect: (AudioClip) -> Unit,
+    onImport: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var search by remember { mutableStateOf("") }
+    val visible =
+        remember(library, search) {
+            LibraryQuery(search = search, sortField = SortField.NAME, ascending = true).apply(library)
+        }
+    Column(modifier) {
+        SearchField(
+            value = search,
+            onValueChange = { search = it },
+            placeholder = stringResource(R.string.library_search_hint),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(onClick = onImport) {
+            Icon(Icons.Rounded.Add, contentDescription = null)
+            Text(stringResource(R.string.config_import_from_files))
+        }
+        if (library.isEmpty()) {
+            Text(
+                stringResource(R.string.library_empty_title),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        LazyColumn(Modifier.heightIn(max = 360.dp)) {
+            items(visible, key = { it.id }) { clip ->
+                val count = selection.count { it.id == clip.id }
+                ListItem(
+                    onClick = { onSelect(clip) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    leadingContent = { EmojiTile(clip.emoji, size = 40.dp) },
+                    supportingContent = { Text(DurationFormat.short(clip.durationMs)) },
+                    trailingContent = {
+                        if (count > 0) Badge { Text("×$count") } else Icon(Icons.Rounded.Add, null)
+                    },
+                ) {
+                    Text(clip.displayName)
+                }
+            }
+        }
+    }
 }
