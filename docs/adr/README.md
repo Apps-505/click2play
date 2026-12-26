@@ -18,11 +18,12 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0010](0010-injection-koin.md) | Injection de dépendances avec Koin | Acceptée |
 | [0011](0011-ci-allegee-sur-les-pr.md) | CI allégée sur les PR | Acceptée |
 | [0012](0012-widget-toujours-rond.md) | Widget toujours rond | Acceptée |
-| [0013](0013-cercle-de-progression.md) | Cercle de progression dessiné par une barre native | Acceptée |
+| [0013](0013-cercle-de-progression.md) | Cercle de progression dessiné par une barre native | Acceptée (couleurs remplacées par 0019) |
 | [0014](0014-logo-et-couleurs-accordees.md) | Logo « bouton sonore » et couleurs accordées | Acceptée |
 | [0015](0015-choix-clair-ou-sombre.md) | Choix de l'affichage clair ou sombre | Acceptée |
 | [0016](0016-emojis-et-ambiance-chaleureuse.md) | Emojis fournis et ambiance chaleureuse | Acceptée (fond crème remplacé par 0018) |
 | [0017](0017-lecture-avec-exoplayer.md) | Lecture des widgets avec ExoPlayer | Acceptée |
 | [0018](0018-fond-teinte.md) | Fond à la teinte de l'application | Acceptée |
+| [0019](0019-couleur-du-cercle.md) | Cercle de progression blanc ou noir, sans liseré | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

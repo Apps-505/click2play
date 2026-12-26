@@ -58,6 +58,7 @@ class Click2PlayWidget :
                             backgroundArgb = it.backgroundColorArgb,
                             icon = (it.icon as? WidgetIcon.Custom)?.let { icon ->
                                 BitmapFactory.decodeFile(repository.fileOf(icon).absolutePath)
+                                    ?.let { image -> DiscImage.of(image, it.backgroundColorArgb) }
                             },
                             emoji = (it.icon as? WidgetIcon.Emoji)?.let { icon -> Emojis.find(icon.id) },
                         )

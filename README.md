@@ -9,7 +9,7 @@ Application Android qui crée des **widgets d'écran d'accueil** lisant une list
   - pendant la lecture : pause (la notification propose Reprendre et Arrêter) ;
   - double appui (moins de 0,4 s) : relance depuis le premier fichier ;
   - un appui sur un autre widget met le premier en pause et lance le second ; chaque widget garde sa position tant que l'application reste en mémoire.
-- Un cercle blanc autour du widget indique l'avancée de la lecture dans la playlist.
+- Un cercle blanc ou noir, selon le fond, autour du widget indique l'avancée de la lecture dans la playlist.
 - La bibliothèque donne un emoji à chaque son et permet de rechercher, trier (nom, date d'ajout), écouter, renommer, changer l'emoji, **découper** (nouveau fichier, original conservé) et supprimer (refusé si le fichier est utilisé par un widget).
 
 ## Prérequis

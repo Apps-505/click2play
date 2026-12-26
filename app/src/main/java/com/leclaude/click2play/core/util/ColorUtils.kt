@@ -31,6 +31,23 @@ object ColorUtils {
         return if (contrastWithWhite >= contrastWithBlack) WHITE else BLACK
     }
 
+    /**
+     * Couleur du cercle de progression posé sur [backgrounds], les couleurs qu'il recouvre : blanc s'il se voit
+     * assez presque partout, sinon la plus visible des deux.
+     */
+    fun circleColorFor(backgrounds: List<Int>): Int {
+        val luminances = backgrounds.map(::relativeLuminance)
+
+        // Contraste atteint sur 90 % du cercle : un petit détail ne décide pas de tout.
+        fun worstContrast(contrast: (Double) -> Double) = luminances.map(contrast).sorted()[backgrounds.size / 10]
+        val white = worstContrast { 1.05 / (it + 0.05) }
+        val black = worstContrast { (it + 0.05) / 0.05 }
+        return if (white >= MIN_GRAPHIC_CONTRAST || white >= black) WHITE else BLACK
+    }
+
+    /** Contraste minimal d'un élément graphique avec son fond (WCAG 2.x, critère 1.4.11). */
+    private const val MIN_GRAPHIC_CONTRAST = 3.0
+
     /** Couleurs de fond proposées par défaut. */
     val PALETTE: List<Int> =
         listOf(

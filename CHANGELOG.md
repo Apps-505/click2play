@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Modifié
+
+- Widget : le cercle de lecture n'a plus de liseré sombre. Il devient noir quand la couleur ou l'image du widget est trop claire pour le blanc (ADR 0019).
+
+### Corrigé
+
+- Widget : plus de pixels visibles autour du rond et du cercle de lecture.
+
 ## [1.5.1] - 2026-12-25
 
 ### Modifié

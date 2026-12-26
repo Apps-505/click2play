@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cercle blanc sur un anneau sombre un peu plus large : visible sur toute image et tout fond.
-     Les rayons et épaisseurs sont des fractions de la largeur : largeur / ratio. -->
+<!-- Cercle blanc. Ce qui reste à lire est en sombre, à peine plus fin pour ne pas dépasser sous le blanc.
+     L'ensemble est en retrait du bord du rond (47,5 % de la largeur au lieu de 50 %).
+     Les rayons et épaisseurs sont des fractions de la largeur : largeur / ratio.
+     Mêmes dimensions dans widget_progress_ring_dark.xml ; rayon moyen repris dans WidgetLayout. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape
-            android:innerRadiusRatio="2.299"
+            android:innerRadiusRatio="2.294"
             android:shape="ring"
-            android:thicknessRatio="15.38"
+            android:thicknessRatio="27.78"
             android:useLevel="false">
             <solid android:color="#99000000" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <shape
-            android:innerRadiusRatio="2.235"
+            android:innerRadiusRatio="2.309"
             android:shape="ring"
-            android:thicknessRatio="25"
+            android:thicknessRatio="23.81"
             android:useLevel="true">
             <solid android:color="#FFFFFFFF" />
         </shape>

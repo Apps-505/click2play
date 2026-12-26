@@ -31,4 +31,23 @@ class ColorUtilsTest {
         assertThat(ColorUtils.contentColorFor(0xFFFFFFFF.toInt())).isEqualTo(ColorUtils.BLACK)
         assertThat(ColorUtils.contentColorFor(0xFFFDD835.toInt())).isEqualTo(ColorUtils.BLACK)
     }
+
+    @Test
+    fun `the circle stays white while it is visible enough`() {
+        assertThat(ColorUtils.circleColorFor(listOf(RED))).isEqualTo(ColorUtils.WHITE)
+        assertThat(ColorUtils.circleColorFor(listOf(0xFFFDD835.toInt()))).isEqualTo(ColorUtils.BLACK)
+        assertThat(ColorUtils.circleColorFor(listOf(ColorUtils.WHITE))).isEqualTo(ColorUtils.BLACK)
+    }
+
+    @Test
+    fun `the circle color depends on where it is the least visible, small details aside`() {
+        assertThat(ColorUtils.circleColorFor(List(80) { RED } + List(20) { ColorUtils.WHITE }))
+            .isEqualTo(ColorUtils.BLACK)
+        assertThat(ColorUtils.circleColorFor(List(95) { RED } + List(5) { ColorUtils.WHITE }))
+            .isEqualTo(ColorUtils.WHITE)
+    }
+
+    private companion object {
+        const val RED = 0xFFE53935.toInt()
+    }
 }
