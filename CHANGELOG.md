@@ -7,7 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ### Corrigé
 
-- Réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
+- Onglet *Sons* et réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
+- Découpage : un nom trop long pour le titre se termine par « … ».
 
 ## [1.5.2] - 2026-12-26
 
