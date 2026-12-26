@@ -17,12 +17,15 @@ import com.leclaude.click2play.domain.repository.WidgetRefresher
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -36,7 +39,7 @@ import java.io.File
  */
 data class PlaylistEntry(val key: Long, val clip: AudioClip)
 
-/** Réglages à l'ouverture de l'écran, pour savoir s'ils ont changé. */
+/** Réglages d'un widget : à l'ouverture de l'écran, pour savoir s'ils ont changé, ou en cours de saisie. */
 data class WidgetConfigDraft(
     val name: String = "",
     val icon: WidgetIcon = WidgetIcon.AppIcon,
@@ -56,10 +59,12 @@ data class WidgetConfigUiState(
     val duplicates: List<DuplicateFile> = emptyList(),
     val initial: WidgetConfigDraft = WidgetConfigDraft(),
 ) {
+    val draft: WidgetConfigDraft
+        get() = WidgetConfigDraft(name, icon, backgroundColorArgb, playlist.map { it.clip.id })
+
     /** Vrai si quitter ferait perdre un réglage ; un changement annulé à la main n'en est pas un. */
     val hasChanges: Boolean
-        get() = !isLoading &&
-            WidgetConfigDraft(name.trim(), icon, backgroundColorArgb, playlist.map { it.clip.id }) != initial
+        get() = !isLoading && draft.copy(name = name.trim()) != initial
 
     /** Le nom est facultatif : seule une playlist non vide est exigée. */
     val canSave: Boolean get() = !isLoading && !isBusy && playlist.isNotEmpty()
@@ -110,29 +115,37 @@ constructor(
     private val pendingIcons = mutableSetOf<WidgetIcon.Custom>()
     private var savedIcon: WidgetIcon? = null
 
+    private val savedDraft = SavedWidgetDraft(savedStateHandle)
+
+    /** Une image ou des sons choisis hors de l'application peuvent arriver avant la fin de ce chargement. */
+    private val loading: Job = viewModelScope.launch {
+        val existing = widgetRepository.getSettings(appWidgetId)
+        savedIcon = existing?.icon
+        val initial = existing?.toDraft() ?: WidgetConfigDraft()
+        // Si Android n'a fermé que l'écran, onCleared a effacé l'image importée.
+        val draft = savedDraft.read()?.let {
+            if (iconFile(it.icon)?.exists() == false) it.copy(icon = initial.icon) else it
+        }
+        // Image importée avant la fermeture de l'application, pas encore enregistrée.
+        (draft?.icon as? WidgetIcon.Custom)?.takeIf { it != savedIcon }?.let { pendingIcons += it }
+        // Un son supprimé entre-temps n'est pas repris.
+        val playlist = draft?.clipIds?.mapNotNull { libraryRepository.getClip(it) } ?: existing?.playlist.orEmpty()
+        val shown = draft ?: initial
+        _state.value = WidgetConfigUiState(
+            isLoading = false,
+            isNew = existing == null,
+            name = shown.name,
+            icon = shown.icon,
+            backgroundColorArgb = shown.backgroundColorArgb,
+            playlist = playlist.map { PlaylistEntry(nextKey++, it) },
+            initial = initial,
+        )
+    }
+
     init {
         viewModelScope.launch {
-            val existing = widgetRepository.getSettings(appWidgetId)
-            savedIcon = existing?.icon
-            _state.value =
-                if (existing == null) {
-                    WidgetConfigUiState(isLoading = false, isNew = true)
-                } else {
-                    WidgetConfigUiState(
-                        isLoading = false,
-                        isNew = false,
-                        name = existing.name,
-                        icon = existing.icon,
-                        backgroundColorArgb = existing.backgroundColorArgb,
-                        playlist = existing.playlist.map { PlaylistEntry(nextKey++, it) },
-                        initial = WidgetConfigDraft(
-                            name = existing.name.trim(),
-                            icon = existing.icon,
-                            backgroundColorArgb = existing.backgroundColorArgb,
-                            clipIds = existing.playlist.map { it.id },
-                        ),
-                    )
-                }
+            loading.join()
+            _state.map { it.draft }.distinctUntilChanged().collect(savedDraft::write)
         }
     }
 
@@ -148,6 +161,7 @@ constructor(
     fun onIconPicked(uri: Uri?) {
         uri ?: return
         viewModelScope.launch {
+            loading.join()
             _state.update { it.copy(isBusy = true) }
             try {
                 val icon = widgetRepository.importIcon(uri)
@@ -197,6 +211,7 @@ constructor(
     private fun importAudio(uris: List<Uri>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
+            loading.join()
             _state.update { it.copy(isBusy = true) }
             try {
                 val result = libraryRepository.import(uris, allowDuplicates)
@@ -256,3 +271,5 @@ constructor(
         const val TAG = "WidgetConfigVM"
     }
 }
+
+private fun WidgetSettings.toDraft() = WidgetConfigDraft(name.trim(), icon, backgroundColorArgb, playlist.map { it.id })

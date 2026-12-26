@@ -143,7 +143,7 @@ Le nom est demandé à l'enregistrement ; `CopyNameGenerator` propose « Nom (2)
 ## Faire évoluer l'application
 
 - **Doublon à l'import** : `DefaultAudioLibraryRepository` compare le contenu du fichier copié à ceux de même taille (`size_bytes`), sans empreinte en base. Un doublon n'est pas gardé ; s'il est accepté, il est relu depuis son `Uri`, dont l'accès dure autant que l'écran.
-- **Écran à enregistrer** : `leaveGuard` (`ui/components`) demande confirmation avant de quitter, d'après la propriété `hasChanges` de l'état.
+- **Écran à enregistrer** : `leaveGuard` (`ui/components`) demande confirmation avant de quitter, d'après la propriété `hasChanges` de l'état. La saisie en cours est gardée dans le `SavedStateHandle` (`SavedWidgetDraft`, `TrimViewModel`), pour survivre à une fermeture par Android ([ADR 0021](adr/0021-saisie-gardee-par-android.md)). Bouton qui efface : `DestructiveTextButton`.
 - **Nouvel écran** : créer `feature/<nom>/` avec `<Nom>Screen.kt` (Route + Screen sans état) et `<Nom>ViewModel.kt`, déclarer le ViewModel dans `feature/di/ViewModelModule.kt`, puis ajouter la destination dans `ui/navigation/Click2PlayNavHost.kt`.
 - **Nouvelle source de données** (cloud, synchronisation) : nouvelle implémentation des interfaces du domaine, déclarée dans `repositoryModule` (`data/di/DataModule.kt`). Les ViewModels ne changent pas.
 - **Schéma Room** : incrémenter `Click2PlayDatabase.version` et ajouter une migration ; le schéma exporté dans `app/schemas/` sert aux tests de migration ; il est enregistré par le workflow « Captures de référence » et vérifié par la CI.

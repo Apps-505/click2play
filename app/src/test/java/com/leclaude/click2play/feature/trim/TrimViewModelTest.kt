@@ -25,7 +25,9 @@ class TrimViewModelTest {
     private val player = FakePreviewPlayer()
 
     private fun viewModel(waveform: FakeWaveformExtractor = FakeWaveformExtractor(), clipId: Long = CLIP_ID) =
-        TrimViewModel(SavedStateHandle(mapOf(TrimViewModel.ARG_CLIP_ID to clipId)), repository, waveform, player)
+        TrimViewModel(handle(clipId), repository, waveform, player)
+
+    private fun handle(clipId: Long = CLIP_ID) = SavedStateHandle(mapOf(TrimViewModel.ARG_CLIP_ID to clipId))
 
     @Test
     fun `selects the whole clip and shows its waveform`() = runTest {
@@ -76,6 +78,21 @@ class TrimViewModelTest {
         assertThat(viewModel.state.value.hasChanges).isTrue()
         viewModel.onStartChange(0)
         assertThat(viewModel.state.value.hasChanges).isFalse()
+    }
+
+    @Test
+    fun `the selection comes back after Android closes the app`() = runTest {
+        val handle = handle()
+        TrimViewModel(handle, repository, FakeWaveformExtractor(), player).apply {
+            onStartChange(200)
+            onEndChange(600)
+        }
+
+        val state = TrimViewModel(handle, repository, FakeWaveformExtractor(), player).state.value
+
+        assertThat(state.startMs).isEqualTo(200)
+        assertThat(state.endMs).isEqualTo(600)
+        assertThat(state.hasChanges).isTrue()
     }
 
     @Test

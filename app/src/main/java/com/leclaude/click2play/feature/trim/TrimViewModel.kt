@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -78,7 +80,7 @@ sealed interface TrimEvent {
 
 class TrimViewModel
 constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: AudioLibraryRepository,
     private val waveformExtractor: WaveformExtractor,
     private val previewPlayer: PreviewPlayer,
@@ -96,9 +98,25 @@ constructor(
     init {
         viewModelScope.launch {
             val clip = repository.getClip(clipId) ?: return@launch
-            _state.update { it.copy(clip = clip, startMs = 0, endMs = clip.durationMs) }
+            val (startMs, endMs) = savedSelection(clip) ?: (0L to clip.durationMs)
+            _state.update { it.copy(clip = clip, startMs = startMs, endMs = endMs) }
+            launch { saveSelection() }
             loadWaveform(clip)
         }
+    }
+
+    /** Sélection laissée à la fermeture de l'application par Android, si elle convient encore au fichier. */
+    private fun savedSelection(clip: AudioClip): Pair<Long, Long>? {
+        val startMs = savedStateHandle.get<Long>(KEY_START)
+        val endMs = savedStateHandle.get<Long>(KEY_END)
+        if (startMs == null || endMs == null) return null
+        val isValid = startMs >= 0 && endMs <= clip.durationMs && endMs - startMs >= TrimSelection.MIN_SELECTION_MS
+        return (startMs to endMs).takeIf { isValid }
+    }
+
+    private suspend fun saveSelection() = state.map { it.startMs to it.endMs }.distinctUntilChanged().collect {
+        savedStateHandle[KEY_START] = it.first
+        savedStateHandle[KEY_END] = it.second
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -215,6 +233,8 @@ constructor(
         /** Pas des boutons d'ajustement fin. */
         const val NUDGE_STEP_MS = 100L
         private const val TAG = "TrimViewModel"
+        private const val KEY_START = "selectionStart"
+        private const val KEY_END = "selectionEnd"
         private const val PREVIEW_KEY = "trim"
         private const val PLAYHEAD_TICK_MS = 40L
     }

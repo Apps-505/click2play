@@ -13,6 +13,8 @@ private fun ColorScheme.unreadable(): List<String> = listOf(
     Triple("onSurface", onSurface, listOf(surface, surfaceVariant, surfaceContainerLowest)),
     Triple("onSurfaceVariant", onSurfaceVariant, listOf(surface, surfaceVariant, surfaceContainerLowest)),
     Triple("primary", primary, listOf(surface, surfaceContainerLowest)),
+    // Boutons rouges, dans les fenêtres.
+    Triple("error", error, listOf(surfaceContainerHigh)),
     Triple("onPrimary", onPrimary, listOf(primary)),
     Triple("onPrimaryContainer", onPrimaryContainer, listOf(primaryContainer)),
     Triple("onSecondaryContainer", onSecondaryContainer, listOf(secondaryContainer)),
