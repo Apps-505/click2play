@@ -24,6 +24,7 @@ et l'ancienne passe au statut « Remplacée par … ».
 | [0016](0016-emojis-et-ambiance-chaleureuse.md) | Emojis fournis et ambiance chaleureuse | Acceptée (fond crème remplacé par 0018) |
 | [0017](0017-lecture-avec-exoplayer.md) | Lecture des widgets avec ExoPlayer | Acceptée |
 | [0018](0018-fond-teinte.md) | Fond à la teinte de l'application | Acceptée |
-| [0019](0019-couleur-du-cercle.md) | Cercle de progression blanc ou noir, sans liseré | Acceptée |
+| [0019](0019-couleur-du-cercle.md) | Cercle de progression blanc ou noir, sans liseré | Acceptée (complétée par 0020) |
+| [0020](0020-symbole-et-cercle-de-meme-couleur.md) | Symbole ▶ et cercle de la même couleur | Acceptée |
 
 Modèle d'une nouvelle fiche : [template.md](template.md).

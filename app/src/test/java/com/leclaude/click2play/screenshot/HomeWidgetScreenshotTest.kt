@@ -65,6 +65,7 @@ class HomeWidgetScreenshotTest {
             Sample(WidgetUiState("", PURPLE, icon = null, progressStep = 0), width = 70, height = 86),
             Sample(WidgetUiState("", PURPLE, icon = null, progressStep = HALF), width = 70, height = 86),
             Sample(WidgetUiState("", PURPLE, photo(PURPLE), WidgetProgress.STEPS), width = 70, height = 86),
+            Sample(WidgetUiState("", RED, icon = null, progressStep = HALF), width = 70, height = 86),
         ),
         listOf(
             Sample(WidgetUiState("", Color.WHITE, icon = null, progressStep = HALF / 2), width = 70, height = 86),
@@ -133,6 +134,7 @@ class HomeWidgetScreenshotTest {
         const val MARGIN_DP = 8
         const val HALF = WidgetProgress.STEPS / 2
         const val PURPLE = 0xFF8E24AA.toInt()
+        const val RED = 0xFFE53935.toInt()
         const val YELLOW = 0xFFFDD835.toInt()
         const val DARK_WALLPAPER = 0xFF0E2A33.toInt()
         const val LIGHT_WALLPAPER = Color.LTGRAY

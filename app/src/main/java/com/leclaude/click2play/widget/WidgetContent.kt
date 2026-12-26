@@ -125,12 +125,12 @@ private fun Disc(
                 provider = ImageProvider(R.drawable.ic_widget_default),
                 contentDescription = description,
                 modifier = GlanceModifier.fillMaxSize().padding(diameter * WidgetLayout.ICON_PADDING_RATIO),
-                // Symbole teinté en noir ou en blanc, pour rester lisible sur tout fond.
+                // Symbole blanc ou noir, comme le cercle de progression.
                 colorFilter = ColorFilter.tint(ColorProvider(Color(ColorUtils.contentColorFor(backgroundArgb)))),
             )
         }
         if (progressStep != null) {
-            val circleArgb = icon?.circleArgb ?: ColorUtils.circleColorFor(listOf(backgroundArgb))
+            val circleArgb = icon?.circleArgb ?: ColorUtils.contentColorFor(backgroundArgb)
             val layout = if (circleArgb == ColorUtils.WHITE) R.layout.widget_progress else R.layout.widget_progress_dark
             AndroidRemoteViews(
                 remoteViews = RemoteViews(LocalContext.current.packageName, layout).apply {
