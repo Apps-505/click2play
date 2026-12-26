@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.5.2] - 2026-12-26
+
 ### Modifié
 
 - Widget : le cercle de lecture n'a plus de liseré sombre. Il devient noir quand la couleur ou l'image du widget est trop claire pour le blanc (ADR 0019).
@@ -151,7 +153,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.5.1...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/Apps-505/click2play/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/Apps-505/click2play/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/Apps-505/click2play/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/Apps-505/click2play/compare/v1.4.0...v1.4.1
