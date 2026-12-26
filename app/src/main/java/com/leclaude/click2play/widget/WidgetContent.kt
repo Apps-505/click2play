@@ -1,7 +1,6 @@
 package com.leclaude.click2play.widget
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -44,7 +43,7 @@ import com.leclaude.click2play.media.playback.WidgetProgress
 internal data class WidgetUiState(
     val name: String,
     val backgroundArgb: Int,
-    val icon: Bitmap?,
+    val icon: DiscImage?,
     val progressStep: Int? = null,
     val emoji: Emoji? = null,
 )
@@ -90,21 +89,30 @@ internal fun WidgetContent(state: WidgetUiState?, clickAction: Action) {
 /** Rond de couleur, avec l'image de l'utilisateur, un emoji ou le symbole de lecture, et cercle de progression. */
 @Composable
 private fun Disc(
-    icon: Bitmap?,
+    icon: DiscImage?,
     emoji: Emoji?,
     progressStep: Int?,
     backgroundArgb: Int,
     diameter: Dp,
     description: String,
 ) {
-    val round = GlanceModifier.size(diameter).cornerRadius(diameter / 2)
-    Box(modifier = round.background(Color(backgroundArgb)), contentAlignment = Alignment.Center) {
+    // Un seul dessin au bord du rond : deux bords lissés au même endroit laissent dépasser des pixels de couleur.
+    val square = GlanceModifier.size(diameter)
+    val disc = if (icon == null) {
+        square.background(
+            imageProvider = ImageProvider(R.drawable.widget_disc),
+            colorFilter = ColorFilter.tint(ColorProvider(Color(backgroundArgb))),
+        )
+    } else {
+        square
+    }
+    Box(modifier = disc, contentAlignment = Alignment.Center) {
         if (icon != null) {
             Image(
-                provider = ImageProvider(icon),
+                provider = ImageProvider(icon.bitmap),
                 contentDescription = description,
                 contentScale = ContentScale.Crop,
-                modifier = round,
+                modifier = square.cornerRadius(diameter / 2),
             )
         } else if (emoji != null) {
             Image(
@@ -122,8 +130,10 @@ private fun Disc(
             )
         }
         if (progressStep != null) {
+            val circleArgb = icon?.circleArgb ?: ColorUtils.circleColorFor(listOf(backgroundArgb))
+            val layout = if (circleArgb == ColorUtils.WHITE) R.layout.widget_progress else R.layout.widget_progress_dark
             AndroidRemoteViews(
-                remoteViews = RemoteViews(LocalContext.current.packageName, R.layout.widget_progress).apply {
+                remoteViews = RemoteViews(LocalContext.current.packageName, layout).apply {
                     setProgressBar(R.id.widget_progress, WidgetProgress.STEPS, progressStep, false)
                 },
                 modifier = GlanceModifier.size(diameter),
@@ -152,6 +162,9 @@ object WidgetLayout {
 
     /** Marge autour d'un emoji : il ne touche jamais le cercle de progression. */
     const val EMOJI_PADDING_RATIO = 0.21f
+
+    /** Rayon du milieu du trait du cercle de progression, en proportion du diamètre (`widget_progress_ring.xml`). */
+    const val CIRCLE_RADIUS_RATIO = 0.454f
 
     fun showsLabel(label: String, widgetHeight: Dp): Boolean = label.isNotBlank() && widgetHeight >= LABEL_MIN_HEIGHT
 }

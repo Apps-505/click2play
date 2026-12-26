@@ -69,7 +69,7 @@ Le widget est toujours rond. Il peut être redimensionné comme les autres (appu
 | Double appui (rapide) | Recommence au premier fichier |
 | Appui sur un autre widget | Met le premier en pause et lance le second ; chacun garde sa position |
 
-Un **cercle blanc** se dessine autour du widget pendant la lecture. Il part du haut, tourne dans le sens des aiguilles d'une montre et mesure l'avancée dans **toute la liste** de fichiers.
+Un **cercle blanc** se dessine autour du widget pendant la lecture ; il est **noir** si la couleur ou l'image du widget est trop claire. Il part du haut, tourne dans le sens des aiguilles d'une montre et mesure l'avancée dans **toute la liste** de fichiers.
 
 | Moment | Cercle |
 |---|---|

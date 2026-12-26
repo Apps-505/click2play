@@ -24,6 +24,7 @@ import com.leclaude.click2play.MainActivity
 import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.media.playback.WidgetProgress
 import com.leclaude.click2play.testing.testPhoto
+import com.leclaude.click2play.widget.DiscImage
 import com.leclaude.click2play.widget.WidgetContent
 import com.leclaude.click2play.widget.WidgetUiState
 import kotlinx.coroutines.runBlocking
@@ -48,12 +49,12 @@ class HomeWidgetScreenshotTest {
         listOf(
             // Case plus haute que large, comme sur la plupart des lanceurs : le nom n'a pas la place.
             Sample(WidgetUiState("Jingles", PURPLE, icon = null), width = 70, height = 86),
-            Sample(WidgetUiState("Photo", PURPLE, testPhoto()), width = 70, height = 86),
+            Sample(WidgetUiState("Photo", PURPLE, photo(PURPLE)), width = 70, height = 86),
             Sample(WidgetUiState("Jingles", PURPLE, icon = null), width = 100, height = 110),
         ),
         listOf(
             Sample(WidgetUiState("", YELLOW, icon = null), width = 110, height = 70),
-            Sample(WidgetUiState("Un nom beaucoup trop long", YELLOW, testPhoto()), width = 100, height = 110),
+            Sample(WidgetUiState("Un nom beaucoup trop long", YELLOW, photo(YELLOW)), width = 100, height = 110),
             Sample(null, width = 140, height = 110),
         ),
     )
@@ -63,12 +64,12 @@ class HomeWidgetScreenshotTest {
         listOf(
             Sample(WidgetUiState("", PURPLE, icon = null, progressStep = 0), width = 70, height = 86),
             Sample(WidgetUiState("", PURPLE, icon = null, progressStep = HALF), width = 70, height = 86),
-            Sample(WidgetUiState("", PURPLE, testPhoto(), WidgetProgress.STEPS), width = 70, height = 86),
+            Sample(WidgetUiState("", PURPLE, photo(PURPLE), WidgetProgress.STEPS), width = 70, height = 86),
         ),
         listOf(
             Sample(WidgetUiState("", Color.WHITE, icon = null, progressStep = HALF / 2), width = 70, height = 86),
             Sample(WidgetUiState("", YELLOW, icon = null, progressStep = HALF), width = 70, height = 86),
-            Sample(WidgetUiState("Photo", YELLOW, testPhoto(), HALF), width = 100, height = 110),
+            Sample(WidgetUiState("Photo", YELLOW, photo(YELLOW), HALF), width = 100, height = 110),
         ),
     )
 
@@ -85,6 +86,8 @@ class HomeWidgetScreenshotTest {
             Sample(emojiState("", Color.WHITE, "bell"), width = 70, height = 86),
         ),
     )
+
+    private fun photo(backgroundArgb: Int) = DiscImage.of(testPhoto(), backgroundArgb)
 
     private fun emojiState(name: String, color: Int, emojiId: String, progressStep: Int? = null) =
         WidgetUiState(name, color, icon = null, progressStep, Emojis.find(emojiId))

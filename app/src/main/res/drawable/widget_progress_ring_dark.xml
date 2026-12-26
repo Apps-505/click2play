@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cercle noir, pour les fonds clairs où le blanc ne se voit pas. Ce qui reste à lire est en gris.
+     Mêmes dimensions que widget_progress_ring.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape
+            android:innerRadiusRatio="2.294"
+            android:shape="ring"
+            android:thicknessRatio="27.78"
+            android:useLevel="false">
+            <solid android:color="#82808080" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <shape
+            android:innerRadiusRatio="2.309"
+            android:shape="ring"
+            android:thicknessRatio="23.81"
+            android:useLevel="true">
+            <solid android:color="#FF000000" />
+        </shape>
+    </item>
+</layer-list>
