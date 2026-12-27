@@ -1,6 +1,5 @@
 package com.leclaude.click2play.testing
 
-import android.net.Uri
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.repository.AudioLibraryRepository
 import com.leclaude.click2play.domain.repository.DeleteResult
@@ -33,7 +32,7 @@ class FakeAudioLibraryRepository(initial: List<AudioClip> = emptyList()) : Audio
     /** Fichiers dont le contenu est déjà dans la bibliothèque. */
     var duplicates: List<DuplicateFile> = emptyList()
 
-    override suspend fun import(uris: List<Uri>, allowDuplicates: Boolean): ImportResult {
+    override suspend fun import(uris: List<String>, allowDuplicates: Boolean): ImportResult {
         val found = if (allowDuplicates) emptyList() else duplicates.filter { it.uri in uris }
         return ImportResult(imported = uris.size - found.size, failed = 0, duplicates = found)
     }

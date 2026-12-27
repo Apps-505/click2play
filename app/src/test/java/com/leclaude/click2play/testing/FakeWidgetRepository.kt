@@ -1,6 +1,5 @@
 package com.leclaude.click2play.testing
 
-import android.net.Uri
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
 import com.leclaude.click2play.domain.model.WidgetSummary
@@ -47,7 +46,7 @@ class FakeWidgetRepository(vararg initial: WidgetSettings) : WidgetRepository {
     /** Dossier des images importées. */
     var iconsDir = File("")
 
-    override suspend fun importIcon(uri: Uri) = WidgetIcon.Custom("icon.png")
+    override suspend fun importIcon(uri: String) = WidgetIcon.Custom("icon.png")
 
     override suspend fun deleteIconFile(icon: WidgetIcon.Custom) = Unit
 

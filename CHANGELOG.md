@@ -18,6 +18,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Bibliothèque, service de lecture et tests d'écran découpés en fichiers de moins de 300 lignes, sans changement de comportement.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
 - Écran des widgets testé, raison donnée à chaque `@Suppress`, et couverture des tests qui ne peut plus baisser sous 72 % (CI).
+- Couche `domain` sans dépendance à Android : les fichiers à importer y sont désignés par leur adresse en texte. Couches, tests des ViewModels et erreurs signalées contrôlés par la CI (`verifier-robustesse`).
+- Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 
 ## [1.5.2] - 2026-12-26
 

@@ -44,8 +44,8 @@ class ImportDuplicatesTest {
     @After
     fun closeDatabase() = database.close()
 
-    private fun source(name: String, content: String): Uri =
-        Uri.fromFile(File(context.cacheDir, name).apply { writeText(content) })
+    private fun source(name: String, content: String): String =
+        Uri.fromFile(File(context.cacheDir, name).apply { writeText(content) }).toString()
 
     private suspend fun libraryNames() = database.audioClipDao().getAllNames()
 

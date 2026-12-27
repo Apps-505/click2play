@@ -1,7 +1,7 @@
 package com.leclaude.click2play.data.repository
 
-import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import com.leclaude.click2play.core.di.IoDispatcher
 import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.data.local.dao.AudioClipDao
@@ -43,7 +43,7 @@ constructor(
     override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
 
     @Suppress("TooGenericExceptionCaught") // Un fichier illisible n'arrête pas les autres.
-    override suspend fun import(uris: List<Uri>, allowDuplicates: Boolean): ImportResult = withContext(io) {
+    override suspend fun import(uris: List<String>, allowDuplicates: Boolean): ImportResult = withContext(io) {
         var imported = 0
         var failed = 0
         val duplicates = mutableListOf<DuplicateFile>()
@@ -63,7 +63,8 @@ constructor(
     }
 
     /** @return le doublon qui a empêché l'import, ou `null` si le fichier est importé. */
-    private suspend fun importOne(uri: Uri, allowDuplicates: Boolean): DuplicateFile? {
+    private suspend fun importOne(address: String, allowDuplicates: Boolean): DuplicateFile? {
+        val uri = address.toUri()
         val document = storage.describe(uri)
         val file = storage.copyAudio(uri, storage.extensionOf(document))
         val info = inspector.inspect(file)
@@ -79,7 +80,7 @@ constructor(
         val existing = if (allowDuplicates) null else findSameContent(file)
         if (existing != null) {
             file.delete()
-            return DuplicateFile(uri, displayName, existing.displayName)
+            return DuplicateFile(address, displayName, existing.displayName)
         }
         dao.insert(
             AudioClipEntity(

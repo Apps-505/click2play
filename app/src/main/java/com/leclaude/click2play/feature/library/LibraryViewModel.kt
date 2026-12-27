@@ -81,7 +81,7 @@ constructor(
         }
     }
 
-    fun onImport(uris: List<Uri>) = import(uris, allowDuplicates = false)
+    fun onImport(uris: List<Uri>) = import(uris.map(Uri::toString), allowDuplicates = false)
 
     /** Importe les doublons signalés après le dernier import. */
     fun onImportDuplicates() {
@@ -94,7 +94,7 @@ constructor(
         duplicates.value = emptyList()
     }
 
-    private fun import(uris: List<Uri>, allowDuplicates: Boolean) {
+    private fun import(uris: List<String>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             isImporting.value = true

@@ -23,7 +23,7 @@ L'application suit l'architecture recommandée par Google (*Guide to app archite
  └─────────────────────────────┘     └─────────────────────────┘
 ```
 
-Règle de dépendance : `feature` → `domain` ← `data`, `media`. Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `SettingsRepository`, `WidgetRefresher`, `PreviewPlayer`, `WaveformExtractor`), ce qui permet de les tester avec des doublures en mémoire.
+Règle de dépendance : `feature` → `domain` ← `data`, `media`. `domain` n'importe rien d'Android. La CI le vérifie (`verifier-robustesse`). Les ViewModels ne connaissent que les interfaces du domaine (`AudioLibraryRepository`, `WidgetRepository`, `SettingsRepository`, `WidgetRefresher`, `PreviewPlayer`, `WaveformExtractor`), ce qui permet de les tester avec des doublures en mémoire.
 
 ## Injection de dépendances (Koin)
 

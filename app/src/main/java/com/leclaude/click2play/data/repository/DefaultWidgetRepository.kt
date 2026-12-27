@@ -1,6 +1,6 @@
 package com.leclaude.click2play.data.repository
 
-import android.net.Uri
+import androidx.core.net.toUri
 import com.leclaude.click2play.core.di.IoDispatcher
 import com.leclaude.click2play.data.local.dao.WidgetDao
 import com.leclaude.click2play.data.local.toDomain
@@ -66,8 +66,8 @@ constructor(
         delete(orphans)
     }
 
-    override suspend fun importIcon(uri: Uri): WidgetIcon.Custom = withContext(io) {
-        WidgetIcon.Custom(storage.importIcon(uri).name)
+    override suspend fun importIcon(uri: String): WidgetIcon.Custom = withContext(io) {
+        WidgetIcon.Custom(storage.importIcon(uri.toUri()).name)
     }
 
     override suspend fun deleteIconFile(icon: WidgetIcon.Custom) = withContext(io) {

@@ -1,6 +1,5 @@
 package com.leclaude.click2play.domain.repository
 
-import android.net.Uri
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
@@ -32,11 +31,11 @@ interface WidgetRepository {
     suspend fun deleteAllExcept(activeAppWidgetIds: Collection<Int>)
 
     /**
-     * Importe une image comme icône personnalisée (réduite et copiée en privé).
+     * Importe l'image d'adresse [uri] comme icône personnalisée (réduite et copiée en privé).
      *
      * @return l'icône créée.
      */
-    suspend fun importIcon(uri: Uri): WidgetIcon.Custom
+    suspend fun importIcon(uri: String): WidgetIcon.Custom
 
     /** Supprime le fichier d'une icône personnalisée qui n'est plus utilisée. */
     suspend fun deleteIconFile(icon: WidgetIcon.Custom)
