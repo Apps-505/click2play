@@ -42,7 +42,7 @@ constructor(
 
     override fun fileOf(clip: AudioClip): File = storage.audioFile(clip.fileName)
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Un fichier illisible n'arrête pas les autres.
     override suspend fun import(uris: List<Uri>, allowDuplicates: Boolean): ImportResult = withContext(io) {
         var imported = 0
         var failed = 0

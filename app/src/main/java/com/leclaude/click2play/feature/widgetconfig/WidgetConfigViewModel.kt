@@ -157,7 +157,7 @@ constructor(
 
     fun onEmojiSelected(emojiId: String) = _state.update { it.copy(icon = WidgetIcon.Emoji(emojiId)) }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onIconPicked(uri: Uri?) {
         uri ?: return
         viewModelScope.launch {
@@ -225,7 +225,7 @@ constructor(
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onSave() {
         val s = _state.value
         if (!s.canSave || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return

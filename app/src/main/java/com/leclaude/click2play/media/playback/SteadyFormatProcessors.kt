@@ -63,7 +63,7 @@ internal class SteadyRateAudioProcessor(private val sonic: SonicAudioProcessor =
         sonic.getDurationAfterProcessorApplied(durationUs)
 
     @Deprecated("Remplacée par flush(StreamMetadata)")
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION") // Exigée par l'interface de Media3.
     override fun flush() = sonic.flush()
 
     override fun flush(streamMetadata: StreamMetadata) = sonic.flush(streamMetadata)

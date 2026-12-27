@@ -115,7 +115,7 @@ class ImportDuplicatesTest {
     @Implements(MediaMetadataRetriever::class)
     class PlayableAudio {
         @Implementation
-        @Suppress("UnusedParameter")
+        @Suppress("UnusedParameter") // Signature de la méthode remplacée.
         fun setDataSource(path: String) = Unit
 
         @Implementation

@@ -119,7 +119,7 @@ constructor(
         savedStateHandle[KEY_END] = it.second
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Un fichier non décodable affiche un message.
     private suspend fun loadWaveform(clip: AudioClip) {
         try {
             val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
@@ -195,7 +195,7 @@ constructor(
     fun onSaveCancel() = _state.update { it.copy(suggestedName = null) }
 
     /** Enregistre l'extrait sous le nom [name]. */
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onSave(name: String) {
         val s = _state.value
         if (!s.canSave) return
