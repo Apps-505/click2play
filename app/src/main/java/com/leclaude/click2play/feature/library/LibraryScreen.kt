@@ -89,6 +89,9 @@ fun LibraryRoute(
                 }
 
                 is LibraryMessage.DeleteBlocked -> blocked = message
+
+                LibraryMessage.ActionFailed ->
+                    snackbarHostState.showSnackbar(resources.getString(R.string.action_failed))
             }
         }
     }

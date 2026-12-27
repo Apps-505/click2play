@@ -39,7 +39,7 @@ class ProgressReporter(
 
     fun clear(widgetId: Int) = show(widgetId, null)
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Un widget non redessiné ne coupe pas la lecture.
     private fun show(widgetId: Int, progress: WidgetProgress?) {
         if (store[widgetId] == progress) return
         store[widgetId] = progress

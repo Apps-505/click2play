@@ -47,7 +47,7 @@ class DefaultPreviewPlayer(context: Context, private val memory: PlaybackMemory)
 
     override val positionMs: Long get() = player?.takeIf { _playing.value != null }?.currentPosition?.toLong() ?: 0L
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // MediaPlayer lève plusieurs types d'erreurs.
     override fun play(key: PreviewKey, file: File, startMs: Long) {
         // D'un son à l'autre, le focus est gardé : la musique des autres applications ne reprend pas entre les deux.
         releasePlayer()

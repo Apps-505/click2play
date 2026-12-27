@@ -110,4 +110,6 @@ Si vous modifiez la liste de fichiers, la lecture recommence au début au procha
 
 **Que fait l'application de mes données ?** Tout reste sur votre téléphone : l'icône ⓘ en haut à droite des onglets donne la version, les licences et la politique de confidentialité.
 
+**Comment signaler un problème ?** Icône ⓘ en haut à droite des onglets, puis *Signaler un problème* : par e-mail, ou sur GitHub si vous y avez un compte. Décrivez ce qui se passe, relisez, puis envoyez.
+
 **Mes sons sont-ils sauvegardés ?** Seulement par la sauvegarde automatique d'Android, si elle est activée sur votre téléphone. En ligne, elle est limitée à 25 Mo par application : une grande bibliothèque n'y tient pas. Gardez vos fichiers d'origine.

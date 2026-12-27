@@ -1,7 +1,11 @@
 package com.leclaude.click2play.feature.widgetconfig
 
+import android.app.Application
 import android.appwidget.AppWidgetManager
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
@@ -15,7 +19,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], application = Application::class)
 class WidgetConfigViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -51,6 +59,19 @@ class WidgetConfigViewModelTest {
         assertThat(viewModel.hasChanges).isFalse()
         viewModel.onAddClips(clips)
         assertThat(viewModel.hasChanges).isTrue()
+    }
+
+    @Test
+    fun `a failed import is reported and keeps the settings`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onNameChange("Jingles")
+        library.failing = true
+        viewModel.eventFlow.test {
+            viewModel.onImportAudio(listOf(Uri.EMPTY))
+            assertThat(awaitItem()).isEqualTo(WidgetConfigEvent.ActionFailed)
+        }
+        assertThat(viewModel.state.value.isBusy).isFalse()
+        assertThat(viewModel.state.value.name).isEqualTo("Jingles")
     }
 
     @Test

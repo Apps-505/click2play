@@ -1,6 +1,5 @@
 package com.leclaude.click2play.domain.repository
 
-import android.net.Uri
 import com.leclaude.click2play.domain.model.AudioClip
 import kotlinx.coroutines.flow.Flow
 import java.io.File
@@ -8,10 +7,11 @@ import java.io.File
 /**
  * Fichier choisi à l'import dont le contenu est déjà dans la bibliothèque.
  *
+ * @property uri adresse du fichier choisi (`content://…`).
  * @property name nom du fichier choisi.
  * @property existingName nom, dans la bibliothèque, du fichier de même contenu.
  */
-data class DuplicateFile(val uri: Uri, val name: String, val existingName: String)
+data class DuplicateFile(val uri: String, val name: String, val existingName: String)
 
 /**
  * Résultat d'un import de plusieurs fichiers.
@@ -41,12 +41,12 @@ interface AudioLibraryRepository {
     fun fileOf(clip: AudioClip): File
 
     /**
-     * Copie les fichiers désignés dans le stockage privé et les ajoute à la bibliothèque.
+     * Copie les fichiers désignés par leur adresse dans le stockage privé et les ajoute à la bibliothèque.
      *
      * @param allowDuplicates faux : un fichier de contenu déjà présent n'est pas importé,
      * mais signalé dans le résultat.
      */
-    suspend fun import(uris: List<Uri>, allowDuplicates: Boolean = false): ImportResult
+    suspend fun import(uris: List<String>, allowDuplicates: Boolean = false): ImportResult
 
     suspend fun rename(id: Long, newName: String)
 

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.audio.PreviewPlayer
 import com.leclaude.click2play.domain.audio.WaveformExtractor
 import com.leclaude.click2play.domain.model.AudioClip
@@ -119,7 +120,7 @@ constructor(
         savedStateHandle[KEY_END] = it.second
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Un fichier non décodable affiche un message.
     private suspend fun loadWaveform(clip: AudioClip) {
         try {
             val peaks = waveformExtractor.extract(repository.fileOf(clip), clip.durationMs)
@@ -186,8 +187,11 @@ constructor(
         if (!_state.value.canSave) return
         stopPlayback()
         viewModelScope.launch {
-            val name = repository.suggestCopyName(clipId)
-            _state.update { it.copy(suggestedName = name) }
+            val named = tryAction {
+                val name = repository.suggestCopyName(clipId)
+                _state.update { it.copy(suggestedName = name) }
+            }
+            if (!named) events.send(TrimEvent.SaveFailed)
         }
     }
 
@@ -195,7 +199,7 @@ constructor(
     fun onSaveCancel() = _state.update { it.copy(suggestedName = null) }
 
     /** Enregistre l'extrait sous le nom [name]. */
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onSave(name: String) {
         val s = _state.value
         if (!s.canSave) return

@@ -1,8 +1,8 @@
 package com.leclaude.click2play.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -11,6 +11,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,10 +43,11 @@ fun AboutButton(modifier: Modifier = Modifier) {
     }
 }
 
-/** À propos : version, licences des composants utilisés et politique de confidentialité. */
+/** À propos : version, licences des composants utilisés, politique de confidentialité et signalement d'un problème. */
 @Composable
 fun AboutDialog(version: String, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
+    var reporting by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.about)) },
@@ -55,20 +57,17 @@ fun AboutDialog(version: String, onDismiss: () -> Unit) {
                 Text(stringResource(R.string.about_version, version))
                 Text(stringResource(R.string.about_licenses_title), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.about_licenses), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = { reporting = true }, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.report_problem))
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },
         dismissButton = {
             TextButton(
-                onClick = {
-                    try {
-                        uriHandler.openUri(PRIVACY_URL)
-                    } catch (e: IllegalArgumentException) {
-                        // Aucune application du téléphone n'ouvre les adresses web.
-                        Log.w("AboutDialog", "No browser", e)
-                    }
-                },
+                onClick = { uriHandler.tryOpen(PRIVACY_URL) },
             ) { Text(stringResource(R.string.about_privacy)) }
         },
     )
+    if (reporting) ReportProblemDialog(version, onDismiss = { reporting = false })
 }

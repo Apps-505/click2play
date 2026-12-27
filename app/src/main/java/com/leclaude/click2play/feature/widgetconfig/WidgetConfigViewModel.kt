@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.click2play.core.di.ApplicationScope
 import com.leclaude.click2play.core.util.ColorUtils
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
@@ -76,6 +77,9 @@ sealed interface WidgetConfigEvent {
     data object SaveFailed : WidgetConfigEvent
 
     data object IconImportFailed : WidgetConfigEvent
+
+    /** L'action demandée a échoué : rien n'a changé. */
+    data object ActionFailed : WidgetConfigEvent
 
     data class AudioImported(val imported: Int, val failed: Int) : WidgetConfigEvent
 }
@@ -157,14 +161,14 @@ constructor(
 
     fun onEmojiSelected(emojiId: String) = _state.update { it.copy(icon = WidgetIcon.Emoji(emojiId)) }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onIconPicked(uri: Uri?) {
         uri ?: return
         viewModelScope.launch {
             loading.join()
             _state.update { it.copy(isBusy = true) }
             try {
-                val icon = widgetRepository.importIcon(uri)
+                val icon = widgetRepository.importIcon(uri.toString())
                 pendingIcons += icon
                 _state.update { it.copy(icon = icon) }
             } catch (e: CancellationException) {
@@ -197,7 +201,7 @@ constructor(
     }
 
     /** Importe des fichiers audio dans la bibliothèque depuis l'écran de configuration. */
-    fun onImportAudio(uris: List<Uri>) = importAudio(uris, allowDuplicates = false)
+    fun onImportAudio(uris: List<Uri>) = importAudio(uris.map(Uri::toString), allowDuplicates = false)
 
     /** Importe les doublons signalés après le dernier import. */
     fun onImportDuplicates() {
@@ -208,24 +212,24 @@ constructor(
 
     fun onIgnoreDuplicates() = _state.update { it.copy(duplicates = emptyList()) }
 
-    private fun importAudio(uris: List<Uri>, allowDuplicates: Boolean) {
+    private fun importAudio(uris: List<String>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             loading.join()
             _state.update { it.copy(isBusy = true) }
-            try {
+            val done = tryAction {
                 val result = libraryRepository.import(uris, allowDuplicates)
                 _state.update { it.copy(duplicates = result.duplicates) }
                 if (result.imported + result.failed > 0) {
                     events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
                 }
-            } finally {
-                _state.update { it.copy(isBusy = false) }
             }
+            _state.update { it.copy(isBusy = false) }
+            if (!done) events.send(WidgetConfigEvent.ActionFailed)
         }
     }
 
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Toute erreur est signalée à l'utilisateur.
     fun onSave() {
         val s = _state.value
         if (!s.canSave || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return

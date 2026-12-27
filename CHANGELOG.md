@@ -5,10 +5,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Projet
+
+- Test du cercle de lecture sur émulateur : n'échoue plus quand Android réinitialise les widgets juste après l'installation.
+
+## [1.6.0] - 2026-12-27
+
+### Ajouté
+
+- *À propos* : « Signaler un problème », par e-mail ou sur GitHub, avec la version et le téléphone déjà remplis.
+
 ### Corrigé
 
 - Onglet *Sons* et réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
 - Découpage : un nom trop long pour le titre se termine par « … ».
+- Une action qui échoue (renommer, supprimer, changer l'emoji, importer, nommer un extrait) affiche un message au lieu de fermer l'application.
 
 ### Projet
 
@@ -17,6 +28,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Noms et taille des fichiers contrôlés par la CI (`verifier-decoupage`).
 - Bibliothèque, service de lecture et tests d'écran découpés en fichiers de moins de 300 lignes, sans changement de comportement.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
+- Écran des widgets testé, raison donnée à chaque `@Suppress`, et couverture des tests qui ne peut plus baisser sous 72 % (CI).
+- Couche `domain` sans dépendance à Android : les fichiers à importer y sont désignés par leur adresse en texte. Couches, tests des ViewModels et erreurs signalées contrôlés par la CI (`verifier-robustesse`).
+- Modèle de PR : un bug corrigé vient avec un test qui échouait avant la correction (fichier commun).
 
 ## [1.5.2] - 2026-12-26
 
@@ -166,7 +180,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.5.2...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Apps-505/click2play/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/Apps-505/click2play/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/Apps-505/click2play/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/Apps-505/click2play/compare/v1.4.1...v1.5.0

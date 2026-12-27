@@ -35,6 +35,7 @@ En ligne de commande :
 ./gradlew testDebugUnitTest          # tests unitaires (JVM)
 ./gradlew verifyRoborazziDebug       # tests d'écran : comparaison aux images de référence
 ./gradlew recordRoborazziDebug       # tests d'écran : mise à jour des images de référence
+./gradlew koverVerifyDebug           # couverture minimale (CI)
 ./gradlew koverHtmlReportDebug       # couverture : app/build/reports/kover/htmlDebug/
 ./gradlew connectedDebugAndroidTest  # tests instrumentés (appareil ou émulateur)
 ./gradlew :releasetest:connectedReleaseAndroidTest -PtestSignedRelease  # version release (R8)
