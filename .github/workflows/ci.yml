@@ -113,8 +113,8 @@ jobs:
       - uses: Apps-505/standards/.github/actions/tests-emulateur@main
         with:
           commande: >-
-            ./gradlew --continue connectedDebugAndroidTest
-            :releasetest:connectedReleaseAndroidTest -PtestSignedRelease
+            ./gradlew connectedDebugAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.leclaude.click2play.widget.ProgressCircleTest
           resultats: .
           rapports: |
             app/build/reports/androidTests/

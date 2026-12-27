@@ -67,26 +67,39 @@ class ProgressCircleTest {
         val playlist = listOf(insertClip())
         val view = placeWidget(playlist)
 
-        // Première image : attend que la session du widget soit lancée.
-        report(playlist, positionMs = 0)
-        val end = SystemClock.elapsedRealtime() + TIMEOUT_MS
-        while (circleStep(view) == null && SystemClock.elapsedRealtime() < end) SystemClock.sleep(TIMEOUT_POLL_MS)
-        assertWithMessage("circle step").that(circleStep(view)).isEqualTo(0)
-
-        val shown = mutableSetOf<Int>()
-        val start = SystemClock.elapsedRealtime()
-        var nextReportMs = 0L
-        var elapsed = 0L
-        while (elapsed < MEASURE_MS) {
-            if (elapsed >= nextReportMs) {
-                report(playlist, elapsed.toInt())
-                nextReportMs = elapsed + WidgetProgress.intervalMs(playlist)
+        // DIAGNOSTIC TEMPORAIRE
+        val t0 = SystemClock.elapsedRealtime()
+        val log = StringBuilder()
+        var last: Int? = -1
+        fun watch(ms: Long) {
+            val end = SystemClock.elapsedRealtime() + ms
+            while (SystemClock.elapsedRealtime() < end) {
+                val step = circleStep(view)
+                if (step != last) log.append("\n${SystemClock.elapsedRealtime() - t0} ms : $step")
+                last = step
+                SystemClock.sleep(SAMPLE_MS)
             }
-            circleStep(view)?.let(shown::add)
-            SystemClock.sleep(SAMPLE_MS)
-            elapsed = SystemClock.elapsedRealtime() - start
         }
-        assertWithMessage("distinct positions shown in $MEASURE_MS ms").that(shown.size).isAtLeast(MIN_POSITIONS)
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, intent: android.content.Intent) {
+                log.append("\n${SystemClock.elapsedRealtime() - t0} ms : ${intent.action}")
+            }
+        }
+        val filter = android.content.IntentFilter(android.content.Intent.ACTION_PACKAGE_CHANGED).apply { addDataScheme("package") }
+        context.registerReceiver(receiver, filter)
+        report(playlist, positionMs = 0)
+        watch(25_000)
+        log.append("\n--- composant modifie a ${SystemClock.elapsedRealtime() - t0} ms")
+        val component = ComponentName(context, "androidx.work.impl.background.systemalarm.RescheduleReceiver")
+        log.append(" (etat ${context.packageManager.getComponentEnabledSetting(component)})")
+        context.packageManager.setComponentEnabledSetting(
+            component,
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            android.content.pm.PackageManager.DONT_KILL_APP,
+        )
+        watch(20_000)
+        context.unregisterReceiver(receiver)
+        throw AssertionError("CHRONOLOGIE$log")
     }
 
     private fun insertClip(): AudioClip = runBlocking {
