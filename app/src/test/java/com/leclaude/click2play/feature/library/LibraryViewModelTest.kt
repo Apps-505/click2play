@@ -47,11 +47,11 @@ class LibraryViewModelTest {
     @Test
     fun `duplicates are imported only if the user agrees`() = runTest {
         collectState()
-        val duplicate = DuplicateFile(uri("a"), "Buzz", "Buzzer")
+        val duplicate = DuplicateFile(uri("a").toString(), "Buzz", "Buzzer")
         repository.duplicates = listOf(duplicate)
 
         viewModel.messageFlow.test {
-            viewModel.onImport(listOf(duplicate.uri, uri("b")))
+            viewModel.onImport(listOf(uri("a"), uri("b")))
             assertThat(awaitItem()).isEqualTo(LibraryMessage.Imported(1, 0))
             assertThat(viewModel.uiState.value.duplicates).containsExactly(duplicate)
 
@@ -64,11 +64,11 @@ class LibraryViewModelTest {
     @Test
     fun `ignoring the duplicates imports nothing`() = runTest {
         collectState()
-        val duplicate = DuplicateFile(uri("a"), "Buzz", "Buzzer")
+        val duplicate = DuplicateFile(uri("a").toString(), "Buzz", "Buzzer")
         repository.duplicates = listOf(duplicate)
 
         viewModel.messageFlow.test {
-            viewModel.onImport(listOf(duplicate.uri))
+            viewModel.onImport(listOf(uri("a")))
             viewModel.onIgnoreDuplicates()
             assertThat(viewModel.uiState.value.duplicates).isEmpty()
             expectNoEvents()

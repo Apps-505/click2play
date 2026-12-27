@@ -164,7 +164,7 @@ constructor(
             loading.join()
             _state.update { it.copy(isBusy = true) }
             try {
-                val icon = widgetRepository.importIcon(uri)
+                val icon = widgetRepository.importIcon(uri.toString())
                 pendingIcons += icon
                 _state.update { it.copy(icon = icon) }
             } catch (e: CancellationException) {
@@ -197,7 +197,7 @@ constructor(
     }
 
     /** Importe des fichiers audio dans la bibliothèque depuis l'écran de configuration. */
-    fun onImportAudio(uris: List<Uri>) = importAudio(uris, allowDuplicates = false)
+    fun onImportAudio(uris: List<Uri>) = importAudio(uris.map(Uri::toString), allowDuplicates = false)
 
     /** Importe les doublons signalés après le dernier import. */
     fun onImportDuplicates() {
@@ -208,7 +208,7 @@ constructor(
 
     fun onIgnoreDuplicates() = _state.update { it.copy(duplicates = emptyList()) }
 
-    private fun importAudio(uris: List<Uri>, allowDuplicates: Boolean) {
+    private fun importAudio(uris: List<String>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             loading.join()

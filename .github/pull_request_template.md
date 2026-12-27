@@ -13,6 +13,7 @@
 
 <!-- Cases suivantes : si le point n'est pas concerné, cocher et ajouter « sans objet ». -->
 
+- [ ] Si un bug est corrigé : test ajouté, qui échouait avant la correction
 - [ ] Si le comportement change : documentation fonctionnelle à jour (`docs/REGLES.md`, `docs/GUIDE.md`)
 - [ ] Si un piège ou une astuce a été trouvé : ajouté aux « Pièges » de `regles/`, dans le repo standards
 - [ ] Si l'affichage change : captures de référence mises à jour et vérifiées une par une

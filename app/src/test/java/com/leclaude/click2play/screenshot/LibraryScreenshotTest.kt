@@ -1,6 +1,5 @@
 package com.leclaude.click2play.screenshot
 
-import android.net.Uri
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -57,8 +56,8 @@ class LibraryScreenshotTest : ScreenTestBase() {
     fun duplicates() = captureDialog {
         DuplicatesDialog(
             duplicates = listOf(
-                DuplicateFile(Uri.EMPTY, "Buzzer", "Buzzer"),
-                DuplicateFile(Uri.EMPTY, "sonnerie_2024", "Applaudissements"),
+                DuplicateFile("content://test", "Buzzer", "Buzzer"),
+                DuplicateFile("content://test", "sonnerie_2024", "Applaudissements"),
             ),
             onIgnore = {},
             onImport = {},
