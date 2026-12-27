@@ -15,6 +15,7 @@ import com.leclaude.click2play.domain.model.ThemeMode
 import com.leclaude.click2play.ui.components.AboutButton
 import com.leclaude.click2play.ui.components.AboutDialog
 import com.leclaude.click2play.ui.components.EmojiPickerContent
+import com.leclaude.click2play.ui.components.ReportProblemDialog
 import com.leclaude.click2play.ui.components.ThemeModeButton
 import com.leclaude.click2play.ui.components.ThemeModeItems
 import org.junit.Test
@@ -23,6 +24,13 @@ import org.robolectric.annotation.Config
 class ComponentsScreenshotTest : ScreenTestBase() {
     @Test
     fun about() = captureDialog { AboutDialog(version = "1.2.0", onDismiss = {}) }
+
+    @Test
+    @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
+    fun reportProblemFrench() = captureDialog { ReportProblemDialog(version = "1.2.0", onDismiss = {}) }
+
+    @Test
+    fun reportProblemDark() = captureDialog(darkTheme = true) { ReportProblemDialog("1.2.0", onDismiss = {}) }
 
     @Test
     @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")

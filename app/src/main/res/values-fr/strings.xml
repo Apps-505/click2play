@@ -151,4 +151,11 @@
     <string name="about_licenses_title">Licences</string>
     <string name="about_licenses">Click2Play : tous droits réservés\nKotlin, AndroidX, Koin et Reorderable : licence Apache 2.0\nEmojis Fluent Emoji (Microsoft) et emojibase : licence MIT\nPolice Space Grotesk : licence SIL Open Font 1.1</string>
     <string name="about_privacy">Confidentialité</string>
+    <string name="report_problem">Signaler un problème</string>
+    <string name="report_text">Un e-mail n\'est lu que par l\'éditeur. Sur GitHub, il faut un compte et le message est public.\nLa version de l\'application et le modèle du téléphone sont déjà remplis : à vérifier avant l\'envoi.</string>
+    <string name="report_no_app">Aucune application ne peut ouvrir ce lien. Vous pouvez écrire à %1$s.</string>
+    <string name="report_by_email">Par e-mail</string>
+    <string name="report_on_github">Sur GitHub</string>
+    <string name="report_email_subject">Click2Play %1$s : problème</string>
+    <string name="report_email_body">Que se passe-t-il, et que faisiez-vous ?\n\n\n\n---\nClick2Play %1$s\n%2$s</string>
 </resources>
