@@ -2,6 +2,7 @@ package com.leclaude.click2play.feature.widgets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSummary
 import com.leclaude.click2play.domain.repository.WidgetRefresher
@@ -30,7 +31,8 @@ constructor(private val repository: WidgetRepository, private val refresher: Wid
 
     init {
         // Nettoie les configurations de widgets supprimés pendant que l'application était arrêtée.
-        viewModelScope.launch { repository.deleteAllExcept(refresher.activeWidgetIds()) }
+        // Un échec est sans gravité : nouvel essai à la prochaine ouverture.
+        viewModelScope.launch { tryAction { repository.deleteAllExcept(refresher.activeWidgetIds()) } }
     }
 
     fun iconFile(icon: WidgetIcon): File? = (icon as? WidgetIcon.Custom)?.let(repository::fileOf)

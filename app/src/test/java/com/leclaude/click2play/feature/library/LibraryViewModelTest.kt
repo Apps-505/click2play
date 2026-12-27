@@ -76,6 +76,25 @@ class LibraryViewModelTest {
     }
 
     @Test
+    fun `a failed action is reported and changes nothing`() = runTest {
+        collectState()
+        repository.failing = true
+        val before = repository.clips.value
+        viewModel.messageFlow.test {
+            viewModel.onEmojiSelected(clip(1), "bell")
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.ActionFailed)
+            viewModel.onRename(clip(1), "Gong")
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.ActionFailed)
+            viewModel.onDelete(clip(1))
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.ActionFailed)
+            viewModel.onImport(listOf(uri("a")))
+            assertThat(awaitItem()).isEqualTo(LibraryMessage.ActionFailed)
+        }
+        assertThat(repository.clips.value).isEqualTo(before)
+        assertThat(viewModel.uiState.value.isImporting).isFalse()
+    }
+
+    @Test
     fun `the chosen emoji is shown`() = runTest {
         collectState()
         viewModel.onEmojiSelected(clip(1), "bell")

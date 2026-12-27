@@ -11,6 +11,7 @@
 
     <!-- Common actions -->
     <string name="action_ok">OK</string>
+    <string name="action_failed">That did not work. Try again.</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>

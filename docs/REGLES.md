@@ -6,6 +6,10 @@ Règles validées par le propriétaire le 2026-12-24.
 
 ## 1. Bibliothèque (onglet *Sons*)
 
+### Action impossible
+
+- Si une action échoue (renommer, supprimer, changer l'emoji, importer), un message le dit : « Action impossible. Réessayer. » Rien n'est modifié et l'application reste ouverte. De même pour un import depuis les réglages d'un widget.
+
 ### Import
 
 - Un ou plusieurs fichiers audio à la fois, choisis dans l'explorateur du téléphone.

@@ -3,6 +3,7 @@ package com.leclaude.click2play.feature.library
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.audio.PreviewPlayer
 import com.leclaude.click2play.domain.library.LibraryQuery
 import com.leclaude.click2play.domain.library.SortField
@@ -37,6 +38,9 @@ sealed interface LibraryMessage {
     data class Imported(val imported: Int, val failed: Int) : LibraryMessage
 
     data class DeleteBlocked(val clipName: String, val widgetNames: List<String>) : LibraryMessage
+
+    /** L'action demandée a échoué : rien n'a changé. */
+    data object ActionFailed : LibraryMessage
 }
 
 class LibraryViewModel
@@ -96,7 +100,7 @@ constructor(
 
     private fun import(uris: List<String>, allowDuplicates: Boolean) {
         if (uris.isEmpty()) return
-        viewModelScope.launch {
+        launchAction {
             isImporting.value = true
             try {
                 val result = repository.import(uris, allowDuplicates)
@@ -119,16 +123,16 @@ constructor(
     }
 
     fun onEmojiSelected(clip: AudioClip, emojiId: String) {
-        viewModelScope.launch { repository.setEmoji(clip.id, emojiId) }
+        launchAction { repository.setEmoji(clip.id, emojiId) }
     }
 
     fun onRename(clip: AudioClip, newName: String) {
         if (newName.isBlank()) return
-        viewModelScope.launch { repository.rename(clip.id, newName) }
+        launchAction { repository.rename(clip.id, newName) }
     }
 
     fun onDelete(clip: AudioClip) {
-        viewModelScope.launch {
+        launchAction {
             if (previewPlayer.playing.value == clip.id) previewPlayer.stop()
             when (val result = repository.delete(clip.id)) {
                 DeleteResult.Deleted -> Unit
@@ -139,6 +143,11 @@ constructor(
                     )
             }
         }
+    }
+
+    /** Lance une action de l'utilisateur ; un échec affiche un message. */
+    private fun launchAction(action: suspend () -> Unit) {
+        viewModelScope.launch { if (!tryAction(action)) messages.send(LibraryMessage.ActionFailed) }
     }
 
     /** Arrête l'aperçu (ex. en quittant l'écran). */

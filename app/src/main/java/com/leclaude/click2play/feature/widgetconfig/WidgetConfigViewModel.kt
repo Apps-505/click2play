@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.leclaude.click2play.core.di.ApplicationScope
 import com.leclaude.click2play.core.util.ColorUtils
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.model.AudioClip
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.model.WidgetSettings
@@ -76,6 +77,9 @@ sealed interface WidgetConfigEvent {
     data object SaveFailed : WidgetConfigEvent
 
     data object IconImportFailed : WidgetConfigEvent
+
+    /** L'action demandée a échoué : rien n'a changé. */
+    data object ActionFailed : WidgetConfigEvent
 
     data class AudioImported(val imported: Int, val failed: Int) : WidgetConfigEvent
 }
@@ -213,15 +217,15 @@ constructor(
         viewModelScope.launch {
             loading.join()
             _state.update { it.copy(isBusy = true) }
-            try {
+            val done = tryAction {
                 val result = libraryRepository.import(uris, allowDuplicates)
                 _state.update { it.copy(duplicates = result.duplicates) }
                 if (result.imported + result.failed > 0) {
                     events.send(WidgetConfigEvent.AudioImported(result.imported, result.failed))
                 }
-            } finally {
-                _state.update { it.copy(isBusy = false) }
             }
+            _state.update { it.copy(isBusy = false) }
+            if (!done) events.send(WidgetConfigEvent.ActionFailed)
         }
     }
 

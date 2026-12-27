@@ -9,6 +9,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 - Onglet *Sons* et réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
 - Découpage : un nom trop long pour le titre se termine par « … ».
+- Une action qui échoue (renommer, supprimer, changer l'emoji, importer, nommer un extrait) affiche un message au lieu de fermer l'application.
 
 ### Projet
 
