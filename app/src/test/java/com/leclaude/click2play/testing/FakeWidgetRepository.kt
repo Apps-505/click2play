@@ -7,7 +7,6 @@ import com.leclaude.click2play.domain.model.WidgetSummary
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.io.File
@@ -16,7 +15,18 @@ import java.io.File
 class FakeWidgetRepository(vararg initial: WidgetSettings) : WidgetRepository {
     val settings = MutableStateFlow(initial.associateBy { it.appWidgetId })
 
-    override fun observeSummaries(): Flow<List<WidgetSummary>> = flowOf(emptyList())
+    override fun observeSummaries(): Flow<List<WidgetSummary>> = settings.map { all ->
+        all.values.map {
+            WidgetSummary(
+                appWidgetId = it.appWidgetId,
+                name = it.name,
+                icon = it.icon,
+                backgroundColorArgb = it.backgroundColorArgb,
+                clipCount = it.playlist.size,
+                firstClipName = it.playlist.firstOrNull()?.displayName,
+            )
+        }
+    }
 
     override fun observeSettings(appWidgetId: Int): Flow<WidgetSettings?> = settings.map { it[appWidgetId] }
 

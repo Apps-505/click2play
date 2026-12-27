@@ -29,7 +29,7 @@ class Click2PlayApplication : Application() {
     }
 
     /** Sons importés avant la 1.5.0. Une erreur est sans gravité : nouvel essai au prochain lancement. */
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // Sans gravité : nouvel essai au prochain lancement.
     private fun assignMissingEmojis() {
         val library: AudioLibraryRepository = get()
         get<CoroutineScope>(named<ApplicationScope>()).launch {

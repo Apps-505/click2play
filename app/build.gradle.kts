@@ -181,6 +181,12 @@ kover {
                 annotatedBy("androidx.compose.ui.tooling.preview.Preview")
             }
         }
+        verify {
+            rule {
+                // Niveau atteint : à relever quand la couverture monte, jamais à baisser.
+                minBound(72)
+            }
+        }
     }
 }
 

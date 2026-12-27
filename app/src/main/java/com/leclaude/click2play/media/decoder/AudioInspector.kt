@@ -12,7 +12,7 @@ data class AudioInfo(val durationMs: Long, val mimeType: String?)
  */
 class AudioInspector {
     /** @return les informations du fichier, ou `null` s'il ne contient pas d'audio lisible. */
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress("TooGenericExceptionCaught") // MediaMetadataRetriever lève des RuntimeException génériques.
     fun inspect(file: File): AudioInfo? {
         val retriever = MediaMetadataRetriever()
         return try {

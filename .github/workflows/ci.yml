@@ -77,7 +77,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Tests unitaires, tests d'écran et couverture
-        run: ./gradlew verifyRoborazziDebug koverLogDebug koverHtmlReportDebug
+        run: ./gradlew verifyRoborazziDebug koverLogDebug koverHtmlReportDebug koverVerifyDebug
 
       - name: Lint
         run: ./gradlew lintDebug

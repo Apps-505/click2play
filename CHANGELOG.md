@@ -17,6 +17,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Noms et taille des fichiers contrôlés par la CI (`verifier-decoupage`).
 - Bibliothèque, service de lecture et tests d'écran découpés en fichiers de moins de 300 lignes, sans changement de comportement.
 - Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
+- Écran des widgets testé, raison donnée à chaque `@Suppress`, et couverture des tests qui ne peut plus baisser sous 72 % (CI).
 
 ## [1.5.2] - 2026-12-26
 
