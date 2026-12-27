@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.6.0] - 2026-12-27
+
 ### Ajouté
 
 - *À propos* : « Signaler un problème », par e-mail ou sur GitHub, avec la version et le téléphone déjà remplis.
@@ -174,7 +176,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Lecture en service de premier plan avec notification et gestion du focus audio.
 - Interface en français et en anglais.
 
-[Non publié]: https://github.com/Apps-505/click2play/compare/v1.5.2...HEAD
+[Non publié]: https://github.com/Apps-505/click2play/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Apps-505/click2play/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/Apps-505/click2play/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/Apps-505/click2play/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/Apps-505/click2play/compare/v1.4.1...v1.5.0
