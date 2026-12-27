@@ -99,7 +99,7 @@ class PlaybackServiceTest {
     private fun tap(widgetId: Int = WIDGET) {
         val running = service?.takeUnless { shadowOf(it.get()).isStoppedBySelf }
         if (running == null) service?.destroy()
-        val intent = PlaybackService.tapIntent(context, widgetId)
+        val intent = PlaybackIntents.tap(context, widgetId)
         val controller = running ?: Robolectric.buildService(PlaybackService::class.java, intent).create()
         service = controller
         controller.get().onStartCommand(intent, 0, 1)
