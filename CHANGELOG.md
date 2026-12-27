@@ -15,6 +15,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Réglages d'un widget : écran découpé en trois fichiers, sans changement d'affichage.
 - Fonctions Compose limitées à moins de 100 lignes, vérifié par detekt (`detektCompose`).
 - Noms et taille des fichiers contrôlés par la CI (`verifier-decoupage`).
+- Agents : le hook de rappel des règles leur donne aussi les pièges connus du code (fichier commun).
 
 ## [1.5.2] - 2026-12-26
 

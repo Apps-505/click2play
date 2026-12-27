@@ -1,11 +1,12 @@
 #!/bin/bash
 # Fournit à l'agent le fichier de règles qui correspond à son action, la première fois qu'elle se présente dans la
-# session : l'action est suspendue une seule fois, le fichier est donné, puis l'agent relance son appel.
+# session : l'action est suspendue, le fichier est donné, puis l'agent relance son appel. Plusieurs fichiers trop longs
+# pour un seul message sont donnés l'un après l'autre, à chaque relance.
 # Utilise les copies locales de regles-communes.sh, qui remet aussi les rappels à zéro (démarrage, contexte résumé).
 # En cas de doute ou de panne, laisse passer. Référence : dossier copies/ du repo standards ; ne pas modifier la copie d'une appli.
 set -uo pipefail
 
-# Claude Code tronque une sortie de hook au-delà de 10 000 caractères : au-delà de cette taille, les chemins suffisent.
+# Claude Code tronque une sortie de hook au-delà de 10 000 caractères : un fichier plus long n'est cité que par son chemin.
 TAILLE_MAX=9000
 command -v jq >/dev/null || exit 0
 entree=$(cat)
@@ -19,8 +20,8 @@ regles=()
 selon_chemin() { # fichiers de règles pour un chemin modifié
   case "/$1" in
     */.github/* | */.claude/* | */libs.versions.toml | */.editorconfig | */detekt.yml) regles+=(ci) ;;
-    */gradle.properties) regles+=(code publication) ;;
-    *.kt | *.kts | */res/* | */schemas/*) regles+=(code) ;;
+    */gradle.properties) regles+=(code pieges-code publication) ;;
+    *.kt | *.kts | */res/* | */schemas/*) regles+=(code pieges-code) ;;
   esac
   case "/$1" in */release*.yml | *.jks | *.keystore) regles+=(publication) ;; esac
 }
@@ -57,14 +58,27 @@ agent=$(lire .agent_id | tr -cd 'A-Za-z0-9-')
 rappels="$DOSSIER/rappels/${agent:-principal}"
 mkdir -p "$rappels" || exit 0
 nouveaux=()
+taille=0
+suite=''
 for regle in $(printf '%s\n' "${regles[@]}" | sort -u); do
+  fichier="$DOSSIER/regles/$regle.md"
+  [ -s "$fichier" ] && [ ! -d "$rappels/$regle" ] || continue
+  octets=$(wc -c <"$fichier")
+  # Ne tient pas dans ce message : non marqué comme rappelé, il sera donné à la relance.
+  if [ ${#nouveaux[@]} -gt 0 ] && [ $((taille + octets)) -gt "$TAILLE_MAX" ]; then
+    suite=1
+    continue
+  fi
   # mkdir échoue si le rappel a déjà été fait, même par un appel simultané.
-  [ -s "$DOSSIER/regles/$regle.md" ] && mkdir "$rappels/$regle" 2>/dev/null && nouveaux+=("$DOSSIER/regles/$regle.md")
+  mkdir "$rappels/$regle" 2>/dev/null || continue
+  nouveaux+=("$fichier")
+  taille=$((taille + octets))
 done
 [ ${#nouveaux[@]} -gt 0 ] || exit 0
 
-message="Rappel automatique, pas un refus du propriétaire : cette action est suspendue une seule fois, le temps de lire les règles communes qui la concernent. Vérifier que l'action les respecte, la corriger au besoin, puis la relancer sans rien demander au propriétaire."
-if [ "$(cat "${nouveaux[@]}" | wc -c)" -le "$TAILLE_MAX" ]; then
+message="Rappel automatique, pas un refus du propriétaire : cette action est suspendue le temps de lire les règles communes qui la concernent. Vérifier que l'action les respecte, la corriger au besoin, puis la relancer sans rien demander au propriétaire."
+[ -n "$suite" ] && message+=" D'autres règles suivront à la relance : c'est normal, les lire puis relancer encore."
+if [ "$taille" -le "$TAILLE_MAX" ]; then
   message+=$'\n\n'$(cat "${nouveaux[@]}")
 else
   message+=$'\n\nLire en entier :\n'$(printf -- '- %s\n' "${nouveaux[@]}")
