@@ -69,9 +69,7 @@ class ProgressCircleTest {
 
         // Première image : attend que la session du widget soit lancée.
         report(playlist, positionMs = 0)
-        val end = SystemClock.elapsedRealtime() + TIMEOUT_MS
-        while (circleStep(view) == null && SystemClock.elapsedRealtime() < end) SystemClock.sleep(TIMEOUT_POLL_MS)
-        assertWithMessage("circle step").that(circleStep(view)).isEqualTo(0)
+        assertWithMessage("circle step").that(firstCircleStep(view)).isEqualTo(0)
 
         val shown = mutableSetOf<Int>()
         val start = SystemClock.elapsedRealtime()
@@ -118,6 +116,20 @@ class ProgressCircleTest {
 
     private fun report(playlist: List<AudioClip>, positionMs: Int) = instrumentation.runOnMainSync {
         reporter.report(widgetId, playlist, TrackPosition(index = 0, positionMs), isPlaying = true)
+    }
+
+    /**
+     * Première position affichée, lue une seule fois : peu après l'installation, Android réinitialise les widgets
+     * (WorkManager active un de ses composants) et le cercle disparaît quelques dizaines de millisecondes.
+     */
+    private fun firstCircleStep(view: AppWidgetHostView): Int? {
+        val end = SystemClock.elapsedRealtime() + TIMEOUT_MS
+        var step = circleStep(view)
+        while (step == null && SystemClock.elapsedRealtime() < end) {
+            SystemClock.sleep(TIMEOUT_POLL_MS)
+            step = circleStep(view)
+        }
+        return step
     }
 
     private fun circleStep(view: AppWidgetHostView): Int? {
