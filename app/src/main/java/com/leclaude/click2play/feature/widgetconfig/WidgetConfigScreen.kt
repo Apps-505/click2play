@@ -79,6 +79,11 @@ fun WidgetConfigRoute(viewModel: WidgetConfigViewModel, onClose: () -> Unit, onS
                         res.getString(R.string.config_icon_failed),
                     )
 
+                WidgetConfigEvent.ActionFailed ->
+                    snackbarHostState.showSnackbar(
+                        res.getString(R.string.action_failed),
+                    )
+
                 is WidgetConfigEvent.AudioImported -> {
                     val text =
                         buildString {

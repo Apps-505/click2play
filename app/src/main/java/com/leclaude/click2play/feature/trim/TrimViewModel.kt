@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.leclaude.click2play.core.util.tryAction
 import com.leclaude.click2play.domain.audio.PreviewPlayer
 import com.leclaude.click2play.domain.audio.WaveformExtractor
 import com.leclaude.click2play.domain.model.AudioClip
@@ -186,8 +187,11 @@ constructor(
         if (!_state.value.canSave) return
         stopPlayback()
         viewModelScope.launch {
-            val name = repository.suggestCopyName(clipId)
-            _state.update { it.copy(suggestedName = name) }
+            val named = tryAction {
+                val name = repository.suggestCopyName(clipId)
+                _state.update { it.copy(suggestedName = name) }
+            }
+            if (!named) events.send(TrimEvent.SaveFailed)
         }
     }
 

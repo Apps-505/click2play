@@ -165,6 +165,17 @@ class TrimViewModelTest {
     }
 
     @Test
+    fun `a name that cannot be proposed is reported`() = runTest {
+        val viewModel = viewModel()
+        repository.failing = true
+        viewModel.eventFlow.test {
+            viewModel.onSaveClick()
+            assertThat(awaitItem()).isEqualTo(TrimEvent.SaveFailed)
+        }
+        assertThat(viewModel.state.value.suggestedName).isNull()
+    }
+
+    @Test
     fun `leaving the screen releases the player`() = runTest {
         val store = ViewModelStore()
         store.put("trim", viewModel())
