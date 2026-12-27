@@ -152,6 +152,7 @@ Règles validées par le propriétaire le 2026-12-24.
 - Mettre l'application à jour conserve les sons et les widgets.
 - Textes en français et en anglais, selon la langue du téléphone. Ton neutre : ni « tu » ni « vous ».
 - **À propos**, par l'icône ⓘ en haut à droite des onglets *Sons* et *Widgets* : version, licences et politique de confidentialité ([`PRIVACY.md`](../PRIVACY.md)), ouverte dans le navigateur.
+- **Signaler un problème**, dans *À propos* : par e-mail à l'éditeur, ou sur GitHub (compte nécessaire, message public). La version de l'application, le modèle du téléphone et la version d'Android sont déjà remplis ; l'utilisateur relit et envoie lui-même. Sans application pour ouvrir le lien, l'adresse e-mail s'affiche.
 - Une fonction qui change les données utilisées, les autorisations ou l'accès à Internet met à jour `PRIVACY.md`, en français et en anglais, avec sa date.
 
 ## 10. Logo et couleurs de l'application

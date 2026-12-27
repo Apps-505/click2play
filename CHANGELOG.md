@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Ajouté
+
+- *À propos* : « Signaler un problème », par e-mail ou sur GitHub, avec la version et le téléphone déjà remplis.
+
 ### Corrigé
 
 - Onglet *Sons* et réglages d'un widget : les noms longs des sons s'affichent en entier, sur plusieurs lignes.
