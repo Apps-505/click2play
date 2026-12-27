@@ -80,7 +80,7 @@ Une icône importée mais non retenue (édition annulée, icône remplacée) est
 
 ## Lecture
 
-`PlaybackService` est un service de premier plan de type `mediaPlayback`, démarré par le `PendingIntent` du widget (autorisé sur Android 12+ car déclenché par une interaction utilisateur).
+`PlaybackService` est un service de premier plan de type `mediaPlayback`, démarré par le `PendingIntent` du widget (autorisé sur Android 12+ car déclenché par une interaction utilisateur). Il délègue sa notification (`PlaybackNotification`), ses intentions (`PlaybackIntents`), le suivi de la progression (`ProgressTracker`) et l'écoute du casque débranché (`NoisyAudioReceiver`).
 
 - **Règles d'appui** (`TapPolicy`, testée unitairement) :
   - appui pendant la lecture du widget → pause ;

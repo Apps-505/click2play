@@ -33,8 +33,8 @@ class RemovedWidgetStopper(
     private fun cancelNotificationOf(widgetIds: Collection<Int>) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.activeNotifications
-            .filter { it.id == PlaybackService.NOTIFICATION_ID }
-            .filter { it.notification.extras.getInt(PlaybackService.EXTRA_APP_WIDGET_ID, NO_WIDGET) in widgetIds }
+            .filter { it.id == PlaybackNotification.ID }
+            .filter { it.notification.extras.getInt(PlaybackIntents.EXTRA_APP_WIDGET_ID, NO_WIDGET) in widgetIds }
             .forEach { manager.cancel(it.id) }
     }
 

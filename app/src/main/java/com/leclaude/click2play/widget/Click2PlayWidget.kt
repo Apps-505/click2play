@@ -19,6 +19,7 @@ import com.leclaude.click2play.core.emoji.Emojis
 import com.leclaude.click2play.domain.model.WidgetIcon
 import com.leclaude.click2play.domain.repository.WidgetRepository
 import com.leclaude.click2play.feature.widgetconfig.WidgetConfigActivity
+import com.leclaude.click2play.media.playback.PlaybackIntents
 import com.leclaude.click2play.media.playback.PlaybackService
 import com.leclaude.click2play.media.playback.WidgetProgressStore
 import kotlinx.coroutines.CoroutineDispatcher
@@ -76,7 +77,7 @@ class Click2PlayWidget :
             val state by states.collectAsState(initial = initial)
             val clickAction =
                 if (state != null) {
-                    actionStartService(PlaybackService.tapIntent(context, appWidgetId), isForegroundService = true)
+                    actionStartService(PlaybackIntents.tap(context, appWidgetId), isForegroundService = true)
                 } else {
                     // Widget non configuré (ex. restauré d'une sauvegarde) : ouvrir la configuration.
                     actionStartActivity(configureIntent(context, appWidgetId))
