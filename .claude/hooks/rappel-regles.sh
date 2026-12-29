@@ -24,6 +24,11 @@ selon_chemin() { # fichiers de règles pour un chemin modifié
     *.kt | *.kts | */res/* | */schemas/*) regles+=(code pieges-code tests) ;;
     */web/smoke/* | */test/resources/* | */test/snapshots/* | */test/screenshots/*) regles+=(tests) ;;
   esac
+  # Ce qui se voit : écrans, widgets, textes, images. Ni tests, ni ViewModels, ni modules Koin.
+  case "/$1" in
+    */test/* | */androidTest/* | *Test.kt | *ViewModel.kt | */di/*) ;;
+    */feature/*.kt | */ui/*.kt | */widget/*.kt | */res/* | */composeResources/*) regles+=(design pages) ;;
+  esac
   case "/$1" in *Variant*.kt | */domain/*/rules/*.kt) regles+=(variantes) ;; esac # applis de jeux
   case "/$1" in */release*.yml | *.jks | *.keystore) regles+=(publication) ;; esac
 }

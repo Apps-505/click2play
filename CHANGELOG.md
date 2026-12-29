@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 - Test du cercle de lecture sur émulateur : n'échoue plus quand Android réinitialise les widgets juste après l'installation.
 - Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) (fichiers communs).
 - Agents : hook de rappel mis à jour (fichier commun). Sans effet ici : il concerne les applis de jeux.
+- Agents : le hook de rappel leur donne aussi les règles de design (`regles/design.md`, `regles/pages.md`) quand ils touchent à un écran, un widget, un texte ou une image (fichier commun).
 
 ## [1.6.0] - 2026-12-27
 
