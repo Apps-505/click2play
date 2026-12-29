@@ -21,7 +21,8 @@ selon_chemin() { # fichiers de règles pour un chemin modifié
   case "/$1" in
     */.github/* | */.claude/* | */libs.versions.toml | */.editorconfig | */detekt.yml) regles+=(ci) ;;
     */gradle.properties) regles+=(code pieges-code publication) ;;
-    *.kt | *.kts | */res/* | */schemas/*) regles+=(code pieges-code) ;;
+    *.kt | *.kts | */res/* | */schemas/*) regles+=(code pieges-code tests) ;;
+    */web/smoke/* | */test/resources/* | */test/snapshots/* | */test/screenshots/*) regles+=(tests) ;;
   esac
   case "/$1" in */release*.yml | *.jks | *.keystore) regles+=(publication) ;; esac
 }
