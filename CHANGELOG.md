@@ -8,6 +8,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 ### Projet
 
 - Test du cercle de lecture sur émulateur : n'échoue plus quand Android réinitialise les widgets juste après l'installation.
+- Agents : le hook de rappel leur donne aussi la stratégie de test commune (`regles/tests.md`) (fichiers communs).
 
 ## [1.6.0] - 2026-12-27
 
