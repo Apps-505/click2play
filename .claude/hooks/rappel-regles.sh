@@ -24,6 +24,7 @@ selon_chemin() { # fichiers de règles pour un chemin modifié
     *.kt | *.kts | */res/* | */schemas/*) regles+=(code pieges-code tests) ;;
     */web/smoke/* | */test/resources/* | */test/snapshots/* | */test/screenshots/*) regles+=(tests) ;;
   esac
+  case "/$1" in *Variant*.kt | */domain/*/rules/*.kt) regles+=(variantes) ;; esac # applis de jeux
   case "/$1" in */release*.yml | *.jks | *.keystore) regles+=(publication) ;; esac
 }
 
