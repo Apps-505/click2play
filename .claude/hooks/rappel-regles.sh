@@ -29,7 +29,10 @@ selon_chemin() { # fichiers de règles pour un chemin modifié
     */test/* | */androidTest/* | *Test.kt | *ViewModel.kt | */di/*) ;;
     */feature/*.kt | */ui/*.kt | */widget/*.kt | */res/* | */composeResources/*) regles+=(design pages) ;;
   esac
-  case "/$1" in *Variant*.kt | */domain/*/rules/*.kt) regles+=(variantes) ;; esac # applis de jeux
+  # Applis de jeux : variantes, règles, réglages d'une partie, liste des jeux, succès.
+  case "/$1" in
+    *Variant*.kt | */domain/*/rules/*.kt | *GameSettings.kt | */GameType.kt | */achievements/*.kt) regles+=(variantes) ;;
+  esac
   case "/$1" in */release*.yml | *.jks | *.keystore) regles+=(publication) ;; esac
 }
 
@@ -85,6 +88,10 @@ done
 
 message="Rappel automatique, pas un refus du propriétaire : cette action est suspendue le temps de lire les règles communes qui la concernent. Vérifier que l'action les respecte, la corriger au besoin, puis la relancer sans rien demander au propriétaire."
 [ -n "$suite" ] && message+=" D'autres règles suivront à la relance : c'est normal, les lire puis relancer encore."
+# Liste des endroits à modifier, propre à l'appli.
+if [ -f "${CLAUDE_PROJECT_DIR:-.}/docs/AJOUTER.md" ] && [[ " ${nouveaux[*]} " == *"/variantes.md "* ]]; then
+  message+=" Jeu, variante, succès ou donnée enregistrée à ajouter ou à modifier : lire aussi docs/AJOUTER.md dans ce repo et dérouler sa liste, avant de coder puis avant d'envoyer."
+fi
 if [ "$taille" -le "$TAILLE_MAX" ]; then
   message+=$'\n\n'$(cat "${nouveaux[@]}")
 else
